@@ -10,7 +10,7 @@ Companion to CLAUDE.md § Tasks layout view. These are the rules for automatic t
 
 ## Nothing shows until kAutoTimesheetsShipped
 
-`kAutoTimesheetsShipped` is `false` until the last slice is reviewed. Every screen, setting and recorder hook checks it; the domain code and the table exist meanwhile and record nothing, because nothing writes to them.
+Every screen, setting and recorder hook checks `kAutoTimesheetsShipped`, on since 5.1.49 for the Mac. Windows and Linux also need their own switch (`kAutoTimesheetsOnWindows`, `kAutoTimesheetsOnLinux`), off until each recorder has been tried on a real machine: there the domain code and the table exist and record nothing, because nothing writes to them.
 
 ## The activity record never leaves the device
 

@@ -15,8 +15,11 @@ UnreviewedDay left(Date d, [Duration left = const Duration(hours: 6)]) =>
     (day: d, left: left);
 
 void main() {
-  test('the feature is off until the last slice is reviewed', () {
-    expect(kAutoTimesheetsShipped, isFalse);
+  test('the feature ships on the Mac; Windows and Linux wait for a try on a '
+      'real machine', () {
+    expect(kAutoTimesheetsShipped, isTrue);
+    expect(kAutoTimesheetsOnWindows, isFalse);
+    expect(kAutoTimesheetsOnLinux, isFalse);
   });
 
   group('retention', () {

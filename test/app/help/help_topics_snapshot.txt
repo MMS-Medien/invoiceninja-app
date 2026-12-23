@@ -618,6 +618,7 @@ settings.device_settings.taskbar_timer_help
 settings.device_settings.theme
 settings.device_settings.time_tracking
 settings.device_settings.time_tracking.ask_after
+settings.device_settings.time_tracking.automatic_timesheets
 settings.device_settings.time_tracking.budget_alerts
 settings.device_settings.time_tracking.budget_alerts_alert_me
 settings.device_settings.time_tracking.budget_alerts_at

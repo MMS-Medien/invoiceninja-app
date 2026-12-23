@@ -6,9 +6,9 @@ import 'package:admin/data/models/value/date.dart';
 /// `timesheet_drafts.dart`; the user's rules and learned choices in
 /// `timesheet_learning.dart`.
 
-/// Nothing of automatic timesheets shows (the recorder, its settings, the
-/// Drafts column) until the last slice is reviewed.
-const bool kAutoTimesheetsShipped = false;
+/// Automatic timesheets (the recorder, its settings, the Drafts column) shows
+/// on the Mac, and on Windows and Linux once their own switch below is on.
+const bool kAutoTimesheetsShipped = true;
 
 /// Windows waits for its recorder to have been tried on a real PC, however the
 /// Mac stands.
