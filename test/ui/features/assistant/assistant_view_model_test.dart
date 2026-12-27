@@ -550,7 +550,14 @@ void main() {
       ]),
     );
     final run = vm.send('q');
-    await Future<void>.delayed(const Duration(milliseconds: 10));
+    // Until the words are there: a fixed wait is too short on a busy machine.
+    bool arrived() => switch (vm.items.last) {
+      AssistantReplyItem(:final text) => text.isNotEmpty,
+      _ => false,
+    };
+    for (var i = 0; i < 500 && !arrived(); i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+    }
     vm.stop();
     await run;
     expect((vm.items.last as AssistantReplyItem).text.toString(), 'Two are ');
