@@ -60,6 +60,7 @@ class MainActivity : FlutterFragmentActivity() {
   private var appIdentityChannel: MethodChannel? = null
   private var timerNotificationChannel: TimerNotificationChannel? = null
   private var deviceCalendarChannel: com.invoiceninja.admin.calendar.DeviceCalendarChannel? = null
+  private var dictationChannel: com.invoiceninja.admin.dictation.DictationChannel? = null
 
   /** Whether the engine was already running Dart when this activity adopted it. */
   private var adoptedRunning = false
@@ -100,6 +101,7 @@ class MainActivity : FlutterFragmentActivity() {
   ) {
     if (timerNotificationChannel?.onPermissionResult(requestCode, grantResults) == true) return
     if (deviceCalendarChannel?.onPermissionResult(requestCode, grantResults) == true) return
+    if (dictationChannel?.onPermissionResult(requestCode, grantResults) == true) return
     super.onRequestPermissionsResult(requestCode, permissions, grantResults)
   }
 
@@ -162,6 +164,9 @@ class MainActivity : FlutterFragmentActivity() {
     // Meetings to log, from the device's calendar (docs/device-meetings.md):
     // its permission prompt needs this activity.
     deviceCalendarChannel = com.invoiceninja.admin.calendar.DeviceCalendarChannel(this, messenger)
+    // Dictating to the AI assistant (docs/ai-assistant.md § Dictation): its
+    // permission prompt needs this activity.
+    dictationChannel = com.invoiceninja.admin.dictation.DictationChannel(this, messenger)
     if (adoptedRunning) {
       // Dart booted before this activity (a drain, or a recreation): a link
       // or a share claimed in onCreate has nobody pulling it, so say so.
@@ -236,6 +241,8 @@ class MainActivity : FlutterFragmentActivity() {
     timerNotificationChannel = null
     deviceCalendarChannel?.dispose()
     deviceCalendarChannel = null
+    dictationChannel?.dispose()
+    dictationChannel = null
     super.cleanUpFlutterEngine(flutterEngine)
   }
 

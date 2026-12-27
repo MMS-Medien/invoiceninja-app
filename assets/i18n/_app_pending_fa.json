@@ -4998,5 +4998,17 @@
   "expense_split_vendor_emails": "فروشنده برای هر هزینه یک ایمیل دریافت می‌کند.",
   "project_has_no_open_tasks": "هیچ کار بازی در :project باقی نمانده است",
   "outbox_email_quota": "به سقف ایمیل امروز رسیده‌اید. پس از بازنشانی آن دوباره امتحان کنید.",
-  "webhook_signing_key": "کلید امضای وب‌هوک"
+  "webhook_signing_key": "کلید امضای وب‌هوک",
+  "assistant_hint_ask_or_do": "یک پرسش یا کار بنویسید…",
+  "assistant_dictate": "دیکته",
+  "assistant_listening": "در حال گوش دادن",
+  "assistant_dictate_title": "پیام خود را دیکته کنید",
+  "assistant_dictate_check": "کلمات شما در کادر نمایش داده می‌شوند تا پیش از ارسال آن‌ها را بررسی کنید.",
+  "assistant_dictate_on_device": "گفتار شما روی همین دستگاه به متن تبدیل می‌شود. صدای ضبط‌شده نگهداری نمی‌شود.",
+  "assistant_dictate_by_apple": "Apple گفتار شما را به متن تبدیل می‌کند و ممکن است برای این کار از سرورهای خود استفاده کند. Invoice Ninja صدای ضبط‌شده را نگه نمی‌دارد.",
+  "assistant_dictate_by_phone": "سرویس گفتار تلفن شما گفتارتان را به متن تبدیل می‌کند و ممکن است برای این کار از سرورهای خود استفاده کند. Invoice Ninja صدای ضبط‌شده را نگه نمی‌دارد.",
+  "assistant_dictate_nothing": "متوجه نشدم. برای تلاش دوباره از میکروفون استفاده کنید.",
+  "assistant_dictate_denied": "دیکته برای Invoice Ninja مجاز نیست.",
+  "assistant_dictate_off": "دیکته در تنظیمات صفحه‌کلید این دستگاه خاموش است.",
+  "assistant_dictate_failed": "دیکته در حال حاضر کار نمی‌کند. همچنان می‌توانید تایپ کنید."
 }

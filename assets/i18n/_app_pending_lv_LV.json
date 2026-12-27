@@ -4996,5 +4996,17 @@
   "expense_split_vendor_emails": "Piegādātājs saņems atsevišķu e-pastu par katru izdevumu.",
   "project_has_no_open_tasks": "Projektā :project vairs nav atvērtu uzdevumu",
   "outbox_email_quota": "Esat sasniedzis šodienas e-pastu limitu. Mēģiniet vēlreiz, kad tas būs atiestatīts.",
-  "webhook_signing_key": "Webhook parakstīšanas atslēga"
+  "webhook_signing_key": "Webhook parakstīšanas atslēga",
+  "assistant_hint_ask_or_do": "Ierakstiet jautājumu vai uzdevumu…",
+  "assistant_dictate": "Diktēt",
+  "assistant_listening": "Klausās",
+  "assistant_dictate_title": "Diktējiet savu ziņojumu",
+  "assistant_dictate_check": "Jūsu vārdi parādās lodziņā, lai varat tos pārbaudīt pirms sūtīšanas.",
+  "assistant_dictate_on_device": "Jūsu runa tiek pārvērsta tekstā šajā ierīcē. Ieraksts netiek saglabāts.",
+  "assistant_dictate_by_apple": "Apple pārvērš jūsu runu tekstā un var tam izmantot savus serverus. Invoice Ninja ierakstu nesaglabā.",
+  "assistant_dictate_by_phone": "Jūsu tālruņa runas pakalpojums pārvērš jūsu runu tekstā un var tam izmantot savus serverus. Invoice Ninja ierakstu nesaglabā.",
+  "assistant_dictate_nothing": "Neizdevās saklausīt. Mēģiniet vēlreiz ar mikrofonu.",
+  "assistant_dictate_denied": "Diktēšana nav atļauta lietotnei Invoice Ninja.",
+  "assistant_dictate_off": "Diktēšana ir izslēgta šīs ierīces tastatūras iestatījumos.",
+  "assistant_dictate_failed": "Diktēšana pašlaik nedarbojas. Jūs joprojām varat rakstīt."
 }

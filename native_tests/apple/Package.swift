@@ -5,7 +5,7 @@
 // macos/Runner, compiled here as they are there, so a test runs the shipping
 // code without building the Flutter app or opening a window:
 //
-//   tools/native_tests_apple.sh macos   # swift test: the widgets, the menu bar timer, mileage distance, folder access, the activity recorder, system search, the Focus filter
+//   tools/native_tests_apple.sh macos   # swift test: the widgets, the menu bar timer, mileage distance, dictation, folder access, the activity recorder, system search, the Focus filter
 //   tools/native_tests_apple.sh ios     # the same widget tests and the Live Activity, on a Simulator
 import PackageDescription
 
@@ -19,6 +19,7 @@ let package = Package(
     .library(name: "MenuBar", targets: ["MenuBar"]),
     .library(name: "MileageDistance", targets: ["MileageDistance"]),
     .library(name: "DeviceCalendar", targets: ["DeviceCalendar"]),
+    .library(name: "Dictation", targets: ["Dictation"]),
     .library(name: "FolderAccess", targets: ["FolderAccess"]),
     .library(name: "Activity", targets: ["Activity"]),
     .library(name: "SystemSearch", targets: ["SystemSearch"]),
@@ -40,6 +41,10 @@ let package = Package(
     // (ios/Runner/DeviceCalendarCore.swift, which both Runners compile); the
     // EventKit half needs a granted calendar and can't run here.
     .target(name: "DeviceCalendar", path: "Sources/DeviceCalendar"),
+    // The Foundation-only half of dictation (ios/Runner/DictationCore.swift,
+    // which both Runners compile); the half that listens needs a microphone
+    // and two permissions, and can't run here.
+    .target(name: "Dictation", path: "Sources/Dictation"),
     // The folder bookmark behind After Emailing an Invoice's save
     // (macos/Runner/NinjaFolderAccess.swift, Foundation only).
     .target(name: "FolderAccess", path: "Sources/FolderAccess"),
@@ -60,6 +65,7 @@ let package = Package(
     .testTarget(name: "MenuBarTests", dependencies: ["MenuBar"]),
     .testTarget(name: "MileageDistanceTests", dependencies: ["MileageDistance"]),
     .testTarget(name: "DeviceCalendarTests", dependencies: ["DeviceCalendar"]),
+    .testTarget(name: "DictationTests", dependencies: ["Dictation"]),
     .testTarget(name: "FolderAccessTests", dependencies: ["FolderAccess"]),
     .testTarget(name: "ActivityTests", dependencies: ["Activity"]),
     .testTarget(name: "SystemSearchTests", dependencies: ["SystemSearch"]),

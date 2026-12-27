@@ -4984,5 +4984,17 @@
   "expense_split_vendor_emails": "Поставщик получит отдельное письмо по каждому расходу.",
   "project_has_no_open_tasks": "В проекте :project не осталось открытых задач",
   "outbox_email_quota": "Вы достигли дневного лимита e-mail. Повторите попытку, когда он обновится.",
-  "webhook_signing_key": "Ключ подписи вебхука"
+  "webhook_signing_key": "Ключ подписи вебхука",
+  "assistant_hint_ask_or_do": "Введите вопрос или задачу…",
+  "assistant_dictate": "Диктовать",
+  "assistant_listening": "Слушаю",
+  "assistant_dictate_title": "Продиктуйте сообщение",
+  "assistant_dictate_check": "Ваши слова появляются в поле, чтобы вы могли проверить их перед отправкой.",
+  "assistant_dictate_on_device": "Ваша речь преобразуется в текст на этом устройстве. Запись не сохраняется.",
+  "assistant_dictate_by_apple": "Apple преобразует вашу речь в текст и может использовать для этого свои серверы. Invoice Ninja не хранит запись.",
+  "assistant_dictate_by_phone": "Речевая служба вашего телефона преобразует вашу речь в текст и может использовать для этого свои серверы. Invoice Ninja не хранит запись.",
+  "assistant_dictate_nothing": "Не удалось расслышать. Попробуйте ещё раз с помощью микрофона.",
+  "assistant_dictate_denied": "Диктовка не разрешена для Invoice Ninja.",
+  "assistant_dictate_off": "Диктовка выключена в настройках клавиатуры этого устройства.",
+  "assistant_dictate_failed": "Диктовка сейчас не работает. Вы по-прежнему можете печатать."
 }

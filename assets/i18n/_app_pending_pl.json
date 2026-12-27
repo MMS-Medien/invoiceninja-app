@@ -4899,5 +4899,17 @@
   "expense_split_vendor_emails": "Dostawca otrzyma osobny e-mail dla każdego wydatku.",
   "project_has_no_open_tasks": "Brak otwartych zadań w projekcie :project",
   "outbox_email_quota": "Osiągnięto dzisiejszy limit e-maili. Spróbuj ponownie po jego odnowieniu.",
-  "webhook_signing_key": "Klucz podpisu webhooka"
+  "webhook_signing_key": "Klucz podpisu webhooka",
+  "assistant_hint_ask_or_do": "Wpisz pytanie lub zadanie…",
+  "assistant_dictate": "Dyktuj",
+  "assistant_listening": "Słucham",
+  "assistant_dictate_title": "Podyktuj wiadomość",
+  "assistant_dictate_check": "Twoje słowa pojawiają się w polu, więc możesz je sprawdzić przed wysłaniem.",
+  "assistant_dictate_on_device": "Twoja mowa jest zamieniana na tekst na tym urządzeniu. Nagranie nie jest przechowywane.",
+  "assistant_dictate_by_apple": "Apple zamienia Twoją mowę na tekst i może do tego użyć swoich serwerów. Invoice Ninja nie przechowuje nagrania.",
+  "assistant_dictate_by_phone": "Usługa mowy w Twoim telefonie zamienia Twoją mowę na tekst i może do tego użyć swoich serwerów. Invoice Ninja nie przechowuje nagrania.",
+  "assistant_dictate_nothing": "Nie udało się tego zrozumieć. Użyj mikrofonu, aby spróbować ponownie.",
+  "assistant_dictate_denied": "Dyktowanie nie jest dozwolone dla Invoice Ninja.",
+  "assistant_dictate_off": "Dyktowanie jest wyłączone w ustawieniach klawiatury tego urządzenia.",
+  "assistant_dictate_failed": "Dyktowanie teraz nie działa. Nadal możesz pisać."
 }

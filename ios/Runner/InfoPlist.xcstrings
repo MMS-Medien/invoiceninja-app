@@ -1453,6 +1453,556 @@
           }
         }
       }
+    },
+    "NSMicrophoneUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "af" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invoice Ninja luister net terwyl jy vir die KI-assistent dikteer, en sit wat jy sê om in teks wat jy kan nagaan."
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يستمع Invoice Ninja إلا أثناء إملائك على مساعد الذكاء الاصطناعي، ويحوّل ما تقوله إلى نص لتراجعه."
+          }
+        },
+        "bg" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invoice Ninja слуша само докато диктувате на AI асистента и превръща казаното в текст, който да проверите."
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invoice Ninja només escolta mentre dictes a l'assistent d'IA i converteix el que dius en text perquè el revisis."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invoice Ninja poslouchá jen tehdy, když diktujete AI asistentovi, a převádí vaše slova na text, který si zkontrolujete."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invoice Ninja lytter kun, mens du dikterer til AI-assistenten, og gør det, du siger, til tekst, som du kan tjekke."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invoice Ninja hört nur zu, während Sie dem KI-Assistenten diktieren, und wandelt das Gesagte in Text um, den Sie prüfen können."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το Invoice Ninja ακούει μόνο όσο υπαγορεύετε στον βοηθό τεχνητής νοημοσύνης και μετατρέπει ό,τι λέτε σε κείμενο για να το ελέγξετε."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invoice Ninja listens only while you dictate to the AI assistant, and turns what you say into text for you to check."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invoice Ninja solo escucha mientras dictas al asistente de IA y convierte lo que dices en texto para que lo revises."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invoice Ninja solo escucha mientras le dictas al asistente de IA y convierte lo que dices en texto para que lo revises."
+          }
+        },
+        "et" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invoice Ninja kuulab ainult siis, kui dikteerid tehisintellekti assistendile, ja muudab öeldu tekstiks, mille saad üle vaadata."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invoice Ninja فقط هنگامی که برای دستیار هوش مصنوعی دیکته می‌کنید گوش می‌دهد و گفته‌های شما را به متنی تبدیل می‌کند که بررسی کنید."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invoice Ninja kuuntelee vain, kun sanelet tekoälyavustajalle, ja muuttaa sanomasi tekstiksi, jonka voit tarkistaa."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invoice Ninja n'écoute que pendant que vous dictez à l'assistant IA et convertit vos paroles en texte que vous pouvez vérifier."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invoice Ninja écoute seulement pendant que vous dictez à l'assistant IA et convertit vos paroles en texte que vous pouvez vérifier."
+          }
+        },
+        "fr-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invoice Ninja n'écoute que pendant que vous dictez à l'assistant IA et convertit vos paroles en texte que vous pouvez vérifier."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invoice Ninja מקשיבה רק בזמן שאתם מכתיבים לעוזר ה-AI, וממירה את דבריכם לטקסט שתוכלו לבדוק."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invoice Ninja sluša samo dok diktirate AI asistentu i pretvara izgovoreno u tekst koji možete provjeriti."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Az Invoice Ninja csak akkor hallgat, amikor az AI-asszisztensnek diktál, és a mondottakat ellenőrizhető szöveggé alakítja."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invoice Ninja hanya mendengarkan saat Anda mendikte ke asisten AI, dan mengubah ucapan Anda menjadi teks untuk Anda periksa."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invoice Ninja ascolta solo mentre detti all'assistente IA e trasforma ciò che dici in testo che puoi controllare."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invoice NinjaはAIアシスタントへの音声入力中にのみ音声を聞き取り、確認できるテキストに変換します。"
+          }
+        },
+        "km" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invoice Ninja ស្ដាប់តែនៅពេលអ្នកនិយាយទៅកាន់ជំនួយការ AI ប៉ុណ្ណោះ ហើយបម្លែងអ្វីដែលអ្នកនិយាយជាអក្សរឱ្យអ្នកពិនិត្យ។"
+          }
+        },
+        "lo" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invoice Ninja ຟັງສະເພາະຕອນທີ່ທ່ານເວົ້າໃຫ້ຜູ້ຊ່ວຍ AI ແລະ ປ່ຽນສິ່ງທີ່ທ່ານເວົ້າເປັນຂໍ້ຄວາມໃຫ້ທ່ານກວດ."
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invoice Ninja klausosi tik tada, kai diktuojate DI asistentui, ir paverčia jūsų žodžius tekstu, kurį galite patikrinti."
+          }
+        },
+        "lv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invoice Ninja klausās tikai tad, kad diktējat MI asistentam, un pārvērš teikto tekstā, ko varat pārbaudīt."
+          }
+        },
+        "mk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invoice Ninja слуша само додека му диктирате на AI-асистентот и го претвора кажаното во текст што можете да го проверите."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invoice Ninja lytter bare mens du dikterer til KI-assistenten, og gjør det du sier om til tekst du kan sjekke."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invoice Ninja luistert alleen terwijl je dicteert aan de AI-assistent en zet wat je zegt om in tekst die je kunt controleren."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invoice Ninja słucha tylko wtedy, gdy dyktujesz asystentowi AI, i zamienia Twoje słowa na tekst, który możesz sprawdzić."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Invoice Ninja só ouve enquanto você dita para o assistente de IA e transforma o que você diz em texto para você conferir."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Invoice Ninja só ouve enquanto dita ao assistente de IA e converte o que diz em texto para que o possa verificar."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invoice Ninja ascultă doar cât timp dictați asistentului AI și transformă ce spuneți în text pe care îl puteți verifica."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invoice Ninja слушает только тогда, когда вы диктуете ИИ-ассистенту, и преобразует сказанное в текст, который можно проверить."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invoice Ninja počúva len vtedy, keď diktujete AI asistentovi, a mení vaše slová na text, ktorý si môžete skontrolovať."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invoice Ninja posluša samo, ko narekujete pomočniku UI, in pretvori povedano v besedilo, ki ga lahko preverite."
+          }
+        },
+        "sq" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invoice Ninja dëgjon vetëm ndërsa i diktoni asistentit të IA-së dhe e kthen atë që thoni në tekst që ta kontrolloni."
+          }
+        },
+        "sr-Latn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invoice Ninja sluša samo dok diktirate AI asistentu i pretvara izgovoreno u tekst koji možete da proverite."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invoice Ninja lyssnar bara medan du dikterar till AI-assistenten och omvandlar det du säger till text som du kan kontrollera."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invoice Ninja จะฟังเฉพาะตอนที่คุณพูดกับผู้ช่วย AI และแปลงสิ่งที่คุณพูดเป็นข้อความให้คุณตรวจสอบ"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invoice Ninja yalnızca yapay zekâ asistanına dikte ederken dinler ve söylediklerinizi kontrol edebileceğiniz bir metne dönüştürür."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invoice Ninja chỉ nghe khi bạn đọc cho trợ lý AI và chuyển lời bạn nói thành văn bản để bạn kiểm tra."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invoice Ninja 仅在您向 AI 助手口述时聆听，并将您说的话转换为文字供您检查。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invoice Ninja 只在您向 AI 助理口述時聆聽，並將您說的話轉換為文字供您檢查。"
+          }
+        }
+      }
+    },
+    "NSSpeechRecognitionUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "af" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invoice Ninja luister net terwyl jy vir die KI-assistent dikteer, en sit wat jy sê om in teks wat jy kan nagaan."
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يستمع Invoice Ninja إلا أثناء إملائك على مساعد الذكاء الاصطناعي، ويحوّل ما تقوله إلى نص لتراجعه."
+          }
+        },
+        "bg" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invoice Ninja слуша само докато диктувате на AI асистента и превръща казаното в текст, който да проверите."
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invoice Ninja només escolta mentre dictes a l'assistent d'IA i converteix el que dius en text perquè el revisis."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invoice Ninja poslouchá jen tehdy, když diktujete AI asistentovi, a převádí vaše slova na text, který si zkontrolujete."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invoice Ninja lytter kun, mens du dikterer til AI-assistenten, og gør det, du siger, til tekst, som du kan tjekke."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invoice Ninja hört nur zu, während Sie dem KI-Assistenten diktieren, und wandelt das Gesagte in Text um, den Sie prüfen können."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το Invoice Ninja ακούει μόνο όσο υπαγορεύετε στον βοηθό τεχνητής νοημοσύνης και μετατρέπει ό,τι λέτε σε κείμενο για να το ελέγξετε."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invoice Ninja listens only while you dictate to the AI assistant, and turns what you say into text for you to check."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invoice Ninja solo escucha mientras dictas al asistente de IA y convierte lo que dices en texto para que lo revises."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invoice Ninja solo escucha mientras le dictas al asistente de IA y convierte lo que dices en texto para que lo revises."
+          }
+        },
+        "et" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invoice Ninja kuulab ainult siis, kui dikteerid tehisintellekti assistendile, ja muudab öeldu tekstiks, mille saad üle vaadata."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invoice Ninja فقط هنگامی که برای دستیار هوش مصنوعی دیکته می‌کنید گوش می‌دهد و گفته‌های شما را به متنی تبدیل می‌کند که بررسی کنید."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invoice Ninja kuuntelee vain, kun sanelet tekoälyavustajalle, ja muuttaa sanomasi tekstiksi, jonka voit tarkistaa."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invoice Ninja n'écoute que pendant que vous dictez à l'assistant IA et convertit vos paroles en texte que vous pouvez vérifier."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invoice Ninja écoute seulement pendant que vous dictez à l'assistant IA et convertit vos paroles en texte que vous pouvez vérifier."
+          }
+        },
+        "fr-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invoice Ninja n'écoute que pendant que vous dictez à l'assistant IA et convertit vos paroles en texte que vous pouvez vérifier."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invoice Ninja מקשיבה רק בזמן שאתם מכתיבים לעוזר ה-AI, וממירה את דבריכם לטקסט שתוכלו לבדוק."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invoice Ninja sluša samo dok diktirate AI asistentu i pretvara izgovoreno u tekst koji možete provjeriti."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Az Invoice Ninja csak akkor hallgat, amikor az AI-asszisztensnek diktál, és a mondottakat ellenőrizhető szöveggé alakítja."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invoice Ninja hanya mendengarkan saat Anda mendikte ke asisten AI, dan mengubah ucapan Anda menjadi teks untuk Anda periksa."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invoice Ninja ascolta solo mentre detti all'assistente IA e trasforma ciò che dici in testo che puoi controllare."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invoice NinjaはAIアシスタントへの音声入力中にのみ音声を聞き取り、確認できるテキストに変換します。"
+          }
+        },
+        "km" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invoice Ninja ស្ដាប់តែនៅពេលអ្នកនិយាយទៅកាន់ជំនួយការ AI ប៉ុណ្ណោះ ហើយបម្លែងអ្វីដែលអ្នកនិយាយជាអក្សរឱ្យអ្នកពិនិត្យ។"
+          }
+        },
+        "lo" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invoice Ninja ຟັງສະເພາະຕອນທີ່ທ່ານເວົ້າໃຫ້ຜູ້ຊ່ວຍ AI ແລະ ປ່ຽນສິ່ງທີ່ທ່ານເວົ້າເປັນຂໍ້ຄວາມໃຫ້ທ່ານກວດ."
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invoice Ninja klausosi tik tada, kai diktuojate DI asistentui, ir paverčia jūsų žodžius tekstu, kurį galite patikrinti."
+          }
+        },
+        "lv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invoice Ninja klausās tikai tad, kad diktējat MI asistentam, un pārvērš teikto tekstā, ko varat pārbaudīt."
+          }
+        },
+        "mk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invoice Ninja слуша само додека му диктирате на AI-асистентот и го претвора кажаното во текст што можете да го проверите."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invoice Ninja lytter bare mens du dikterer til KI-assistenten, og gjør det du sier om til tekst du kan sjekke."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invoice Ninja luistert alleen terwijl je dicteert aan de AI-assistent en zet wat je zegt om in tekst die je kunt controleren."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invoice Ninja słucha tylko wtedy, gdy dyktujesz asystentowi AI, i zamienia Twoje słowa na tekst, który możesz sprawdzić."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Invoice Ninja só ouve enquanto você dita para o assistente de IA e transforma o que você diz em texto para você conferir."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Invoice Ninja só ouve enquanto dita ao assistente de IA e converte o que diz em texto para que o possa verificar."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invoice Ninja ascultă doar cât timp dictați asistentului AI și transformă ce spuneți în text pe care îl puteți verifica."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invoice Ninja слушает только тогда, когда вы диктуете ИИ-ассистенту, и преобразует сказанное в текст, который можно проверить."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invoice Ninja počúva len vtedy, keď diktujete AI asistentovi, a mení vaše slová na text, ktorý si môžete skontrolovať."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invoice Ninja posluša samo, ko narekujete pomočniku UI, in pretvori povedano v besedilo, ki ga lahko preverite."
+          }
+        },
+        "sq" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invoice Ninja dëgjon vetëm ndërsa i diktoni asistentit të IA-së dhe e kthen atë që thoni në tekst që ta kontrolloni."
+          }
+        },
+        "sr-Latn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invoice Ninja sluša samo dok diktirate AI asistentu i pretvara izgovoreno u tekst koji možete da proverite."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invoice Ninja lyssnar bara medan du dikterar till AI-assistenten och omvandlar det du säger till text som du kan kontrollera."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invoice Ninja จะฟังเฉพาะตอนที่คุณพูดกับผู้ช่วย AI และแปลงสิ่งที่คุณพูดเป็นข้อความให้คุณตรวจสอบ"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invoice Ninja yalnızca yapay zekâ asistanına dikte ederken dinler ve söylediklerinizi kontrol edebileceğiniz bir metne dönüştürür."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invoice Ninja chỉ nghe khi bạn đọc cho trợ lý AI và chuyển lời bạn nói thành văn bản để bạn kiểm tra."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invoice Ninja 仅在您向 AI 助手口述时聆听，并将您说的话转换为文字供您检查。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invoice Ninja 只在您向 AI 助理口述時聆聽，並將您說的話轉換為文字供您檢查。"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

@@ -180,6 +180,6 @@ one it doesn't place is drawn under the reply (docs/ai-assistant.md § Answers):
 - A one-line card variant for a single internal, reversible change (a timer, archive one record).
 - Chained proposals: after a receipt, the next card ("Created 0049. Email it to Acme?"), still one
   change at a time.
-- Voice: OS dictation already works in the composer; no custom mic unless asked for.
+- Voice: built, a microphone beside Send (`docs/ai-assistant.md` § Dictation).
 - Before a daily digest: a dot on the entry when the account review has new money-at-risk
   findings.

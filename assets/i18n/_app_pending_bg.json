@@ -4897,5 +4897,17 @@
   "expense_split_vendor_emails": "Доставчикът ще получи по един имейл за всеки разход.",
   "project_has_no_open_tasks": "Няма останали отворени задачи в :project",
   "outbox_email_quota": "Достигнахте дневния лимит за имейли. Опитайте отново, след като се нулира.",
-  "webhook_signing_key": "Ключ за подписване на webhook"
+  "webhook_signing_key": "Ключ за подписване на webhook",
+  "assistant_hint_ask_or_do": "Напишете въпрос или задача…",
+  "assistant_dictate": "Диктуване",
+  "assistant_listening": "Слушам",
+  "assistant_dictate_title": "Издиктувайте съобщението си",
+  "assistant_dictate_check": "Думите ви се появяват в полето, за да ги проверите, преди да изпратите.",
+  "assistant_dictate_on_device": "Речта ви се превръща в текст на това устройство. Записът не се пази.",
+  "assistant_dictate_by_apple": "Apple превръща речта ви в текст и може да използва сървърите си за това. Invoice Ninja не пази записа.",
+  "assistant_dictate_by_phone": "Услугата за реч на телефона ви превръща речта ви в текст и може да използва сървърите си за това. Invoice Ninja не пази записа.",
+  "assistant_dictate_nothing": "Не чух добре. Използвайте микрофона, за да опитате отново.",
+  "assistant_dictate_denied": "Диктуването не е разрешено за Invoice Ninja.",
+  "assistant_dictate_off": "Диктуването е изключено в настройките за клавиатурата на това устройство.",
+  "assistant_dictate_failed": "Диктуването не работи в момента. Все още можете да пишете."
 }

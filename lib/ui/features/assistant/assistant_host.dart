@@ -10,6 +10,7 @@ import 'package:admin/data/models/domain/invoice.dart';
 import 'package:admin/data/models/domain/quote.dart';
 import 'package:admin/data/models/domain/recurring_invoice.dart';
 import 'package:admin/data/repositories/auth/auth_session.dart';
+import 'package:admin/data/services/dictation.dart';
 import 'package:admin/data/services/request_scope.dart';
 import 'package:admin/domain/assistant/assistant_answer.dart';
 import 'package:admin/domain/assistant/assistant_availability.dart';
@@ -84,6 +85,7 @@ class AssistantPanelHost extends StatelessWidget {
     final panel = AssistantCompanyFormatter(
       builder: (context, formatter) => AssistantPanel(
         controller: controller,
+        dictation: ChannelDictation.shared,
         formatter: formatter,
         onClose: controller.close,
         onOpenRecord: (path, id) => unawaited(
@@ -234,6 +236,7 @@ class AssistantPhonePage extends StatelessWidget {
               child: AssistantCompanyFormatter(
                 builder: (context, formatter) => AssistantPanel(
                   controller: controller,
+                  dictation: ChannelDictation.shared,
                   formatter: formatter,
                   showClose: false,
                   onBack: () => Navigator.of(context).pop(),

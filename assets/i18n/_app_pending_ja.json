@@ -4984,5 +4984,17 @@
   "expense_split_vendor_emails": "仕入先には経費ごとに 1 通ずつメールが送信されます。",
   "project_has_no_open_tasks": ":projectに未完了のタスクはありません",
   "outbox_email_quota": "本日のメール送信上限に達しました。上限がリセットされてから、もう一度お試しください。",
-  "webhook_signing_key": "Webhook 署名キー"
+  "webhook_signing_key": "Webhook 署名キー",
+  "assistant_hint_ask_or_do": "質問または依頼を入力…",
+  "assistant_dictate": "音声入力",
+  "assistant_listening": "聞き取り中",
+  "assistant_dictate_title": "メッセージを音声入力",
+  "assistant_dictate_check": "話した言葉は入力欄に表示され、送信前に確認できます。",
+  "assistant_dictate_on_device": "音声はこのデバイス上でテキストに変換されます。録音は保存されません。",
+  "assistant_dictate_by_apple": "Appleが音声をテキストに変換します。その際にAppleのサーバーが使われることがあります。Invoice Ninjaは録音を保存しません。",
+  "assistant_dictate_by_phone": "お使いの電話の音声サービスが音声をテキストに変換します。その際にサーバーが使われることがあります。Invoice Ninjaは録音を保存しません。",
+  "assistant_dictate_nothing": "聞き取れませんでした。マイクを使ってもう一度お試しください。",
+  "assistant_dictate_denied": "Invoice Ninjaでの音声入力は許可されていません。",
+  "assistant_dictate_off": "このデバイスのキーボード設定で音声入力がオフになっています。",
+  "assistant_dictate_failed": "現在、音声入力を利用できません。文字入力は引き続き使えます。"
 }

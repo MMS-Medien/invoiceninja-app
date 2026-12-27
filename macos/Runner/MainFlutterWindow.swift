@@ -143,6 +143,10 @@ class MainFlutterWindow: NSWindow {
     // (ios/Runner/DeviceCalendar.swift, shared with iOS).
     DeviceCalendar.register(messenger: flutterViewController.engine.binaryMessenger)
 
+    // Dictating to the AI assistant
+    // (ios/Runner/Dictation.swift, shared with iOS).
+    Dictation.register(messenger: flutterViewController.engine.binaryMessenger)
+
     // Records in Spotlight (ios/Runner/SystemSearch.swift, shared with iOS;
     // a result opens through AppDelegate's `continue`).
     SystemSearch.register(messenger: flutterViewController.engine.binaryMessenger)

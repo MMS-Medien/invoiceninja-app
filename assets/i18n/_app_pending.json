@@ -4992,5 +4992,17 @@
   "expense_split_vendor_emails": "The vendor will be emailed once for each expense.",
   "project_has_no_open_tasks": "No open tasks left in :project",
   "outbox_email_quota": "You've reached today's email limit. Try again after it resets.",
-  "webhook_signing_key": "Webhook Signing Key"
+  "webhook_signing_key": "Webhook Signing Key",
+  "assistant_hint_ask_or_do": "Ask a question or give a task",
+  "assistant_dictate": "Dictate",
+  "assistant_listening": "Listening",
+  "assistant_dictate_title": "Dictate your message",
+  "assistant_dictate_check": "Your words appear in the box, so you can check them before you send.",
+  "assistant_dictate_on_device": "Your speech is turned into text on this device. The recording isn't kept.",
+  "assistant_dictate_by_apple": "Apple turns your speech into text and may use its servers to do it. Invoice Ninja doesn't keep the recording.",
+  "assistant_dictate_by_phone": "Your phone's speech service turns your speech into text and may use its servers to do it. Invoice Ninja doesn't keep the recording.",
+  "assistant_dictate_nothing": "Didn't catch that. Use the microphone to try again.",
+  "assistant_dictate_denied": "Dictation isn't allowed for Invoice Ninja.",
+  "assistant_dictate_off": "Dictation is turned off in this device's keyboard settings.",
+  "assistant_dictate_failed": "Dictation isn't working right now. You can still type."
 }

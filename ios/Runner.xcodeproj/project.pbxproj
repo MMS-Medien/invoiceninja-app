@@ -37,6 +37,7 @@
 		412C422733192EC5DD268E99 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 57EB66E4CD8AE19F6B369261 /* Localizable.xcstrings */; };
 		4218C8682D1EAC6F63048577 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 6A1552C65A51AC327D0D8FF6 /* PrivacyInfo.xcprivacy */; };
 		4360AEA3AA3227A2757950E2 /* DeviceCalendarCore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C550EB3ED9449662690A659 /* DeviceCalendarCore.swift */; };
+		8D68063D8C3A7ECDDC4E1672 /* DictationCore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 70D6E9A4F3D07A3160DCF9F2 /* DictationCore.swift */; };
 		43DDA836CA47DDBEDE467F0D /* StopTimerIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 212AD3379636B25BAF3A388D /* StopTimerIntent.swift */; };
 		452DCCA5B520F070A571E752 /* Watch.strings in Resources */ = {isa = PBXBuildFile; fileRef = E72DD571A7D0289D840A4EE5 /* Watch.strings */; };
 		46A39DCCA1A3305C95AD2F31 /* WatchProjection.swift in Sources */ = {isa = PBXBuildFile; fileRef = F80498999403CFF2B9CCBC29 /* WatchProjection.swift */; };
@@ -118,6 +119,7 @@
 		E72A66D5EC9C90EDAB0AA61A /* Controls.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A15CE5788DC7342A081EB8F /* Controls.swift */; };
 		E7FAB4A64F2B6FF81B5809CD /* HomeWidgetsBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A93C6F0F461CCB20F878806 /* HomeWidgetsBundle.swift */; };
 		EE2FEB08F10B04E33180A9A7 /* DeviceCalendar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8655D61D5A1EA27669F73D8F /* DeviceCalendar.swift */; };
+		794FBA44DDF046D3842E3121 /* Dictation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 46203B40A9504B41F72A373D /* Dictation.swift */; };
 		F612DA9222D6AAC8FBFE5BED /* TimerIntentsCore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E72887812A573F7DFB0F4FC /* TimerIntentsCore.swift */; };
 		F6D200B1E2DE206E0825DEB8 /* WatchShortcuts.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF49E620E6578AA7F4A7912F /* WatchShortcuts.swift */; };
 		F84C9C87973568D1956F1213 /* WidgetFiles.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94B0B96067A92232E48238F2 /* WidgetFiles.swift */; };
@@ -334,10 +336,12 @@
 		8523DB43B65DEB9641FCB403 /* HomeWidgetsBridge.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = HomeWidgetsBridge.swift; sourceTree = "<group>"; };
 		8564601F3023833114187E11 /* vi */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = vi; path = vi.lproj/AppShortcuts.strings; sourceTree = "<group>"; };
 		8655D61D5A1EA27669F73D8F /* DeviceCalendar.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = DeviceCalendar.swift; sourceTree = "<group>"; };
+		46203B40A9504B41F72A373D /* Dictation.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Dictation.swift; sourceTree = "<group>"; };
 		89D609C88D47A22499A5FAE0 /* WatchStore.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WatchStore.swift; sourceTree = "<group>"; };
 		8BDED80EDE26F4F124C35933 /* sl */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = sl; path = sl.lproj/Watch.strings; sourceTree = "<group>"; };
 		8C3A016208579E5A2222E8AD /* ShareViewController.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ShareViewController.swift; sourceTree = "<group>"; };
 		8C550EB3ED9449662690A659 /* DeviceCalendarCore.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = DeviceCalendarCore.swift; sourceTree = "<group>"; };
+		70D6E9A4F3D07A3160DCF9F2 /* DictationCore.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = DictationCore.swift; sourceTree = "<group>"; };
 		8E048B92CE8B239795646D8D /* Pods-RunnerTests.profile.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RunnerTests.profile.xcconfig"; path = "Target Support Files/Pods-RunnerTests/Pods-RunnerTests.profile.xcconfig"; sourceTree = "<group>"; };
 		8E9F575DB142A38D2C270ACF /* fr-CH */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = "fr-CH"; path = "fr-CH.lproj/AppShortcuts.strings"; sourceTree = "<group>"; };
 		8F1488198F3962976DB5E239 /* RenderTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = RenderTests.swift; sourceTree = "<group>"; };
@@ -680,6 +684,8 @@
 				1B68C7242B1DC6629DFF4E12 /* SystemSearchCore.swift */,
 				8C550EB3ED9449662690A659 /* DeviceCalendarCore.swift */,
 				8655D61D5A1EA27669F73D8F /* DeviceCalendar.swift */,
+				70D6E9A4F3D07A3160DCF9F2 /* DictationCore.swift */,
+				46203B40A9504B41F72A373D /* Dictation.swift */,
 				6A750AFDBE870DA2558524E0 /* WatchRelay.swift */,
 				20EA60C3A3AD2D5F593ED0C2 /* WatchRelayCore.swift */,
 				F456AFA7477456239B85B69C /* AppShortcuts.swift */,
@@ -1220,6 +1226,8 @@
 				BD33675A4CAA9CCB3FAE7F8D /* SystemSearchCore.swift in Sources */,
 				4360AEA3AA3227A2757950E2 /* DeviceCalendarCore.swift in Sources */,
 				EE2FEB08F10B04E33180A9A7 /* DeviceCalendar.swift in Sources */,
+				8D68063D8C3A7ECDDC4E1672 /* DictationCore.swift in Sources */,
+				794FBA44DDF046D3842E3121 /* Dictation.swift in Sources */,
 				BA4E5DFA2658CB0BA9A0BD99 /* WatchRelay.swift in Sources */,
 				05C3FBF7B84385E401879A15 /* WatchRelayCore.swift in Sources */,
 				D343A1E6BBD8EBA71463361A /* AppShortcuts.swift in Sources */,

@@ -4859,5 +4859,17 @@
   "expense_split_vendor_emails": "Nhà cung cấp sẽ nhận một email cho mỗi chi phí.",
   "project_has_no_open_tasks": "Không còn công việc nào đang mở trong :project",
   "outbox_email_quota": "Bạn đã đạt giới hạn email hôm nay. Hãy thử lại sau khi giới hạn được đặt lại.",
-  "webhook_signing_key": "Khóa ký webhook"
+  "webhook_signing_key": "Khóa ký webhook",
+  "assistant_hint_ask_or_do": "Nhập câu hỏi hoặc yêu cầu…",
+  "assistant_dictate": "Đọc chính tả",
+  "assistant_listening": "Đang nghe",
+  "assistant_dictate_title": "Đọc tin nhắn của bạn",
+  "assistant_dictate_check": "Lời bạn nói hiện trong ô để bạn kiểm tra trước khi gửi.",
+  "assistant_dictate_on_device": "Giọng nói của bạn được chuyển thành văn bản trên thiết bị này. Bản ghi âm không được lưu giữ.",
+  "assistant_dictate_by_apple": "Apple chuyển giọng nói của bạn thành văn bản và có thể dùng máy chủ của họ để làm việc đó. Invoice Ninja không lưu giữ bản ghi âm.",
+  "assistant_dictate_by_phone": "Dịch vụ giọng nói của điện thoại chuyển giọng nói của bạn thành văn bản và có thể dùng máy chủ của dịch vụ để làm việc đó. Invoice Ninja không lưu giữ bản ghi âm.",
+  "assistant_dictate_nothing": "Không nghe rõ. Hãy dùng micrô để thử lại.",
+  "assistant_dictate_denied": "Tính năng đọc chính tả không được phép dùng cho Invoice Ninja.",
+  "assistant_dictate_off": "Tính năng đọc chính tả đang tắt trong cài đặt bàn phím của thiết bị này.",
+  "assistant_dictate_failed": "Tính năng đọc chính tả hiện không hoạt động. Bạn vẫn có thể gõ."
 }

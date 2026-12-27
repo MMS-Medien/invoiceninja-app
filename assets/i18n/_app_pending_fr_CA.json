@@ -4863,5 +4863,17 @@
   "expense_split_vendor_emails": "Le fournisseur recevra un courriel pour chaque dépense.",
   "project_has_no_open_tasks": "Plus aucune tâche ouverte dans :project",
   "outbox_email_quota": "Vous avez atteint la limite de courriels du jour. Réessayez une fois qu'elle aura été réinitialisée.",
-  "webhook_signing_key": "Clé de signature du webhook"
+  "webhook_signing_key": "Clé de signature du webhook",
+  "assistant_hint_ask_or_do": "Posez une question ou donnez une tâche…",
+  "assistant_dictate": "Dicter",
+  "assistant_listening": "À l'écoute",
+  "assistant_dictate_title": "Dictez votre message",
+  "assistant_dictate_check": "Vos mots s'affichent dans la zone de texte pour que vous puissiez les vérifier avant l'envoi.",
+  "assistant_dictate_on_device": "Votre voix est convertie en texte sur cet appareil. L'enregistrement n'est pas conservé.",
+  "assistant_dictate_by_apple": "Apple convertit votre voix en texte et peut utiliser ses serveurs pour le faire. Invoice Ninja ne conserve pas l'enregistrement.",
+  "assistant_dictate_by_phone": "Le service vocal de votre téléphone convertit votre voix en texte et peut utiliser ses serveurs pour le faire. Invoice Ninja ne conserve pas l'enregistrement.",
+  "assistant_dictate_nothing": "Je n'ai pas compris. Utilisez le microphone pour réessayer.",
+  "assistant_dictate_denied": "La dictée n'est pas autorisée pour Invoice Ninja.",
+  "assistant_dictate_off": "La dictée est désactivée dans les réglages du clavier de cet appareil.",
+  "assistant_dictate_failed": "La dictée ne fonctionne pas pour le moment. Vous pouvez toujours écrire."
 }

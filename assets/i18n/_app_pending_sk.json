@@ -4897,5 +4897,17 @@
   "expense_split_vendor_emails": "Dodávateľ dostane e-mail za každý výdavok zvlášť.",
   "project_has_no_open_tasks": "V projekte :project nezostali žiadne otvorené úlohy",
   "outbox_email_quota": "Dosiahli ste dnešný limit e-mailov. Skúste to znova, keď sa obnoví.",
-  "webhook_signing_key": "Podpisový kľúč webhooku"
+  "webhook_signing_key": "Podpisový kľúč webhooku",
+  "assistant_hint_ask_or_do": "Napíšte otázku alebo úlohu…",
+  "assistant_dictate": "Diktovať",
+  "assistant_listening": "Počúvam",
+  "assistant_dictate_title": "Nadiktujte správu",
+  "assistant_dictate_check": "Vaše slová sa zobrazia v poli, aby ste ich mohli pred odoslaním skontrolovať.",
+  "assistant_dictate_on_device": "Vaša reč sa mení na text v tomto zariadení. Nahrávka sa neuchováva.",
+  "assistant_dictate_by_apple": "Apple mení vašu reč na text a môže na to použiť svoje servery. Invoice Ninja nahrávku neuchováva.",
+  "assistant_dictate_by_phone": "Hlasová služba vášho telefónu mení vašu reč na text a môže na to použiť svoje servery. Invoice Ninja nahrávku neuchováva.",
+  "assistant_dictate_nothing": "Nebolo rozumieť. Skúste to znova pomocou mikrofónu.",
+  "assistant_dictate_denied": "Diktovanie nie je pre Invoice Ninja povolené.",
+  "assistant_dictate_off": "Diktovanie je v nastaveniach klávesnice tohto zariadenia vypnuté.",
+  "assistant_dictate_failed": "Diktovanie teraz nefunguje. Stále môžete písať."
 }

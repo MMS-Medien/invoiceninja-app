@@ -3,14 +3,15 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-/// The calendar permission text, in the user's language
+/// The calendar permission text, and dictation's two, in the user's language
 /// (docs/device-meetings.md § The calendar permission text is in the user's
-/// language).
+/// language; docs/ai-assistant.md § Dictation).
 void main() {
-  const keys = {
-    'NSCalendarsFullAccessUsageDescription',
-    'NSCalendarsUsageDescription',
-  };
+  // Each pair says one thing.
+  const pairs = [
+    ('NSCalendarsFullAccessUsageDescription', 'NSCalendarsUsageDescription'),
+    ('NSMicrophoneUsageDescription', 'NSSpeechRecognitionUsageDescription'),
+  ];
 
   Map<String, dynamic> strings(String path) =>
       (jsonDecode(File(path).readAsStringSync()) as Map)['strings']
@@ -26,21 +27,25 @@ void main() {
   test('iOS has it in every language, a translation in each', () {
     final all = {...texts(ios, 'New Task').keys, 'en'};
     expect(all, hasLength(45));
-    final [a, b] = [for (final k in keys) texts(ios, k)];
-    expect(a, b);
-    expect(a.keys.toSet(), all);
-    for (final MapEntry(key: lang, value: text) in a.entries) {
-      expect(text, contains('Invoice Ninja'), reason: lang);
-      expect(text.contains('\n'), isFalse, reason: lang);
-      if (lang != 'en') expect(text, isNot(a['en']), reason: lang);
+    for (final (one, other) in pairs) {
+      final a = texts(ios, one);
+      expect(a, texts(ios, other));
+      expect(a.keys.toSet(), all);
+      for (final MapEntry(key: lang, value: text) in a.entries) {
+        expect(text, contains('Invoice Ninja'), reason: '$one $lang');
+        expect(text.contains('\n'), isFalse, reason: '$one $lang');
+        if (lang != 'en') expect(text, isNot(a['en']), reason: '$one $lang');
+      }
+      expect(RegExp(r'[\u0400-\u04FF]').hasMatch(a['sr-Latn']!), isFalse);
     }
-    expect(RegExp(r'[\u0400-\u04FF]').hasMatch(a['sr-Latn']!), isFalse);
   });
 
   test('Info.plist has the English text', () {
     for (final dir in ['ios', 'macos']) {
       final plist = File('$dir/Runner/Info.plist').readAsStringSync();
-      for (final k in keys) {
+      for (final k in [
+        for (final (a, b) in pairs) ...[a, b],
+      ]) {
         final text = RegExp(
           '<key>$k</key>\\s*<string>([^<]*)</string>',
         ).firstMatch(plist)?.group(1);

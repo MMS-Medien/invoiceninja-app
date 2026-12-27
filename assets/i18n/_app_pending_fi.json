@@ -4900,5 +4900,17 @@
   "expense_split_vendor_emails": "Kauppias saa sähköpostin jokaisesta kulusta erikseen.",
   "project_has_no_open_tasks": "Projektissa :project ei ole enää avoimia tehtäviä",
   "outbox_email_quota": "Olet saavuttanut tämän päivän sähköpostirajan. Yritä uudelleen, kun raja on nollautunut.",
-  "webhook_signing_key": "Webhookin allekirjoitusavain"
+  "webhook_signing_key": "Webhookin allekirjoitusavain",
+  "assistant_hint_ask_or_do": "Kirjoita kysymys tai tehtävä…",
+  "assistant_dictate": "Sanele",
+  "assistant_listening": "Kuuntelee",
+  "assistant_dictate_title": "Sanele viestisi",
+  "assistant_dictate_check": "Sanasi ilmestyvät kenttään, jotta voit tarkistaa ne ennen lähettämistä.",
+  "assistant_dictate_on_device": "Puheesi muutetaan tekstiksi tällä laitteella. Tallennetta ei säilytetä.",
+  "assistant_dictate_by_apple": "Apple muuttaa puheesi tekstiksi ja voi käyttää siihen palvelimiaan. Invoice Ninja ei säilytä tallennetta.",
+  "assistant_dictate_by_phone": "Puhelimesi puhepalvelu muuttaa puheesi tekstiksi ja voi käyttää siihen palvelimiaan. Invoice Ninja ei säilytä tallennetta.",
+  "assistant_dictate_nothing": "En saanut selvää. Yritä uudelleen mikrofonilla.",
+  "assistant_dictate_denied": "Sanelua ei ole sallittu Invoice Ninjalle.",
+  "assistant_dictate_off": "Sanelu on pois päältä tämän laitteen näppäimistöasetuksissa.",
+  "assistant_dictate_failed": "Sanelu ei toimi juuri nyt. Voit silti kirjoittaa."
 }

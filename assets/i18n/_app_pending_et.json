@@ -4897,5 +4897,17 @@
   "expense_split_vendor_emails": "Tarnija saab iga kulu kohta eraldi e-kirja.",
   "project_has_no_open_tasks": "Projektis :project pole enam avatud ülesandeid",
   "outbox_email_quota": "Olete jõudnud tänase e-kirjade limiidini. Proovige uuesti pärast selle lähtestumist.",
-  "webhook_signing_key": "Webhooki allkirjastamisvõti"
+  "webhook_signing_key": "Webhooki allkirjastamisvõti",
+  "assistant_hint_ask_or_do": "Tippige küsimus või ülesanne…",
+  "assistant_dictate": "Dikteeri",
+  "assistant_listening": "Kuulan",
+  "assistant_dictate_title": "Dikteeri oma sõnum",
+  "assistant_dictate_check": "Sinu sõnad ilmuvad kasti, et saaksid need enne saatmist üle vaadata.",
+  "assistant_dictate_on_device": "Sinu kõne muudetakse tekstiks selles seadmes. Salvestist ei säilitata.",
+  "assistant_dictate_by_apple": "Apple muudab sinu kõne tekstiks ja võib selleks kasutada oma servereid. Invoice Ninja salvestist ei säilita.",
+  "assistant_dictate_by_phone": "Sinu telefoni kõneteenus muudab sinu kõne tekstiks ja võib selleks kasutada oma servereid. Invoice Ninja salvestist ei säilita.",
+  "assistant_dictate_nothing": "Ei saanud aru. Proovi mikrofoniga uuesti.",
+  "assistant_dictate_denied": "Dikteerimine pole Invoice Ninjale lubatud.",
+  "assistant_dictate_off": "Dikteerimine on selle seadme klaviatuuriseadetes välja lülitatud.",
+  "assistant_dictate_failed": "Dikteerimine praegu ei tööta. Saad endiselt tippida."
 }

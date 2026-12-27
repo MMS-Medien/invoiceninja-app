@@ -4970,5 +4970,17 @@
   "expense_split_vendor_emails": "Furnizorul va primi câte un e-mail pentru fiecare cheltuială.",
   "project_has_no_open_tasks": "Nu mai există sarcini deschise în :project",
   "outbox_email_quota": "Ați atins limita de e-mailuri de azi. Încercați din nou după ce se resetează.",
-  "webhook_signing_key": "Cheie de semnare webhook"
+  "webhook_signing_key": "Cheie de semnare webhook",
+  "assistant_hint_ask_or_do": "Scrieți o întrebare sau o sarcină…",
+  "assistant_dictate": "Dictează",
+  "assistant_listening": "Ascultă",
+  "assistant_dictate_title": "Dictați mesajul",
+  "assistant_dictate_check": "Cuvintele dvs. apar în casetă, ca să le puteți verifica înainte de trimitere.",
+  "assistant_dictate_on_device": "Vorbirea dvs. este transformată în text pe acest dispozitiv. Înregistrarea nu este păstrată.",
+  "assistant_dictate_by_apple": "Apple transformă vorbirea dvs. în text și poate folosi serverele sale pentru asta. Invoice Ninja nu păstrează înregistrarea.",
+  "assistant_dictate_by_phone": "Serviciul de voce al telefonului transformă vorbirea dvs. în text și poate folosi serverele sale pentru asta. Invoice Ninja nu păstrează înregistrarea.",
+  "assistant_dictate_nothing": "Nu s-a înțeles. Folosiți microfonul pentru a încerca din nou.",
+  "assistant_dictate_denied": "Dictarea nu este permisă pentru Invoice Ninja.",
+  "assistant_dictate_off": "Dictarea este dezactivată în setările de tastatură ale acestui dispozitiv.",
+  "assistant_dictate_failed": "Dictarea nu funcționează acum. Puteți scrie în continuare."
 }

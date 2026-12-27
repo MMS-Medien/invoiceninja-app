@@ -865,6 +865,44 @@ included, through `SupportApi.sendMessageRaw` — and the socket logs an
 event by its name, never its payload
 (`test/lint/assistant_content_not_logged_test.dart`).
 
+## Dictation
+
+A microphone beside Send, on iOS, macOS and Android (Shalom, 2026-12-27: "I don't see dictation?" —
+the box said "Ask, type or dictate" and left it to the keyboard's own microphone). `Dictation`
+(`lib/data/services/dictation.dart`) is the device's speech recognition over one channel,
+`invoice_ninja/dictation`; `AssistantDictation` puts what it hears into the composer. No package: the
+ones there are ask for permission just to say whether they can listen, and need Bluetooth permissions.
+
+- **It never sends.** The words go where the caret was, for the user to check. Send while listening
+  sends what is in the box and drops whatever comes after.
+- **What the user types wins.** Any change to the text that dictation didn't make ends it there. The
+  check mark, Esc, 3 seconds without a new word, or the app going out of sight stop the microphone and
+  keep the words, and the device has 2 seconds more to put the last of them right.
+- **A check mark, not a square.** The square beside it stops a reply. There are never more than two
+  buttons: while a reply is written the microphone gives way to Send once something is typed, and Stop
+  gives way to the check mark while listening.
+- **A recognizer may start again from nothing after a pause** (Apple's, on the device), dropping what
+  came before. `DictationTranscript` keeps a finished run of words once the next doesn't open the same.
+- **On the device wherever it can be, and then only there** (`requiresOnDeviceRecognition`). Where
+  Apple has no model for the language on that device it uses its servers, and Android's speech service
+  may. The app says which of the three it is before the system first asks, on a screen with one way on
+  (Apple allows no Cancel or "Allow" ahead of its own question); dismissing it asks nothing.
+- **The language is the app's, as the device has it**: English is Australian on an Australian phone, a
+  region the app names (pt_BR) stays, and a language nobody listens in falls to the device's own.
+- **Two permissions on Apple**, the microphone and speech recognition, and dictation needs both. A
+  refusal is never asked about again: the line over the box opens the settings page of the one that is
+  off. `kLSRErrorDomain` 201 is the system's own Dictation switch, which has a line of its own.
+- **Where there is none** (Windows, Linux, web, an Android phone without a speech service) there is no
+  microphone, and off the web the box doesn't mention dictating.
+- **The sandboxed Mac app needs `com.apple.security.device.audio-input`**, in both entitlements files;
+  without it macOS refuses without asking. `RECORD_AUDIO` implies a required microphone on Google Play,
+  so the manifest says it isn't, and `<queries>` names the speech service or Android 11+ reports none.
+- **Nothing is logged or kept**, neither the sound, the words nor a recognizer's error text.
+
+Tests: `test/data/services/dictation_test.dart`, `assistant_dictation_test.dart` (run with
+`DICTATION_SHOTS=<folder>` it also keeps a picture of each state), `DictationCoreTests` in Swift and
+`DictationCoreTest` in Kotlin. The halves that listen need a real microphone: check them by hand.
+
 ## Writes
 
 Phase 2: the pitch's three changes — create an invoice, mark invoices paid,

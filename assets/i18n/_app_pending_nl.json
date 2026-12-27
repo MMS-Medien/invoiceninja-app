@@ -4985,5 +4985,17 @@
   "expense_split_vendor_emails": "De leverancier krijgt voor elke uitgave een aparte e-mail.",
   "project_has_no_open_tasks": "Geen openstaande taken meer in :project",
   "outbox_email_quota": "U heeft de e-maillimiet van vandaag bereikt. Probeer het opnieuw nadat deze is gereset.",
-  "webhook_signing_key": "Ondertekeningssleutel voor webhook"
+  "webhook_signing_key": "Ondertekeningssleutel voor webhook",
+  "assistant_hint_ask_or_do": "Typ een vraag of opdracht…",
+  "assistant_dictate": "Dicteren",
+  "assistant_listening": "Luistert",
+  "assistant_dictate_title": "Dicteer je bericht",
+  "assistant_dictate_check": "Je woorden verschijnen in het vak, zodat je ze kunt controleren voordat je verzendt.",
+  "assistant_dictate_on_device": "Je spraak wordt op dit apparaat omgezet in tekst. De opname wordt niet bewaard.",
+  "assistant_dictate_by_apple": "Apple zet je spraak om in tekst en kan daarvoor zijn servers gebruiken. Invoice Ninja bewaart de opname niet.",
+  "assistant_dictate_by_phone": "De spraakdienst van je telefoon zet je spraak om in tekst en kan daarvoor zijn servers gebruiken. Invoice Ninja bewaart de opname niet.",
+  "assistant_dictate_nothing": "Dat was niet te verstaan. Gebruik de microfoon om het opnieuw te proberen.",
+  "assistant_dictate_denied": "Dicteren is niet toegestaan voor Invoice Ninja.",
+  "assistant_dictate_off": "Dicteren staat uit in de toetsenbordinstellingen van dit apparaat.",
+  "assistant_dictate_failed": "Dicteren werkt op dit moment niet. Je kunt nog wel typen."
 }

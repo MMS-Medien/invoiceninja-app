@@ -4995,5 +4995,17 @@
   "expense_split_vendor_emails": "供应商会就每笔费用各收到一封邮件。",
   "project_has_no_open_tasks": ":project 中没有未完成的任务",
   "outbox_email_quota": "您已达到今天的邮件上限。请在上限重置后重试。",
-  "webhook_signing_key": "Webhook 签名密钥"
+  "webhook_signing_key": "Webhook 签名密钥",
+  "assistant_hint_ask_or_do": "输入问题或任务…",
+  "assistant_dictate": "听写",
+  "assistant_listening": "正在聆听",
+  "assistant_dictate_title": "口述您的消息",
+  "assistant_dictate_check": "您说的话会显示在输入框中，发送前可以检查。",
+  "assistant_dictate_on_device": "您的语音在此设备上转换为文字。录音不会保留。",
+  "assistant_dictate_by_apple": "Apple 会将您的语音转换为文字，并可能为此使用其服务器。Invoice Ninja 不会保留录音。",
+  "assistant_dictate_by_phone": "您手机的语音服务会将您的语音转换为文字，并可能为此使用其服务器。Invoice Ninja 不会保留录音。",
+  "assistant_dictate_nothing": "没有听清。请使用麦克风重试。",
+  "assistant_dictate_denied": "不允许 Invoice Ninja 使用听写。",
+  "assistant_dictate_off": "此设备的键盘设置中已关闭听写。",
+  "assistant_dictate_failed": "听写目前无法使用。您仍然可以打字。"
 }

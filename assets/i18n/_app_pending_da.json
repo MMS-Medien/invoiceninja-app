@@ -4902,5 +4902,17 @@
   "expense_split_vendor_emails": "Sælgeren får én e-mail for hver udgift.",
   "project_has_no_open_tasks": "Der er ingen åbne opgaver tilbage i :project",
   "outbox_email_quota": "Du har nået dagens grænse for e-mails. Prøv igen, når den er nulstillet.",
-  "webhook_signing_key": "Webhook-signeringsnøgle"
+  "webhook_signing_key": "Webhook-signeringsnøgle",
+  "assistant_hint_ask_or_do": "Skriv et spørgsmål eller en opgave…",
+  "assistant_dictate": "Dikter",
+  "assistant_listening": "Lytter",
+  "assistant_dictate_title": "Dikter din besked",
+  "assistant_dictate_check": "Dine ord vises i feltet, så du kan tjekke dem, før du sender.",
+  "assistant_dictate_on_device": "Din tale bliver til tekst på denne enhed. Optagelsen gemmes ikke.",
+  "assistant_dictate_by_apple": "Apple gør din tale til tekst og kan bruge sine servere til det. Invoice Ninja gemmer ikke optagelsen.",
+  "assistant_dictate_by_phone": "Din telefons taletjeneste gør din tale til tekst og kan bruge sine servere til det. Invoice Ninja gemmer ikke optagelsen.",
+  "assistant_dictate_nothing": "Det blev ikke opfanget. Brug mikrofonen for at prøve igen.",
+  "assistant_dictate_denied": "Diktering er ikke tilladt for Invoice Ninja.",
+  "assistant_dictate_off": "Diktering er slået fra i enhedens tastaturindstillinger.",
+  "assistant_dictate_failed": "Diktering virker ikke lige nu. Du kan stadig skrive."
 }

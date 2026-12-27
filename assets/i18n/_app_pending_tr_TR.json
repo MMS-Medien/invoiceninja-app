@@ -4993,5 +4993,17 @@
   "expense_split_vendor_emails": "Tedarikçi her gider için ayrı bir e-posta alacak.",
   "project_has_no_open_tasks": ":project içinde açık görev kalmadı",
   "outbox_email_quota": "Bugünkü e-posta sınırına ulaştınız. Sınır sıfırlandıktan sonra yeniden deneyin.",
-  "webhook_signing_key": "Webhook İmzalama Anahtarı"
+  "webhook_signing_key": "Webhook İmzalama Anahtarı",
+  "assistant_hint_ask_or_do": "Bir soru veya görev yazın…",
+  "assistant_dictate": "Dikte et",
+  "assistant_listening": "Dinliyor",
+  "assistant_dictate_title": "Mesajınızı dikte edin",
+  "assistant_dictate_check": "Sözleriniz kutuda görünür, böylece göndermeden önce kontrol edebilirsiniz.",
+  "assistant_dictate_on_device": "Konuşmanız bu cihazda metne dönüştürülür. Kayıt saklanmaz.",
+  "assistant_dictate_by_apple": "Apple konuşmanızı metne dönüştürür ve bunun için sunucularını kullanabilir. Invoice Ninja kaydı saklamaz.",
+  "assistant_dictate_by_phone": "Telefonunuzun konuşma hizmeti konuşmanızı metne dönüştürür ve bunun için sunucularını kullanabilir. Invoice Ninja kaydı saklamaz.",
+  "assistant_dictate_nothing": "Anlaşılamadı. Yeniden denemek için mikrofonu kullanın.",
+  "assistant_dictate_denied": "Invoice Ninja için dikteye izin verilmiyor.",
+  "assistant_dictate_off": "Dikte, bu cihazın klavye ayarlarında kapalı.",
+  "assistant_dictate_failed": "Dikte şu anda çalışmıyor. Yazmaya devam edebilirsiniz."
 }

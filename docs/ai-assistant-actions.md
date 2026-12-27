@@ -93,7 +93,7 @@ Reads added alongside (no card, but each needs a projection with an allowlist):
 | Change a setting (`update_settings`) | the app's own settings save path (MCP doesn't reach company settings), behind a card showing old → new | admins only; a curated set of safe fields (terms, footers, default due days, number formats, reminder schedule); never gateways, email setup, users, tokens, security or e-invoicing |
 | First-run setup guide | `open_screen` + the create actions, one step at a time | company details, logo, payment gateway, first invoice |
 | Daily digest | a notification ("3 invoices became overdue") | needs background delivery and a per-user opt-in |
-| Voice input on phones | the platform's dictation into the composer | |
+| Voice input | a microphone beside Send on iOS, macOS and Android | built, `docs/ai-assistant.md` § Dictation |
 | A supplier's invoice PDF into an expense | builds on the device receipt OCR | |
 
 ## Not offered at launch

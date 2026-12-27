@@ -4909,5 +4909,17 @@
   "expense_split_vendor_emails": "Die verskaffer sal een e-pos vir elke uitgawe kry.",
   "project_has_no_open_tasks": "Geen oop take oor in :project nie",
   "outbox_email_quota": "Jy het vandag se e-poslimiet bereik. Probeer weer nadat dit herstel is.",
-  "webhook_signing_key": "Webhook-ondertekeningsleutel"
+  "webhook_signing_key": "Webhook-ondertekeningsleutel",
+  "assistant_hint_ask_or_do": "Tik 'n vraag of taak…",
+  "assistant_dictate": "Dikteer",
+  "assistant_listening": "Luister",
+  "assistant_dictate_title": "Dikteer jou boodskap",
+  "assistant_dictate_check": "Jou woorde verskyn in die blokkie, sodat jy dit kan nagaan voordat jy stuur.",
+  "assistant_dictate_on_device": "Jou spraak word op hierdie toestel in teks omgesit. Die opname word nie bewaar nie.",
+  "assistant_dictate_by_apple": "Apple sit jou spraak in teks om en kan sy bedieners daarvoor gebruik. Invoice Ninja bewaar nie die opname nie.",
+  "assistant_dictate_by_phone": "Jou foon se spraakdiens sit jou spraak in teks om en kan sy bedieners daarvoor gebruik. Invoice Ninja bewaar nie die opname nie.",
+  "assistant_dictate_nothing": "Ek het dit nie gehoor nie. Gebruik die mikrofoon om weer te probeer.",
+  "assistant_dictate_denied": "Diktering word nie vir Invoice Ninja toegelaat nie.",
+  "assistant_dictate_off": "Diktering is afgeskakel in hierdie toestel se sleutelbordinstellings.",
+  "assistant_dictate_failed": "Diktering werk nie nou nie. Jy kan steeds tik."
 }

@@ -4986,5 +4986,17 @@
   "expense_split_vendor_emails": "Der Lieferant erhält für jede Ausgabe eine eigene E-Mail.",
   "project_has_no_open_tasks": "Keine offenen Aufgaben mehr in :project",
   "outbox_email_quota": "Sie haben das heutige E-Mail-Limit erreicht. Versuchen Sie es erneut, sobald es zurückgesetzt wurde.",
-  "webhook_signing_key": "Webhook-Signaturschlüssel"
+  "webhook_signing_key": "Webhook-Signaturschlüssel",
+  "assistant_hint_ask_or_do": "Frage oder Aufgabe eingeben…",
+  "assistant_dictate": "Diktieren",
+  "assistant_listening": "Hört zu",
+  "assistant_dictate_title": "Nachricht diktieren",
+  "assistant_dictate_check": "Ihre Worte erscheinen im Feld, damit Sie sie vor dem Senden prüfen können.",
+  "assistant_dictate_on_device": "Ihre Sprache wird auf diesem Gerät in Text umgewandelt. Die Aufnahme wird nicht gespeichert.",
+  "assistant_dictate_by_apple": "Apple wandelt Ihre Sprache in Text um und kann dafür seine Server verwenden. Invoice Ninja speichert die Aufnahme nicht.",
+  "assistant_dictate_by_phone": "Der Sprachdienst Ihres Telefons wandelt Ihre Sprache in Text um und kann dafür seine Server verwenden. Invoice Ninja speichert die Aufnahme nicht.",
+  "assistant_dictate_nothing": "Das wurde nicht verstanden. Versuchen Sie es mit dem Mikrofon noch einmal.",
+  "assistant_dictate_denied": "Diktieren ist für Invoice Ninja nicht erlaubt.",
+  "assistant_dictate_off": "Die Diktierfunktion ist in den Tastatureinstellungen dieses Geräts ausgeschaltet.",
+  "assistant_dictate_failed": "Diktieren funktioniert gerade nicht. Sie können weiterhin tippen."
 }

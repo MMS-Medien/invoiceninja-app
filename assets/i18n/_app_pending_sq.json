@@ -4992,5 +4992,17 @@
   "expense_split_vendor_emails": "Kompania do të marrë një email për çdo shpenzim.",
   "project_has_no_open_tasks": "Nuk ka më detyra të hapura në :project",
   "outbox_email_quota": "Ke arritur kufirin e sotëm të emaileve. Provoni përsëri pasi të rivendoset.",
-  "webhook_signing_key": "Çelësi i nënshkrimit të webhook-ut"
+  "webhook_signing_key": "Çelësi i nënshkrimit të webhook-ut",
+  "assistant_hint_ask_or_do": "Shkruaj një pyetje ose një detyrë…",
+  "assistant_dictate": "Dikto",
+  "assistant_listening": "Po dëgjon",
+  "assistant_dictate_title": "Diktoni mesazhin tuaj",
+  "assistant_dictate_check": "Fjalët tuaja shfaqen në kuti, që t'i kontrolloni para se t'i dërgoni.",
+  "assistant_dictate_on_device": "E folura juaj kthehet në tekst në këtë pajisje. Regjistrimi nuk ruhet.",
+  "assistant_dictate_by_apple": "Apple e kthen të folurën tuaj në tekst dhe mund të përdorë serverët e vet për këtë. Invoice Ninja nuk e ruan regjistrimin.",
+  "assistant_dictate_by_phone": "Shërbimi i të folurit në telefonin tuaj e kthen të folurën në tekst dhe mund të përdorë serverët e vet për këtë. Invoice Ninja nuk e ruan regjistrimin.",
+  "assistant_dictate_nothing": "Nuk u dëgjua mirë. Përdorni mikrofonin për të provuar sërish.",
+  "assistant_dictate_denied": "Diktimi nuk lejohet për Invoice Ninja.",
+  "assistant_dictate_off": "Diktimi është i çaktivizuar te cilësimet e tastierës së kësaj pajisjeje.",
+  "assistant_dictate_failed": "Diktimi nuk po funksionon tani. Mund të shkruani ende."
 }

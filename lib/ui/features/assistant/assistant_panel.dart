@@ -5,6 +5,7 @@ import 'package:admin/app/assistant_controller.dart';
 import 'package:admin/app/design_tokens.dart';
 import 'package:admin/app/env.dart';
 import 'package:admin/data/models/value/date.dart';
+import 'package:admin/data/services/dictation.dart';
 import 'package:admin/domain/assistant/assistant_answer.dart';
 import 'package:admin/domain/assistant/assistant_availability.dart';
 import 'package:admin/domain/assistant/assistant_card_spec.dart';
@@ -17,11 +18,14 @@ import 'package:admin/l10n/localization.dart';
 import 'package:admin/ui/core/adaptive.dart';
 import 'package:admin/ui/core/dialogs/confirm_action_dialog.dart';
 import 'package:admin/ui/core/fold_geometry.dart';
+import 'package:admin/ui/core/utils/haptics.dart';
 import 'package:admin/ui/core/widgets/app_selection_area.dart';
 import 'package:admin/ui/core/widgets/notify.dart';
 import 'package:admin/ui/core/widgets/primary_dialog_action.dart';
 import 'package:admin/ui/features/assistant/answers/assistant_answer_view.dart';
 import 'package:admin/ui/features/assistant/assistant_card_body.dart';
+import 'package:admin/ui/features/assistant/assistant_dictation.dart';
+import 'package:admin/ui/features/assistant/assistant_dictation_views.dart';
 import 'package:admin/ui/features/assistant/assistant_motion.dart';
 import 'package:admin/ui/features/assistant/assistant_reply.dart';
 import 'package:admin/ui/features/assistant/assistant_style.dart';
@@ -30,6 +34,7 @@ import 'package:admin/ui/features/assistant/assistant_view_model.dart';
 import 'package:admin/ui/features/assistant/assistant_welcome.dart';
 import 'package:admin/ui/features/assistant/assistant_write_card.dart';
 import 'package:admin/utils/formatting.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
@@ -49,7 +54,12 @@ class AssistantPanel extends StatelessWidget {
     this.onBack,
     this.onDeleteDraft,
     this.onOpenLink,
+    this.dictation,
   });
+
+  /// The device's speech recognition, behind the composer's microphone; null
+  /// shows none.
+  final Dictation? dictation;
 
   /// Goes to a place in the app a reply links.
   final void Function(AssistantLink link)? onOpenLink;
@@ -104,6 +114,7 @@ class AssistantPanel extends StatelessWidget {
                   ),
                   AssistantEntry.chat => _ChatView(
                     controller: controller,
+                    dictation: dictation,
                     formatter: formatter,
                     onOpenRecord: onOpenRecord,
                     onEditDraft: onEditDraft,
@@ -313,9 +324,11 @@ class _ChatView extends StatelessWidget {
     this.onEditDraft,
     this.onDeleteDraft,
     this.onOpenLink,
+    this.dictation,
   });
 
   final AssistantController controller;
+  final Dictation? dictation;
   final Formatter? formatter;
   final AssistantOpenRecord onOpenRecord;
   final Future<bool> Function(AssistantDoc doc, Object draft)? onEditDraft;
@@ -658,6 +671,7 @@ class _ChatView extends StatelessWidget {
                       _Composer(
                         vm: vm,
                         offline: !controller.isOnline,
+                        dictation: dictation,
                         record: record,
                         onDismissRecord: dismissRecord,
                       ),
@@ -1067,9 +1081,11 @@ class _Composer extends StatefulWidget {
     required this.onDismissRecord,
     this.record,
     this.offline = false,
+    this.dictation,
   });
 
   final AssistantViewModel vm;
+  final Dictation? dictation;
 
   /// The record on screen, which goes with the message until its chip is
   /// dismissed.
@@ -1088,6 +1104,44 @@ class _ComposerState extends State<_Composer> {
     text: widget.vm.draft,
   )..addListener(() => widget.vm.draft = _text.text);
   final _focus = FocusNode();
+  late final AssistantDictation? _dictation = switch (widget.dictation) {
+    final d? => AssistantDictation(dictation: d, text: _text),
+    null => null,
+  };
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    unawaited(_dictation?.load(Localizations.localeOf(context).toString()));
+  }
+
+  /// The microphone: the app's own explanation before the system first asks,
+  /// then it listens. On touch the keyboard makes way.
+  Future<void> _dictate(AssistantDictation dictation) async {
+    if (dictation.isListening) return dictation.stop();
+    switch (dictation.status.access) {
+      case DictationAccess.granted:
+        break;
+      case DictationAccess.denied:
+        return dictation.showDenied();
+      case DictationAccess.notAsked:
+        final agreed = await showDictationNotice(
+          context,
+          onDevice: dictation.status.onDevice,
+        );
+        if (!agreed || !mounted) return;
+        if (!await dictation.request() || !mounted) return;
+      case DictationAccess.restricted || DictationAccess.unavailable:
+        return;
+    }
+    if (Env.isTouchPrimary) {
+      _focus.unfocus();
+    } else {
+      _focus.requestFocus();
+    }
+    unawaited(InHaptics.light());
+    dictation.start();
+  }
 
   @override
   void initState() {
@@ -1131,6 +1185,7 @@ class _ComposerState extends State<_Composer> {
         old.vm.focusComposer = null;
       }
       if (identical(old.vm.fillComposer, _fill)) old.vm.fillComposer = null;
+      _dictation?.cancel();
       widget.vm
         ..focusComposer = _focusField
         ..fillComposer = _fill;
@@ -1149,6 +1204,7 @@ class _ComposerState extends State<_Composer> {
     if (identical(widget.vm.fillComposer, _fill)) {
       widget.vm.fillComposer = null;
     }
+    _dictation?.dispose();
     _text.dispose();
     _focus.dispose();
     super.dispose();
@@ -1163,13 +1219,16 @@ class _ComposerState extends State<_Composer> {
     final text = _text.text;
     if (text.trim().isEmpty || !_canSend) return;
     final record = widget.record;
+    // Dictated and sent, a phone's keyboard stays away.
+    final typing = !Env.isTouchPrimary || _focus.hasFocus;
+    _dictation?.cancel();
     _text.clear();
     widget.vm.send(
       text,
       screen: record == null ? null : '${record.type} ${record.id}',
       interrupts: true,
     );
-    _focus.requestFocus();
+    if (typing) _focus.requestFocus();
   }
 
   /// On a hardware keyboard Enter sends and Shift+Enter is a new line — the
@@ -1194,6 +1253,12 @@ class _ComposerState extends State<_Composer> {
       }
       return KeyEventResult.handled;
     }
+    // Esc stops listening and keeps the words, before it closes anything.
+    if (event.logicalKey == LogicalKeyboardKey.escape &&
+        (_dictation?.isListening ?? false)) {
+      _dictation?.stop();
+      return KeyEventResult.handled;
+    }
     // ↑ in an empty composer brings the last message back to edit.
     if (event.logicalKey == LogicalKeyboardKey.arrowUp && _text.text.isEmpty) {
       final last = widget.vm.lastUserText;
@@ -1216,9 +1281,18 @@ class _ComposerState extends State<_Composer> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => switch (_dictation) {
+    final dictation? => ListenableBuilder(
+      listenable: dictation,
+      builder: (context, _) => _build(context, dictation),
+    ),
+    null => _build(context, null),
+  };
+
+  Widget _build(BuildContext context, AssistantDictation? dictation) {
     final theme = context.inTheme;
     final streaming = widget.vm.isStreaming;
+    final listening = dictation?.isListening ?? false;
     final pending = widget.vm.hasWaitingChange;
     final drafting =
         pending &&
@@ -1243,7 +1317,10 @@ class _ComposerState extends State<_Composer> {
               ? 'assistant_hint_draft'
               : pending
               ? 'assistant_hint_pending'
-              : 'assistant_hint_dictate',
+              // The web's dictation is the browser's or the keyboard's.
+              : kIsWeb || (dictation?.isAvailable ?? false)
+              ? 'assistant_hint_dictate'
+              : 'assistant_hint_ask_or_do',
         ),
         filled: false,
         border: InputBorder.none,
@@ -1306,6 +1383,7 @@ class _ComposerState extends State<_Composer> {
               );
             },
           ),
+          if (dictation != null) DictationNote(dictation: dictation),
           Container(
             padding: const EdgeInsetsDirectional.only(
               start: 16,
@@ -1315,9 +1393,14 @@ class _ComposerState extends State<_Composer> {
             ),
             decoration: BoxDecoration(
               color: theme.assistantCard,
-              border: Border.all(color: theme.borderStrong),
+              // The same width in both, or the words would shift.
+              border: Border.all(
+                color: listening ? theme.accent : theme.borderStrong,
+              ),
               borderRadius: BorderRadius.circular(kAssistantRadius),
-              boxShadow: theme.shadow1,
+              boxShadow: listening
+                  ? [BoxShadow(color: theme.accent, spreadRadius: 1)]
+                  : theme.shadow1,
             ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.end,
@@ -1347,18 +1430,29 @@ class _ComposerState extends State<_Composer> {
                     valueListenable: _text,
                     builder: (context, value, _) {
                       final typed = value.text.trim().isNotEmpty;
+                      // Never more than two: while a reply is written the
+                      // microphone gives way to Send, and Stop to the
+                      // microphone's own check mark.
                       return Row(
                         mainAxisSize: MainAxisSize.min,
                         spacing: InSpacing.xs,
                         children: [
-                          if (streaming)
+                          if (dictation != null &&
+                              dictation.isAvailable &&
+                              (listening || !streaming || !typed))
+                            DictationButton(
+                              listening: listening,
+                              style: _squareish,
+                              onPressed: () => unawaited(_dictate(dictation)),
+                            ),
+                          if (streaming && !listening)
                             IconButton.outlined(
                               style: _squareish,
                               tooltip: context.tr('assistant_stop'),
                               icon: const Icon(Icons.stop_rounded, size: 18),
                               onPressed: widget.vm.stop,
                             ),
-                          if (!streaming || typed)
+                          if (!streaming || typed || listening)
                             IconButton.filled(
                               style: _squareish,
                               tooltip: context.tr('assistant_send'),

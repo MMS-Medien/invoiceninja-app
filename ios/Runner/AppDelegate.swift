@@ -60,6 +60,11 @@ import VisionKit
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "DeviceCalendar") {
       DeviceCalendar.register(messenger: registrar.messenger())
     }
+    // Dictating to the AI assistant (Dictation.swift, shared with macOS;
+    // docs/ai-assistant.md § Dictation).
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "Dictation") {
+      Dictation.register(messenger: registrar.messenger())
+    }
     // Records in Spotlight, and opening a result (SystemSearch.swift, shared
     // with macOS; docs/system-search.md). Its scene delegate comes after
     // app_links's, which takes only web links.

@@ -4984,5 +4984,17 @@
   "expense_split_vendor_emails": "Dobavitelj bo prejel po eno e-pošto za vsak strošek.",
   "project_has_no_open_tasks": "V projektu :project ni več odprtih opravil",
   "outbox_email_quota": "Dosegli ste današnjo omejitev e-pošte. Poskusite znova, ko se ponastavi.",
-  "webhook_signing_key": "Ključ za podpisovanje webhooka"
+  "webhook_signing_key": "Ključ za podpisovanje webhooka",
+  "assistant_hint_ask_or_do": "Vpišite vprašanje ali nalogo…",
+  "assistant_dictate": "Narekuj",
+  "assistant_listening": "Poslušam",
+  "assistant_dictate_title": "Narekujte sporočilo",
+  "assistant_dictate_check": "Vaše besede se prikažejo v polju, da jih lahko pred pošiljanjem preverite.",
+  "assistant_dictate_on_device": "Vaš govor se pretvori v besedilo v tej napravi. Posnetek se ne shrani.",
+  "assistant_dictate_by_apple": "Apple pretvori vaš govor v besedilo in lahko za to uporabi svoje strežnike. Invoice Ninja posnetka ne shrani.",
+  "assistant_dictate_by_phone": "Govorna storitev vašega telefona pretvori vaš govor v besedilo in lahko za to uporabi svoje strežnike. Invoice Ninja posnetka ne shrani.",
+  "assistant_dictate_nothing": "Ni bilo razumljivo. Poskusite znova z mikrofonom.",
+  "assistant_dictate_denied": "Narekovanje ni dovoljeno za Invoice Ninja.",
+  "assistant_dictate_off": "Narekovanje je izklopljeno v nastavitvah tipkovnice te naprave.",
+  "assistant_dictate_failed": "Narekovanje trenutno ne deluje. Še vedno lahko tipkate."
 }

@@ -8,6 +8,9 @@
     <!-- Meetings to log, read from the device's calendar; never written
          (docs/device-meetings.md). Asked only when the user taps Show meetings. -->
     <uses-permission android:name="android.permission.READ_CALENDAR" />
+    <!-- Dictating to the AI assistant (docs/ai-assistant.md § Dictation).
+         Asked only when the user taps its microphone. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.GET_ACCOUNTS" />
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
     <uses-permission android:name="android.permission.CAMERA" />
@@ -27,6 +30,9 @@
     <uses-feature android:name="android.hardware.camera" android:required="false" />
     <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />
     <uses-feature android:name="android.hardware.camera.front" android:required="false" />
+    <!-- RECORD_AUDIO implies it, and Play would hide the app from a device
+         without one. -->
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
     <uses-feature android:name="android.hardware.READ_EXTERNAL_STORAGE" android:required="false" />
     <uses-feature android:name="android.hardware.CALL_PHONE" android:required="false" />
 
@@ -375,6 +381,12 @@
          here from PackageManager queries. See
          https://developer.android.com/training/package-visibility. -->
     <queries>
+        <!-- The phone's speech service: without this isRecognitionAvailable
+             is false from Android 11 on, and the microphone never shows. -->
+        <intent>
+            <action android:name="android.speech.RecognitionService"/>
+        </intent>
+
         <!-- Required to query activities that can process text, see
              https://developer.android.com/reference/android/content/Intent#ACTION_PROCESS_TEXT.
 

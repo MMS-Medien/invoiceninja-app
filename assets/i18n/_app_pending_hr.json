@@ -4899,5 +4899,17 @@
   "expense_split_vendor_emails": "Dobavljač će primiti po jednu e-poruku za svaki trošak.",
   "project_has_no_open_tasks": "Nema više otvorenih zadataka u projektu :project",
   "outbox_email_quota": "Dosegnuli ste današnje ograničenje e-pošte. Pokušajte ponovno nakon što se poništi.",
-  "webhook_signing_key": "Ključ za potpisivanje webhooka"
+  "webhook_signing_key": "Ključ za potpisivanje webhooka",
+  "assistant_hint_ask_or_do": "Upišite pitanje ili zadatak…",
+  "assistant_dictate": "Diktiraj",
+  "assistant_listening": "Slušam",
+  "assistant_dictate_title": "Izdiktirajte poruku",
+  "assistant_dictate_check": "Vaše riječi pojavljuju se u polju kako biste ih mogli provjeriti prije slanja.",
+  "assistant_dictate_on_device": "Vaš se govor pretvara u tekst na ovom uređaju. Snimka se ne čuva.",
+  "assistant_dictate_by_apple": "Apple pretvara vaš govor u tekst i za to može koristiti svoje poslužitelje. Invoice Ninja ne čuva snimku.",
+  "assistant_dictate_by_phone": "Govorna usluga vašeg telefona pretvara vaš govor u tekst i za to može koristiti svoje poslužitelje. Invoice Ninja ne čuva snimku.",
+  "assistant_dictate_nothing": "Nije se dobro čulo. Pokušajte ponovno pomoću mikrofona.",
+  "assistant_dictate_denied": "Diktiranje nije dopušteno za Invoice Ninja.",
+  "assistant_dictate_off": "Diktiranje je isključeno u postavkama tipkovnice ovog uređaja.",
+  "assistant_dictate_failed": "Diktiranje trenutačno ne radi. I dalje možete tipkati."
 }

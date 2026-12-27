@@ -36,8 +36,12 @@
 	<string>Your contacts are used to quickly create clients.</string>
 	<key>NSFaceIDUsageDescription</key>
 	<string>Face ID is used to unlock the app without re-entering your password.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Invoice Ninja listens only while you dictate to the AI assistant, and turns what you say into text for you to check.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Invoice Ninja uses your photo library to attach receipts and documents to expenses and other records.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Invoice Ninja listens only while you dictate to the AI assistant, and turns what you say into text for you to check.</string>
 	<key>NSHumanReadableCopyright</key>
 	<string>$(PRODUCT_COPYRIGHT)</string>
 	<key>NSMainNibFile</key>

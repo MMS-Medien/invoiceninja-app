@@ -4906,5 +4906,17 @@
   "expense_split_vendor_emails": "El proveïdor rebrà un correu per cada despesa.",
   "project_has_no_open_tasks": "No queden tasques obertes a :project",
   "outbox_email_quota": "Heu arribat al límit de correus d'avui. Torneu-ho a provar quan es restableixi.",
-  "webhook_signing_key": "Clau de signatura del webhook"
+  "webhook_signing_key": "Clau de signatura del webhook",
+  "assistant_hint_ask_or_do": "Escriviu una pregunta o una tasca…",
+  "assistant_dictate": "Dicta",
+  "assistant_listening": "Escoltant",
+  "assistant_dictate_title": "Dicta el teu missatge",
+  "assistant_dictate_check": "Les teves paraules apareixen al quadre perquè les puguis revisar abans d'enviar.",
+  "assistant_dictate_on_device": "La teva veu es converteix en text en aquest dispositiu. L'enregistrament no es desa.",
+  "assistant_dictate_by_apple": "Apple converteix la teva veu en text i pot fer servir els seus servidors per fer-ho. Invoice Ninja no desa l'enregistrament.",
+  "assistant_dictate_by_phone": "El servei de veu del telèfon converteix la teva veu en text i pot fer servir els seus servidors per fer-ho. Invoice Ninja no desa l'enregistrament.",
+  "assistant_dictate_nothing": "No s'ha entès. Fes servir el micròfon per tornar-ho a provar.",
+  "assistant_dictate_denied": "El dictat no està permès per a Invoice Ninja.",
+  "assistant_dictate_off": "El dictat està desactivat a la configuració del teclat d'aquest dispositiu.",
+  "assistant_dictate_failed": "El dictat no funciona ara mateix. Encara pots escriure."
 }

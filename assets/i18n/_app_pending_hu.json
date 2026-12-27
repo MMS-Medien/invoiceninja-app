@@ -4935,5 +4935,17 @@
   "expense_split_vendor_emails": "A beszállító minden kiadásról külön e-mailt kap.",
   "project_has_no_open_tasks": "Nincs több nyitott feladat itt: :project",
   "outbox_email_quota": "Elérte a mai e-mail-korlátot. Próbálja újra, miután a korlát visszaállt.",
-  "webhook_signing_key": "Webhook aláírókulcsa"
+  "webhook_signing_key": "Webhook aláírókulcsa",
+  "assistant_hint_ask_or_do": "Írjon be egy kérdést vagy feladatot…",
+  "assistant_dictate": "Diktálás",
+  "assistant_listening": "Figyelek",
+  "assistant_dictate_title": "Diktálja le az üzenetét",
+  "assistant_dictate_check": "A szavai megjelennek a mezőben, így küldés előtt ellenőrizheti őket.",
+  "assistant_dictate_on_device": "A beszédét ez az eszköz alakítja szöveggé. A felvétel nem marad meg.",
+  "assistant_dictate_by_apple": "Az Apple szöveggé alakítja a beszédét, és ehhez a szervereit is használhatja. Az Invoice Ninja nem őrzi meg a felvételt.",
+  "assistant_dictate_by_phone": "A telefon beszédszolgáltatása szöveggé alakítja a beszédét, és ehhez a szervereit is használhatja. Az Invoice Ninja nem őrzi meg a felvételt.",
+  "assistant_dictate_nothing": "Ez nem volt érthető. Próbálja újra a mikrofonnal.",
+  "assistant_dictate_denied": "A diktálás nem engedélyezett az Invoice Ninja számára.",
+  "assistant_dictate_off": "A diktálás ki van kapcsolva az eszköz billentyűzetbeállításaiban.",
+  "assistant_dictate_failed": "A diktálás most nem működik. Gépelni továbbra is tud."
 }

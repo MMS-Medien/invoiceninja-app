@@ -60,8 +60,12 @@
 		<string>$(IN_TAP_TO_PAY_ENTITLED)</string>
 		<key>NSLocationWhenInUseUsageDescription</key>
 		<string>Stripe, which processes your card payments, needs your location when you take a payment in person, to reduce fraud and disputes.</string>
+		<key>NSMicrophoneUsageDescription</key>
+		<string>Invoice Ninja listens only while you dictate to the AI assistant, and turns what you say into text for you to check.</string>
 		<key>NSPhotoLibraryUsageDescription</key>
 		<string>Invoice Ninja uses your photo library to attach receipts and documents to expenses and other records.</string>
+		<key>NSSpeechRecognitionUsageDescription</key>
+		<string>Invoice Ninja listens only while you dictate to the AI assistant, and turns what you say into text for you to check.</string>
 		<!-- App-icon quick actions (long-press the icon). Each opens its link
 		     through the deep-link pipeline (SceneDelegate.open). Titles are
 		     translated in InfoPlist.xcstrings. -->

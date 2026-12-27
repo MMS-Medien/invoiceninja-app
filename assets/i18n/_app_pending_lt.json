@@ -4938,5 +4938,17 @@
   "expense_split_vendor_emails": "Tiekėjas gaus po vieną el. laišką dėl kiekvienų išlaidų.",
   "project_has_no_open_tasks": "Projekte :project neliko atvirų užduočių",
   "outbox_email_quota": "Pasiekėte šiandienos el. laiškų limitą. Bandykite dar kartą, kai jis bus atnaujintas.",
-  "webhook_signing_key": "„Webhook“ pasirašymo raktas"
+  "webhook_signing_key": "„Webhook“ pasirašymo raktas",
+  "assistant_hint_ask_or_do": "Įveskite klausimą arba užduotį…",
+  "assistant_dictate": "Diktuoti",
+  "assistant_listening": "Klausomasi",
+  "assistant_dictate_title": "Padiktuokite žinutę",
+  "assistant_dictate_check": "Jūsų žodžiai pasirodo laukelyje, kad galėtumėte juos patikrinti prieš siųsdami.",
+  "assistant_dictate_on_device": "Jūsų kalba paverčiama tekstu šiame įrenginyje. Įrašas nesaugomas.",
+  "assistant_dictate_by_apple": "„Apple“ paverčia jūsų kalbą tekstu ir tam gali naudoti savo serverius. „Invoice Ninja“ įrašo nesaugo.",
+  "assistant_dictate_by_phone": "Jūsų telefono kalbos paslauga paverčia jūsų kalbą tekstu ir tam gali naudoti savo serverius. „Invoice Ninja“ įrašo nesaugo.",
+  "assistant_dictate_nothing": "Nepavyko išgirsti. Bandykite dar kartą naudodami mikrofoną.",
+  "assistant_dictate_denied": "Diktavimas neleidžiamas programai „Invoice Ninja“.",
+  "assistant_dictate_off": "Diktavimas išjungtas šio įrenginio klaviatūros nustatymuose.",
+  "assistant_dictate_failed": "Diktavimas šiuo metu neveikia. Vis tiek galite rašyti."
 }
