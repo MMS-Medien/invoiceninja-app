@@ -20,7 +20,11 @@ class ProjectEditBudgetSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final budget = vm.draft.budgetedHours;
-    final budgetText = budget == 0 ? '' : _formatHours(budget);
+    // As stored: at one decimal a budget of 22.25 hours opened as 22.3.
+    final budgetText = rateInputText(
+      budget,
+      useCommaAsDecimalPlace: vm.useCommaAsDecimalPlace,
+    );
     return DashboardCardShell(
       title: context.tr('budget'),
       child: Column(
@@ -59,9 +63,4 @@ class ProjectEditBudgetSection extends StatelessWidget {
       ),
     );
   }
-}
-
-String _formatHours(double h) {
-  if (h.truncate().toDouble() == h) return h.toInt().toString();
-  return h.toStringAsFixed(1);
 }

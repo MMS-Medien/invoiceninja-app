@@ -172,7 +172,11 @@ class _ProjectDetailStandingState extends State<ProjectDetailStanding> {
     );
     // Decimal or `H:MM`, as the device's hours-format preference says.
     final hoursMinutes = ProjectHoursFormat.of(context);
-    String hours(double h) => projectHoursText(h, hoursMinutes: hoursMinutes);
+    String hours(double h) => projectHoursText(
+      h,
+      hoursMinutes: hoursMinutes,
+      formatter: widget.formatter,
+    );
 
     final budgeted = p.budgetedHours;
     if (tasks == null && !widget.tasksPending) {
@@ -186,6 +190,7 @@ class _ProjectDetailStandingState extends State<ProjectDetailStanding> {
         ],
         footnote: budgeted > 0
             ? _BudgetLine(
+                formatter: widget.formatter,
                 logged: p.currentHours,
                 budgeted: budgeted,
                 elapsed: _elapsedFraction(p, _now),
@@ -263,6 +268,7 @@ class _ProjectDetailStandingState extends State<ProjectDetailStanding> {
             ],
             footnote: hasLine
                 ? _BudgetLine(
+                    formatter: widget.formatter,
                     logged: logged,
                     budgeted: budgeted,
                     elapsed: _elapsedFraction(p, _now),
@@ -318,6 +324,7 @@ double? _elapsedFraction(Project p, DateTime now) {
 /// leading gap** — see `StandingCard.footnote`.
 class _BudgetLine extends StatelessWidget {
   const _BudgetLine({
+    required this.formatter,
     required this.logged,
     required this.budgeted,
     required this.elapsed,
@@ -326,6 +333,7 @@ class _BudgetLine extends StatelessWidget {
     this.onOpenForecast,
   });
 
+  final Formatter? formatter;
   final double logged;
   final double budgeted;
   final double? elapsed;
@@ -382,6 +390,7 @@ class _BudgetLine extends StatelessWidget {
               logged: logged,
               budgeted: budgeted,
               elapsed: elapsed,
+              formatter: formatter,
             ),
             const SizedBox(height: InSpacing.sm),
           ],
@@ -445,6 +454,7 @@ class ProjectBudgetBar extends StatelessWidget {
     required this.logged,
     required this.budgeted,
     this.elapsed,
+    this.formatter,
   });
 
   final double logged;
@@ -452,6 +462,9 @@ class ProjectBudgetBar extends StatelessWidget {
 
   /// 0 to 1, or null for no marker.
   final double? elapsed;
+
+  /// The company's separators, for what a screen reader says.
+  final Formatter? formatter;
 
   @override
   Widget build(BuildContext context) {
@@ -470,9 +483,9 @@ class ProjectBudgetBar extends StatelessWidget {
     return Semantics(
       label:
           '${context.tr('logged')} '
-          '${projectHoursText(logged, hoursMinutes: hoursMinutes)}, '
+          '${projectHoursText(logged, hoursMinutes: hoursMinutes, formatter: formatter)}, '
           '${context.tr('budgeted')} '
-          '${projectHoursText(budgeted, hoursMinutes: hoursMinutes)}',
+          '${projectHoursText(budgeted, hoursMinutes: hoursMinutes, formatter: formatter)}',
       child: SizedBox(
         height: 14,
         child: Stack(

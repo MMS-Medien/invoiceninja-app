@@ -1,3 +1,4 @@
+import 'package:admin/utils/formatting.dart';
 import 'package:admin/data/models/domain/task.dart';
 import 'package:admin/data/models/domain/time_entry.dart';
 import 'package:admin/data/models/value/date.dart';
@@ -118,9 +119,13 @@ ProgressStatus deriveStatus(
   return ProgressStatus.onTrack;
 }
 
-/// Compact hour formatter. Whole numbers render as ints, fractions trim to
-/// one decimal.
-String fmtHours(double h) {
-  if (h.truncate().toDouble() == h) return h.toInt().toString();
-  return h.toStringAsFixed(1);
+/// Compact hour formatter, through the company's separators: a whole number
+/// has no decimals, a fraction up to two. A quarter of an hour is 0.25; at one
+/// decimal it read 0.3 (invoiceninja/app#277).
+String fmtHours(double h, {Formatter? formatter}) {
+  if (formatter != null) return formatter.decimal(h, maxDecimals: 2);
+  final rounded = (h * 100).round() / 100;
+  return rounded == rounded.truncateToDouble()
+      ? rounded.toInt().toString()
+      : rounded.toString();
 }

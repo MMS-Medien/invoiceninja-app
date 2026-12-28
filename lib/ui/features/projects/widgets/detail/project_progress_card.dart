@@ -461,6 +461,7 @@ class _ChartPart extends StatelessWidget {
                       final hours = projectHoursText(
                         spot.y,
                         hoursMinutes: hoursMinutes,
+                        formatter: formatter,
                       );
                       final label = pct == null
                           ? '$dateLabel · $hours'

@@ -33,14 +33,18 @@ class ProjectHoursFormat extends InheritedWidget {
       oldWidget.hoursMinutes != hoursMinutes;
 }
 
-/// [hours] as a project figure: `12.5 h` (`fmtHours`, as it always read), or
+/// [hours] as a project figure: `12.25 h` (`fmtHours`: up to two decimals, in
+/// the company's separators once [formatter] is here), or
 /// `12:30` when [hoursMinutes] — `hoursMinutesText`, the timesheet's and the
 /// reports' spelling, so one preference reads the same on every surface.
 /// `H:MM` carries no unit: the colon already says hours and minutes.
-String projectHoursText(double hours, {bool hoursMinutes = false}) =>
-    hoursMinutes
+String projectHoursText(
+  double hours, {
+  bool hoursMinutes = false,
+  Formatter? formatter,
+}) => hoursMinutes
     ? hoursMinutesText((hours * 3600).round())
-    : '${fmtHours(hours)} h';
+    : '${fmtHours(hours, formatter: formatter)} h';
 
 /// [builder] handed the hours-format answer, rebuilt when it changes — for a
 /// surface that may sit outside the record's [ProjectHoursFormat] (the

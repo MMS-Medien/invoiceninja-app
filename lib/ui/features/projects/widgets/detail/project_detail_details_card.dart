@@ -20,6 +20,7 @@ import 'package:admin/ui/features/tasks/view_models/task_edit_view_model.dart'
     show emptyTask;
 import 'package:admin/ui/features/tasks/widgets/detail/task_rate_context.dart';
 import 'package:admin/utils/formatting.dart';
+import 'package:admin/ui/core/widgets/ltr_value.dart';
 
 /// "Details" card on the project screen — what the edit form can set and
 /// nothing else on the screen already says. Blank rows are omitted (no dash
@@ -224,33 +225,48 @@ class _MoneyRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final f = formatter;
-    final note = this.note;
-    final trailing = note == null
-        ? null
-        : Text(
-            ' · $note',
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: context.inTheme.ink2,
-              fontSize: 12.5,
-            ),
-          );
-    if (f == null) {
-      return DetailInfoRow(
-        label: context.tr(labelKey),
-        value: amount.toString(),
-        monospace: true,
-        copyable: false,
-        trailing: trailing,
-      );
-    }
+    DetailInfoRow row(String value) => DetailInfoRow(
+      label: context.tr(labelKey),
+      value: note == null ? value : '',
+      monospace: true,
+      copyable: false,
+      child: note == null ? null : _NotedAmount(amount: value, note: note!),
+    );
+    if (f == null) return row(amount.toString());
     return PartyCurrencyBuilder(
       clientId: clientId,
-      builder: (context, currencyId) => DetailInfoRow(
-        label: context.tr(labelKey),
-        value: f.money(amount, clientCurrencyId: currencyId),
-        monospace: true,
-        copyable: false,
-        trailing: trailing,
+      builder: (context, currencyId) =>
+          row(f.money(amount, clientCurrencyId: currencyId)),
+    );
+  }
+}
+
+/// `£75.00 · From client` as one paragraph, so a note that is too long — a
+/// group's name is the user's own — runs on to the next line.
+class _NotedAmount extends StatelessWidget {
+  const _NotedAmount({required this.amount, required this.note});
+
+  final String amount;
+  final String note;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.inTheme;
+    return Text.rich(
+      TextSpan(
+        text: ltrValue(context, amount),
+        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+          color: tokens.ink,
+          fontSize: 12.5,
+          fontWeight: FontWeight.w500,
+          fontFeatures: const [FontFeature.tabularFigures()],
+        ),
+        children: [
+          TextSpan(
+            text: ' · $note',
+            style: TextStyle(color: tokens.ink2, fontWeight: FontWeight.w400),
+          ),
+        ],
       ),
     );
   }

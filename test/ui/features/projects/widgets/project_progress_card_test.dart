@@ -371,9 +371,12 @@ void main() {
       expect(fmtHours(40), '40');
     });
 
-    test('fractions render with one decimal', () {
+    test('fractions render with up to two decimals', () {
       expect(fmtHours(2.5), '2.5');
-      expect(fmtHours(2.456), '2.5');
+      expect(fmtHours(2.456), '2.46');
+      expect(fmtHours(2.999), '3');
+      // A quarter of an hour read 0.3 (invoiceninja/app#277).
+      expect(fmtHours(0.25), '0.25');
     });
   });
 }

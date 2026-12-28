@@ -126,14 +126,10 @@ class DetailInfoRow extends StatelessWidget {
       );
     }
     if (trailing != null) {
-      display = Row(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Flexible(child: display),
-          trailing!,
-        ],
-      );
+      // A `Wrap`, not a `Row`: a long annotation took the row's whole width
+      // and left the value one character wide (invoiceninja/app#278). One
+      // that doesn't fit beside the value goes under it.
+      display = Wrap(children: [display, trailing!]);
     }
     // Copy affordance: hover icon (desktop/web) or tap-to-copy (mobile). A row
     // with its own onTap (e.g. a website launch) keeps tap for that action and

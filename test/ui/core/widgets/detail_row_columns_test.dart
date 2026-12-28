@@ -26,6 +26,35 @@ void main() {
     }
   });
 
+  testWidgets('a long annotation goes under the value, which keeps its line '
+      '(invoiceninja/app#278)', (tester) async {
+    Future<void> pump(String note) => pumpAt(
+      tester,
+      360,
+      DetailInfoRow(
+        label: 'Rate',
+        value: '80,00 €',
+        copyable: false,
+        trailing: Text(note),
+      ),
+    );
+    await pump('short');
+    final line = tester.getSize(find.text('80,00 €'));
+    expect(
+      tester.getTopLeft(find.text('short')).dy,
+      tester.getTopLeft(find.text('80,00 €')).dy,
+    );
+
+    const long = 'From group Business customers on the yearly contract';
+    await pump(long);
+    expect(tester.getSize(find.text('80,00 €')), line);
+    expect(
+      tester.getTopLeft(find.text(long)).dy,
+      greaterThanOrEqualTo(tester.getBottomLeft(find.text('80,00 €')).dy),
+    );
+    expectNoOverflow(tester);
+  });
+
   testWidgets('two columns read down, then across', (tester) async {
     await pumpAt(
       tester,

@@ -11,6 +11,7 @@ import 'package:admin/ui/core/list/selectable_list_row.dart';
 import 'package:admin/ui/core/widgets/leading_select_slot.dart';
 import 'package:admin/ui/features/projects/widgets/project_actions.dart';
 import 'package:admin/utils/number_label.dart';
+import 'package:admin/ui/core/widgets/formatter_scope.dart';
 
 /// One row in the projects list.
 ///
@@ -137,9 +138,15 @@ class _ProjectListTileState extends State<ProjectListTile> {
           // The device's hours-format preference, like the record's figures.
           ProjectHoursFormatBuilder(
             builder: (context, hoursMinutes) => Text(
-              '${projectHoursText(w.project.currentHours, hoursMinutes: hoursMinutes)}'
-              ' / '
-              '${projectHoursText(w.project.budgetedHours, hoursMinutes: hoursMinutes)}',
+              [w.project.currentHours, w.project.budgetedHours]
+                  .map(
+                    (h) => projectHoursText(
+                      h,
+                      hoursMinutes: hoursMinutes,
+                      formatter: FormatterScope.maybeOf(context),
+                    ),
+                  )
+                  .join(' / '),
               style: TextStyle(
                 color: tokens.ink,
                 fontFeatures: const [FontFeature.tabularFigures()],

@@ -10,6 +10,7 @@ import 'package:admin/domain/columns/column_factories.dart';
 import 'package:admin/domain/columns/column_definition.dart';
 import 'package:admin/domain/columns/custom_field_columns.dart';
 import 'package:admin/ui/core/widgets/client_name_label.dart';
+import 'package:admin/ui/core/widgets/formatter_scope.dart';
 import 'package:admin/ui/core/widgets/user_name_label.dart';
 import 'package:admin/ui/features/projects/widgets/detail/project_hours_format.dart';
 
@@ -206,8 +207,13 @@ final Map<String, ProjectColumn> projectColumnsById = {
 };
 
 /// An hours figure as the device's hours-format preference says — decimal
-/// (`12.5 h`) or `H:MM` — the spelling the project record uses.
+/// (`12.25 h`) or `H:MM` — the spelling the project record uses.
 Widget _hoursCell(double h) => ProjectHoursFormatBuilder(
-  builder: (context, hoursMinutes) =>
-      cellText(projectHoursText(h, hoursMinutes: hoursMinutes)),
+  builder: (context, hoursMinutes) => cellText(
+    projectHoursText(
+      h,
+      hoursMinutes: hoursMinutes,
+      formatter: FormatterScope.maybeOf(context),
+    ),
+  ),
 );

@@ -5,6 +5,7 @@ import 'package:admin/app/design_tokens.dart';
 import 'package:admin/data/models/value/date.dart';
 import 'package:admin/ui/features/dashboard/widgets/card_shell.dart';
 import 'package:admin/utils/formatting.dart';
+import 'package:admin/ui/features/projects/widgets/detail/project_progress_math.dart';
 
 /// The pieces every Analytics section is made of: the card, its sub-headings
 /// and captions, the figure cells, and the number formats.
@@ -174,8 +175,8 @@ class Kpi extends StatelessWidget {
 
 // ── number formats ──────────────────────────────────────────────────────
 
-/// Hours to one decimal, through the company's separators — `12,5 h` on a
-/// decimal-comma company. The `h` is the record screens' own (see
+/// Hours to two decimals at most, through the company's separators — `12,25 h`
+/// on a decimal-comma company. The `h` is the record screens' own (see
 /// `project_detail_standing.dart`).
 ///
 /// [hoursMinutes] (`ProjectHoursFormat.of`) reads a figure as `H:MM` instead,
@@ -183,13 +184,7 @@ class Kpi extends StatelessWidget {
 /// off: a tick is a coordinate, and whole hours label one best.
 String analyticsHours(Formatter? f, double h, {bool hoursMinutes = false}) {
   if (hoursMinutes) return hoursMinutesText((h * 3600).round());
-  final rounded = (h * 10).round() / 10;
-  final body =
-      f?.decimal(rounded, maxDecimals: 1) ??
-      (rounded == rounded.truncateToDouble()
-          ? rounded.toInt().toString()
-          : rounded.toStringAsFixed(1));
-  return '$body h';
+  return '${fmtHours(h, formatter: f)} h';
 }
 
 /// A 0..1 ratio as a whole percentage, through the company's separators.
