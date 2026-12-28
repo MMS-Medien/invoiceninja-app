@@ -21,7 +21,7 @@ Those routes were abused at a high rate in December 2026, so the server is to re
 
 - **Every caller of those routes sends one**: the password and the passkey login, "Forgot your password?", both Disable 2FA dialogs (`/sms_reset` and `/sms_reset/confirm`), and the phone check in Settings > User Details > Two-Factor Authentication, which uses the same `/sms_reset` signed in. A new caller needs one as well.
 - **Hosted only.** `LoginViewModel.usesTurnstile`: the Hosted choice, a page the hosted service served, or `invoicing.co` typed under Self-hosted. A self-hosted server checks nothing, so its users' devices never ask Cloudflare.
-- **The check starts when the credentials step opens**, so it is usually over before the password is typed. A login waits at most 10 seconds for it, or 2 minutes while Cloudflare is asking something, and then goes without (`TurnstileTokens.take`): the server is the gate here too.
+- **The check starts when the credentials step opens**, so it is usually over before the password is typed. A login waits at most 20 seconds for it (a cold web view took over 10 on an Android emulator), or 2 minutes while Cloudflare is asking something, and then goes without (`TurnstileTokens.take`): the server is the gate here too.
 - **A dialog has its own check**, in Cloudflare's compact box: the login form's is behind the dialog, where no one could answer it, and the normal box is wider than a phone's dialog.
 - **A refusal is told by its shape** (`isTurnstileRefusal`: the 422's `cf-turnstile` key, or "Captcha Failed") and said in the app's words, since Laravel's are "The cf-turnstile field is required."
 

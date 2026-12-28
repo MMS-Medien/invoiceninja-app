@@ -214,8 +214,9 @@ class TurnstileTokens {
     _fromBrowser = null;
     if (fromBrowser != null) return fromBrowser;
     return controller?.waitForToken(
-      // The check started when the form opened, so most of the wait is over.
-      timeout: const Duration(seconds: 10),
+      // It started when the form opened, but a password manager can fill the
+      // form at once, and a cold web view took over 10 s on Android.
+      timeout: const Duration(seconds: 20),
       askingTimeout: const Duration(minutes: 2),
     );
   }
