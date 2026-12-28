@@ -231,6 +231,11 @@ would otherwise toast `invalid_url` at boot for a URL nobody typed; and a
 fragment with no `company` is left entirely alone, since go_router is already
 routing it and a second `go()` would be a duplicate.
 
+A gallery page (`/#/gallery/<id>`) is the one route handled without a `company`, and only while
+signed out or locked: invoiceninja.org's "Add to Invoice Ninja" opens it on admin.invoicing.co in
+browsers that have never signed in there, and the router's bounce to `/login` keeps no memory of
+where it was headed.
+
 The synthesised link uses the **custom-scheme** form, which carries no instance
 claim, so the cross-instance check (§ A link naming another instance is refused)
 is skipped rather than failed. That is the honest reading — this is the address

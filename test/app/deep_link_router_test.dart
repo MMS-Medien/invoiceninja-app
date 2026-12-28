@@ -712,6 +712,25 @@ void main() {
       expect(h.navigations, ['/clients/abc']);
     });
 
+    testWidgets('a gallery page loaded while signed out opens after sign-in; '
+        'signed in, the router has it already', (tester) async {
+      for (final route in ['/gallery/quiet', '/gallery/set/s-quiet']) {
+        final page = Uri.parse('https://admin.invoicing.co/#$route');
+        final out = _Harness(authenticated: false)..attach();
+        addTearDown(out.dispose);
+        await out.router.openWebInitialLocation(page);
+        expect(out.navigations, isEmpty);
+        out.signIn();
+        await tester.pump();
+        expect(out.navigations, [route]);
+
+        final signedIn = _Harness()..attach();
+        addTearDown(signedIn.dispose);
+        await signedIn.router.openWebInitialLocation(page);
+        expect(signedIn.navigations, isEmpty);
+      }
+    });
+
     test('the page host is not treated as an instance claim — the web build '
         'is not always served from the instance it talks to', () async {
       final h = _Harness()..attach();

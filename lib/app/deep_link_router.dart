@@ -10,6 +10,7 @@ import 'package:admin/app/localized_toast.dart';
 import 'package:admin/data/repositories/auth_repository.dart';
 import 'package:admin/data/services/api_credentials.dart';
 import 'package:admin/domain/entity_registry.dart';
+import 'package:admin/domain/gallery/gallery_links.dart';
 import 'package:admin/ui/core/widgets/toast_controller.dart';
 import 'package:admin/ui/features/shell/widgets/switch_company_guarded.dart';
 import 'package:admin/data/models/value/date.dart';
@@ -160,13 +161,17 @@ class DeepLinkRouter {
                 pageUrl.queryParameters['company'] ??
                 '')
             .trim();
-    if (company.isEmpty) return Future<void>.value();
+    // The template gallery's "Add to Invoice Ninja" opens `/#/gallery/<id>` in
+    // a browser that is often signed out here, and `/login` forgets where it
+    // was headed: held like any link. Signed in, go_router is on it already.
+    final heldGallery = !_gate.isOpen && parseGalleryRoute(route.path) != null;
+    if (company.isEmpty && !heldGallery) return Future<void>.value();
 
     final link = Uri(
       scheme: kAppLinkScheme,
       host: kAppLinkHost,
       path: route.path,
-      queryParameters: {'company': company},
+      queryParameters: company.isEmpty ? null : {'company': company},
     );
     // Ignored rather than reported: [open] would toast `invalid_url`, and
     // nobody typed this URL — it is just the page that was opened. A `company`
