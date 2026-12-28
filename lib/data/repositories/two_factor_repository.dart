@@ -38,8 +38,8 @@ class TwoFactorRepository {
 
   /// Send the verification SMS. The server texts the phone on file (resolved
   /// from [email]); the phone must already be saved on the user record.
-  Future<void> sendSmsCode({required String email}) =>
-      _api.sendSmsCode(email: email);
+  Future<void> sendSmsCode({required String email, String? turnstileToken}) =>
+      _api.sendSmsCode(email: email, turnstileToken: turnstileToken);
 
   /// Verify the SMS code, then flip the in-memory `verified_phone_number` flag
   /// so the screen advances without waiting for `/refresh`. [phone] is the
@@ -48,8 +48,13 @@ class TwoFactorRepository {
     required String code,
     required String email,
     String? phone,
+    String? turnstileToken,
   }) async {
-    await _api.verifySmsCode(code: code, email: email);
+    await _api.verifySmsCode(
+      code: code,
+      email: email,
+      turnstileToken: turnstileToken,
+    );
     _auth.markPhoneVerified(phone: phone);
   }
 

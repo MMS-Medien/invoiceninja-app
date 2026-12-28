@@ -16,6 +16,7 @@ import 'package:admin/data/services/passkey_readiness.dart';
 import 'package:admin/data/services/tls/certificate_trust_store.dart';
 import 'package:admin/ui/core/widgets/notify.dart' show formatNotifyError;
 import 'package:admin/ui/features/auth/view_models/social_sign_in.dart';
+import 'package:admin/ui/features/auth/widgets/turnstile_check.dart';
 import 'package:admin/utils/local_network_host.dart';
 import 'package:admin/data/services/passkey_failure.dart';
 
@@ -44,13 +45,17 @@ enum LoginAction {
 /// [fieldErrors] carries a 422's per-field messages (the server's
 /// `exists:users,email` rule puts the real reason there, not in `message`).
 /// [unreachable] means the request may or may not have reached the server.
+/// [turnstileMissing] means the server wanted Cloudflare's token and got none
+/// (docs/signup-turnstile.md).
 typedef TwoFactorResetResult = ({
   bool ok,
   String? errorKey,
   Map<String, String> errorParams,
+  String? errorDetailKey,
   String? errorMessage,
   Map<String, List<String>> fieldErrors,
   bool unreachable,
+  bool turnstileMissing,
 });
 
 /// State machine for the two-step login screen.
@@ -74,6 +79,7 @@ class LoginViewModel extends ChangeNotifier {
     this.passkeyReadiness,
     this.passkeyAuthenticator = const PlatformPasskeyAuthenticator(),
     this.served,
+    this.turnstile,
     bool? isWeb,
     bool? pageIsSecure,
     bool? isDemoBuild,
@@ -120,6 +126,11 @@ class LoginViewModel extends ChangeNotifier {
   /// The OS / browser passkey sheet.
   final PasskeyAuthenticator passkeyAuthenticator;
 
+  /// Cloudflare's check for a login and a password reset, where the device can
+  /// show it (docs/signup-turnstile.md). Null on Linux and in tests that don't
+  /// need it.
+  final TurnstileController? turnstile;
+
   /// Where a self-hosted server's refused certificate can be trusted, and
   /// what is trusted already. Null leaves the explanation without the offer.
   final CertificateTrustStore? certificateTrust;
@@ -146,6 +157,43 @@ class LoginViewModel extends ChangeNotifier {
   /// login (a failed bootstrap, a sign-out) must not take the shared demo
   /// page for their own app instance and point it at their server.
   bool get offersServerChoice => served == null && !_isDemoBuild;
+
+  /// Whether the credentials step runs [turnstile]: only against the hosted
+  /// service, also when its address was typed under Self-hosted. A self-hosted
+  /// server checks no token, and its users' devices never ask Cloudflare.
+  bool get usesTurnstile => turnstile != null && _onHostedService;
+
+  bool get _onHostedService {
+    if (_isDemoBuild || Env.demoMode) return false;
+    if (isHosted) return true;
+    final host = Uri.tryParse(_resolveBaseUrl().url ?? '')?.host ?? '';
+    return host.isNotEmpty && isHostedCertificateHost(host);
+  }
+
+  late final TurnstileTokens _tokens = TurnstileTokens(turnstile);
+
+  /// Takes a token the check in the browser gave, for the step about to be
+  /// tried again (Linux, docs/signup-turnstile.md).
+  void useTurnstileToken(String token) => _tokens.useBrowserToken(token);
+
+  Future<String?> _takeToken() async =>
+      _onHostedService ? _tokens.take() : null;
+
+  /// The server refused the last request because it carried no token. Where
+  /// the app has no web view to run the check in, the view offers it in the
+  /// browser.
+  bool _turnstileMissing = false;
+  bool get turnstileMissing => _turnstileMissing;
+
+  /// Explains [e] when it is about the token, [sent] or missing.
+  bool _explainTurnstile(ApiException e, String? sent) {
+    if (!isTurnstileRefusal(e)) return false;
+    _turnstileMissing = sent == null;
+    final text = turnstileRefusalText(sent);
+    _setError(key: text.key);
+    _errorDetailKey = text.detail;
+    return true;
+  }
 
   LoginStep _step = LoginStep.email;
   LoginStep get step => _step;
@@ -374,6 +422,7 @@ class LoginViewModel extends ChangeNotifier {
     _openServerUrl = null;
     _untrustedCertificate = null;
     _cloudflareChallenge = null;
+    _turnstileMissing = false;
     _emailErrorKey = null;
     _clearUrlError();
     _otpErrorKey = null;
@@ -902,7 +951,10 @@ class LoginViewModel extends ChangeNotifier {
     }
     _busyAction = LoginAction.login;
     _notify();
+    String? token;
     try {
+      token = await _takeToken();
+      if (_disposed) return false;
       await auth.login(
         baseUrl: baseUrl,
         isHosted: isHosted,
@@ -910,9 +962,11 @@ class LoginViewModel extends ChangeNotifier {
         password: password,
         oneTimePassword: oneTimePassword.isEmpty ? null : oneTimePassword,
         secret: (isHosted || secret.isEmpty) ? null : secret,
+        turnstileToken: token,
       );
       return true;
     } on ValidationException catch (e) {
+      if (_explainTurnstile(e, token)) return false;
       if (e.fieldErrors.keys.any(_renderedFieldErrors.contains)) {
         _fieldErrors = e.fieldErrors;
       } else if (e.fieldErrors.isEmpty && showOtpField) {
@@ -934,6 +988,7 @@ class LoginViewModel extends ChangeNotifier {
       _onNetworkError(e, baseUrl: baseUrl);
       return false;
     } on ApiException catch (e) {
+      if (_explainTurnstile(e, token)) return false;
       final wrong = _wrongServerAnswer(e, baseUrl, _loginRoute);
       if (wrong != null && offersServerChoice) {
         // The fix is the address, so go back to where it is typed: a toast
@@ -970,6 +1025,7 @@ class LoginViewModel extends ChangeNotifier {
       _setError(message: formatNotifyError(e));
       return false;
     } finally {
+      if (!_disposed && usesTurnstile) _tokens.spend();
       _busyAction = null;
       _notify();
     }
@@ -1025,6 +1081,7 @@ class LoginViewModel extends ChangeNotifier {
     _busyAction = LoginAction.passkey;
     _notify();
     PasskeyLoginOptions? options;
+    String? token;
     try {
       options = await auth.passkeyLoginOptions(
         baseUrl: baseUrl,
@@ -1047,6 +1104,8 @@ class LoginViewModel extends ChangeNotifier {
         options.publicKey,
       );
       if (_disposed) return false;
+      token = await _takeToken();
+      if (_disposed) return false;
       await auth.loginWithPasskey(
         baseUrl: baseUrl,
         isHosted: isHosted,
@@ -1054,6 +1113,7 @@ class LoginViewModel extends ChangeNotifier {
         challengeToken: options.challengeToken,
         credential: credential,
         secret: secretHeader,
+        turnstileToken: token,
       );
       return true;
     } on PasskeyException catch (e) {
@@ -1079,6 +1139,7 @@ class LoginViewModel extends ChangeNotifier {
       _onNetworkError(e, baseUrl: baseUrl);
       return false;
     } on ServerException catch (e) {
+      if (_explainTurnstile(e, token)) return false;
       if (options == null && e.statusCode == 400) {
         // The email has no passkeys — or no account; the server answers both
         // alike. The password is the way in.
@@ -1095,6 +1156,7 @@ class LoginViewModel extends ChangeNotifier {
       }
       return false;
     } on ApiException catch (e) {
+      if (_explainTurnstile(e, token)) return false;
       _setError(message: e.message);
       return false;
     } on Object catch (e) {
@@ -1102,6 +1164,7 @@ class LoginViewModel extends ChangeNotifier {
       _setError(message: formatNotifyError(e));
       return false;
     } finally {
+      if (!_disposed && usesTurnstile) _tokens.spend();
       _busyAction = null;
       _notify();
     }
@@ -1176,18 +1239,23 @@ class LoginViewModel extends ChangeNotifier {
     }
     _busyAction = LoginAction.recover;
     _notify();
+    String? token;
     try {
+      token = await _takeToken();
+      if (_disposed) return false;
       await auth.recoverPassword(
         baseUrl: baseUrl,
         isHosted: isHosted,
         email: email,
         secret: (isHosted || secret.isEmpty) ? null : secret,
+        turnstileToken: token,
       );
       return true;
     } on NetworkException catch (e) {
       _onNetworkError(e, baseUrl: baseUrl);
       return false;
     } on ApiException catch (e) {
+      if (_explainTurnstile(e, token)) return false;
       _setError(message: e.message);
       return false;
     } on Object catch (e) {
@@ -1195,6 +1263,7 @@ class LoginViewModel extends ChangeNotifier {
       _setError(message: formatNotifyError(e));
       return false;
     } finally {
+      if (!_disposed && usesTurnstile) _tokens.spend();
       _busyAction = null;
       _notify();
     }
@@ -1205,15 +1274,20 @@ class LoginViewModel extends ChangeNotifier {
   // it, which turns 2FA off. The dialogs own their busy state; these only
   // make the calls and translate failures.
 
-  /// Text a reset code to the phone on file for [targetEmail].
-  Future<TwoFactorResetResult> sendTwoFactorResetCode(String targetEmail) =>
-      _twoFactorReset(
-        (baseUrl) => auth.sendTwoFactorResetCode(
-          baseUrl: baseUrl,
-          isHosted: isHosted,
-          email: targetEmail,
-        ),
-      );
+  /// Text a reset code to the phone on file for [targetEmail]. [tokens] is the
+  /// dialog's own check: the form's is behind it, where no one could answer.
+  Future<TwoFactorResetResult> sendTwoFactorResetCode(
+    String targetEmail, {
+    TurnstileTokens? tokens,
+  }) => _twoFactorReset(
+    tokens,
+    (baseUrl, token) => auth.sendTwoFactorResetCode(
+      baseUrl: baseUrl,
+      isHosted: isHosted,
+      email: targetEmail,
+      turnstileToken: token,
+    ),
+  );
 
   /// Verify [code] for [targetEmail], disabling 2FA on that account. When it
   /// is the account on this form, the OTP field goes away with it — but only
@@ -1226,14 +1300,17 @@ class LoginViewModel extends ChangeNotifier {
   /// longer need a code.
   Future<TwoFactorResetResult> confirmTwoFactorReset(
     String targetEmail,
-    String code,
-  ) async {
+    String code, {
+    TurnstileTokens? tokens,
+  }) async {
     final result = await _twoFactorReset(
-      (baseUrl) => auth.confirmTwoFactorReset(
+      tokens,
+      (baseUrl, token) => auth.confirmTwoFactorReset(
         baseUrl: baseUrl,
         isHosted: isHosted,
         email: targetEmail,
         code: code,
+        turnstileToken: token,
       ),
     );
     // The server looks the address up case-insensitively.
@@ -1258,11 +1335,14 @@ class LoginViewModel extends ChangeNotifier {
   }
 
   Future<TwoFactorResetResult> _twoFactorReset(
-    Future<void> Function(String baseUrl) call,
+    TurnstileTokens? tokens,
+    Future<void> Function(String baseUrl, String? token) call,
   ) async {
     TwoFactorResetResult failure({
       String? key,
       Map<String, String> params = const {},
+      String? detail,
+      bool turnstileMissing = false,
       String? message,
       Map<String, List<String>> fieldErrors = const {},
       bool unreachable = false,
@@ -1270,23 +1350,40 @@ class LoginViewModel extends ChangeNotifier {
       ok: false,
       errorKey: key,
       errorParams: params,
+      errorDetailKey: detail,
       errorMessage: message,
       fieldErrors: fieldErrors,
       unreachable: unreachable,
+      turnstileMissing: turnstileMissing,
     );
 
     final resolved = _resolveBaseUrl();
     final baseUrl = resolved.url;
     if (baseUrl == null) return failure(key: resolved.errorKey);
+    final guarded = tokens != null && _onHostedService;
+    String? token;
+    TwoFactorResetResult? refused(ApiException e) {
+      if (!isTurnstileRefusal(e)) return null;
+      final text = turnstileRefusalText(token);
+      return failure(
+        key: text.key,
+        detail: text.detail,
+        turnstileMissing: token == null,
+      );
+    }
+
     try {
-      await call(baseUrl);
+      if (guarded) token = await tokens.take();
+      await call(baseUrl, token);
       return (
         ok: true,
         errorKey: null,
         errorParams: const <String, String>{},
+        errorDetailKey: null,
         errorMessage: null,
         fieldErrors: const <String, List<String>>{},
         unreachable: false,
+        turnstileMissing: false,
       );
     } on UntrustedCertificateException catch (e) {
       // Hosted-only flow, and a refused handshake provably sent nothing — so
@@ -1304,13 +1401,16 @@ class LoginViewModel extends ChangeNotifier {
     } on ValidationException catch (e) {
       // 422 (an unknown address) — the reason is in `errors.email`; the
       // top-level message is Laravel's generic one.
-      return failure(message: e.message, fieldErrors: e.fieldErrors);
+      return refused(e) ??
+          failure(message: e.message, fieldErrors: e.fieldErrors);
     } on ApiException catch (e) {
       // 400 (no phone on file, code not approved), 429 (daily-verify
       // throttle), 5xx (Twilio throwing on an expired code).
-      return failure(message: e.message);
+      return refused(e) ?? failure(message: e.message);
     } on Object catch (e) {
       return failure(message: formatNotifyError(e));
+    } finally {
+      if (guarded && !_disposed) tokens.spend();
     }
   }
 }

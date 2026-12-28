@@ -26,6 +26,7 @@ class _FakeAuthService implements AuthService {
     required String password,
     String? oneTimePassword,
     String? secret,
+    String? turnstileToken,
   }) async {
     // If this is ever hit, the URL validation let something through that
     // shouldn't have made it to the network layer.
@@ -38,6 +39,7 @@ class _FakeAuthService implements AuthService {
     required bool isHosted,
     required String email,
     String? secret,
+    String? turnstileToken,
   }) async {
     fail('recover should not be called when URL validation rejects');
   }
@@ -61,6 +63,7 @@ class _CapturingAuthService implements AuthService {
     required String password,
     String? oneTimePassword,
     String? secret,
+    String? turnstileToken,
   }) async {
     capturedBaseUrl = baseUrl;
     capturedSecret = secret;
@@ -148,6 +151,7 @@ class _ScriptedAuthService implements AuthService {
     required String password,
     String? oneTimePassword,
     String? secret,
+    String? turnstileToken,
   }) async {
     loginCalls++;
     loginOtp = oneTimePassword;
@@ -162,6 +166,7 @@ class _ScriptedAuthService implements AuthService {
     required bool isHosted,
     required String email,
     String? secret,
+    String? turnstileToken,
   }) async {
     recoverCalls++;
   }
@@ -171,6 +176,7 @@ class _ScriptedAuthService implements AuthService {
     required String baseUrl,
     required bool isHosted,
     required String email,
+    String? turnstileToken,
   }) async {
     resetEmails.add(email);
     final error = resetErrorOverride ?? resetError;
@@ -184,6 +190,7 @@ class _ScriptedAuthService implements AuthService {
     required bool isHosted,
     required String email,
     required String code,
+    String? turnstileToken,
   }) async {
     resetEmails.add(email);
     final error = resetErrorOverride ?? resetError;

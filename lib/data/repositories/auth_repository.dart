@@ -754,6 +754,7 @@ class AuthRepository {
     required String password,
     String? oneTimePassword,
     String? secret,
+    String? turnstileToken,
   }) async {
     final response = await _auth.login(
       baseUrl: baseUrl,
@@ -762,6 +763,7 @@ class AuthRepository {
       password: password,
       oneTimePassword: oneTimePassword,
       secret: secret,
+      turnstileToken: turnstileToken,
     );
     // A different user (or a brand-new signup) on this device must not inherit
     // the previous session's preserved database — see [_wipeIfIdentityChanged].
@@ -799,6 +801,7 @@ class AuthRepository {
     required String challengeToken,
     required Map<String, dynamic> credential,
     String? secret,
+    String? turnstileToken,
   }) async {
     final response = await _auth.loginWithPasskey(
       baseUrl: baseUrl,
@@ -807,6 +810,7 @@ class AuthRepository {
       challengeToken: challengeToken,
       credential: credential,
       secret: secret,
+      turnstileToken: turnstileToken,
     );
     // A different user (or a brand-new signup) on this device must not inherit
     // the previous session's preserved database — see [_wipeIfIdentityChanged].
@@ -987,11 +991,13 @@ class AuthRepository {
     required bool isHosted,
     required String email,
     String? secret,
+    String? turnstileToken,
   }) => _auth.recoverPassword(
     baseUrl: baseUrl,
     isHosted: isHosted,
     email: email,
     secret: secret,
+    turnstileToken: turnstileToken,
   );
 
   /// Lost-authenticator reset, step 1: text a code to the phone on file for
@@ -1001,10 +1007,12 @@ class AuthRepository {
     required String baseUrl,
     required bool isHosted,
     required String email,
+    String? turnstileToken,
   }) => _auth.sendTwoFactorResetCode(
     baseUrl: baseUrl,
     isHosted: isHosted,
     email: email,
+    turnstileToken: turnstileToken,
   );
 
   /// Lost-authenticator reset, step 2: verify the texted [code], which
@@ -1014,11 +1022,13 @@ class AuthRepository {
     required bool isHosted,
     required String email,
     required String code,
+    String? turnstileToken,
   }) => _auth.confirmTwoFactorReset(
     baseUrl: baseUrl,
     isHosted: isHosted,
     email: email,
     code: code,
+    turnstileToken: turnstileToken,
   );
 
   /// Switch the active company. Updates [credentials] so the next API call

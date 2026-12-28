@@ -1,10 +1,14 @@
 <!doctype html>
 <!--
-  Cloudflare Turnstile for the app's signup (docs/signup-turnstile.md). The
+  Cloudflare Turnstile for the app's signup, login and password reset
+  (docs/signup-turnstile.md). The
   native apps load this page, from admin.invoicing.co, in a web view: the check
   only runs on a host its site key allows, and a page loaded from a string has
   none on Windows. It sends what happens over whichever bridge the page is in:
-  WebView2's, or webview_flutter's `Turnstile` channel.
+  WebView2's, or webview_flutter's `Turnstile` channel. Opened in a browser
+  (Linux) it shows itself, and hands the token to the app listening on this
+  computer: `port` is only ever a number after 127.0.0.1, so the page can send
+  a token nowhere else.
 -->
 <html>
   <head>
@@ -14,11 +18,24 @@
     <style>
       html, body { margin: 0; padding: 0; background: transparent; overflow: hidden; }
       #check { display: flex; justify-content: center; }
+      #logo { display: none; }
+      .browser body { min-height: 100vh; display: flex; flex-direction: column;
+        align-items: center; justify-content: center; gap: 24px; background: #fff; }
+      .browser.dark body { background: #16181d; }
+      .browser #logo { display: block; }
     </style>
   </head>
   <body>
+    <img id="logo" src="icons/Icon-192.png" width="64" height="64" alt="Invoice Ninja" />
     <div id="check"></div>
     <script>
+      var params = new URLSearchParams(location.search);
+      var port = /^[0-9]{4,5}$/.test(params.get('port') || '') ? Number(params.get('port')) : 0;
+      if (port < 1024 || port > 65535) port = 0;
+      if (port) {
+        document.documentElement.classList.add('browser');
+        if (params.get('theme') === 'dark') document.documentElement.classList.add('dark');
+      }
       function send(message) {
         try {
           if (window.chrome && window.chrome.webview) {
@@ -35,13 +52,21 @@
         if (widget !== null && window.turnstile) window.turnstile.reset(widget);
       };
       window.onTurnstileLoad = function () {
-        var query = new URLSearchParams(location.search);
         widget = window.turnstile.render('#check', {
           sitekey: '0x4AAAAAAAO8cuP69uruzdUz',
-          theme: query.get('theme') || 'auto',
-          language: query.get('lang') || 'auto',
-          appearance: 'interaction-only',
-          callback: function (token) { send('token:' + token); },
+          theme: params.get('theme') || 'auto',
+          language: params.get('lang') || 'auto',
+          size: params.get('size') === 'compact' ? 'compact' : 'normal',
+          appearance: port ? 'always' : 'interaction-only',
+          callback: function (token) {
+            if (port) {
+              location.replace('http://127.0.0.1:' + port + '/?state=' +
+                encodeURIComponent(params.get('state') || '') +
+                '&token=' + encodeURIComponent(token));
+            } else {
+              send('token:' + token);
+            }
+          },
           'expired-callback': function () { send('expired'); },
           'error-callback': function (code) { send('error:' + code); return true; },
           'before-interactive-callback': function () { send('interactive'); },

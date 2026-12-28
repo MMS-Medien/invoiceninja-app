@@ -121,4 +121,81 @@ void main() {
       },
     );
   });
+
+  group('Cloudflare Turnstile token (docs/signup-turnstile.md)', () {
+    Future<Map<String, dynamic>> body(
+      Future<void> Function(AuthService svc) call,
+    ) async {
+      Map<String, dynamic>? sent;
+      await call(
+        AuthService(
+          httpClient: MockClient((req) async {
+            sent = jsonDecode(req.body) as Map<String, dynamic>;
+            return http.Response(
+              jsonEncode({'data': <Object>[]}),
+              200,
+              headers: const {'content-type': 'application/json'},
+            );
+          }),
+        ),
+      );
+      return sent!;
+    }
+
+    for (final token in ['tok', null]) {
+      test('login, passkey, reset and texted code send $token', () async {
+        final bodies = [
+          await body(
+            (svc) => svc.login(
+              baseUrl: 'https://t',
+              isHosted: true,
+              email: 'a@b.test',
+              password: 'pw',
+              turnstileToken: token,
+            ),
+          ),
+          await body(
+            (svc) => svc.loginWithPasskey(
+              baseUrl: 'https://t',
+              isHosted: true,
+              email: 'a@b.test',
+              challengeToken: 'c',
+              credential: const {'id': 'x', 'response': <String, dynamic>{}},
+              turnstileToken: token,
+            ),
+          ),
+          await body(
+            (svc) => svc.recoverPassword(
+              baseUrl: 'https://t',
+              isHosted: true,
+              email: 'a@b.test',
+              turnstileToken: token,
+            ),
+          ),
+          await body(
+            (svc) => svc.sendTwoFactorResetCode(
+              baseUrl: 'https://t',
+              isHosted: true,
+              email: 'a@b.test',
+              turnstileToken: token,
+            ),
+          ),
+          await body(
+            (svc) => svc.confirmTwoFactorReset(
+              baseUrl: 'https://t',
+              isHosted: true,
+              email: 'a@b.test',
+              code: '1',
+              turnstileToken: token,
+            ),
+          ),
+        ];
+        for (final sent in bodies) {
+          expect(sent['cf-turnstile'], token);
+          expect(sent['cf-turnstile-response'], token);
+          expect(sent.containsKey('cf-turnstile'), token != null);
+        }
+      });
+    }
+  });
 }

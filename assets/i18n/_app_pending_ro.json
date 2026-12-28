@@ -2391,6 +2391,8 @@
   "cloudflare_check_title": "Confirmați că sunteți om",
   "cloudflare_check_help": ":host este protejat de Cloudflare. Finalizați verificarea de mai jos, iar aplicația va continua singură.",
   "cloudflare_check_failed": "Pagina de verificare nu s-a încărcat. Verificați conexiunea și încercați din nou.",
+  "turnstile_browser_help": "Verificarea se deschide în browser. După ce reușește, aplicația continuă singură.",
+  "turnstile_browser_done": "Verificarea a reușit. Reveniți la Invoice Ninja.",
   "cloudflare_banner": ":host cere să confirmați că sunteți om. Modificările așteaptă pe acest dispozitiv până o faceți.",
   "cloudflare_banner_expired": ":host cere din nou să confirmați că sunteți om, de obicei după o schimbare de rețea. Modificările așteaptă pe acest dispozitiv până o faceți.",
   "cloudflare_banner_unsupported": ":host cere să confirmați că sunteți om, lucru pe care acest dispozitiv nu îl poate afișa. Rugați administratorul serverului să lase aplicația să treacă.",

@@ -73,6 +73,7 @@ class _Scripted implements AuthService {
     required String password,
     String? oneTimePassword,
     String? secret,
+    String? turnstileToken,
   }) async {
     throw _login.isNotEmpty
         ? _login.removeAt(0)
@@ -85,6 +86,7 @@ class _Scripted implements AuthService {
     required bool isHosted,
     required String email,
     String? secret,
+    String? turnstileToken,
   }) async {
     if (_recover.isNotEmpty) throw _recover.removeAt(0);
   }

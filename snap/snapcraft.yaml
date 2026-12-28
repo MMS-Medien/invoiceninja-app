@@ -45,6 +45,9 @@ apps:
     extensions: [gnome]
     plugs:
       - network
+      # Listening on 127.0.0.1 while Cloudflare's check runs in the browser
+      # (docs/signup-turnstile.md). Auto-connected.
+      - network-bind
       - home
       # The host Secret Service (gnome-keyring / KWallet), for the SQLCipher
       # DB key. OPTIONAL and NOT auto-connected: the key normally goes through

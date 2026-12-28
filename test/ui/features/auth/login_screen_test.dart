@@ -60,6 +60,7 @@ class _FakeAuth implements AuthRepository {
     required bool isHosted,
     required String email,
     String? secret,
+    String? turnstileToken,
   }) async {
     if (recoverGate != null) await recoverGate!.future;
   }
@@ -72,6 +73,7 @@ class _FakeAuth implements AuthRepository {
     required String password,
     String? oneTimePassword,
     String? secret,
+    String? turnstileToken,
   }) async {
     loginCalls++;
     if (loginGate != null) await loginGate!.future;
@@ -85,6 +87,7 @@ class _FakeAuth implements AuthRepository {
     required String baseUrl,
     required bool isHosted,
     required String email,
+    String? turnstileToken,
   }) async {
     resetCalls.add('send $email');
     if (sendGate != null) await sendGate!.future;
@@ -98,6 +101,7 @@ class _FakeAuth implements AuthRepository {
     required bool isHosted,
     required String email,
     required String code,
+    String? turnstileToken,
   }) async {
     resetCalls.add('confirm $email $code');
     if (confirmError != null) throw confirmError!;

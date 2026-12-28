@@ -12,6 +12,9 @@ import 'package:flutter_test/flutter_test.dart';
 ///     It's optional (ConnectivityWatcher degrades to assume-online without it),
 ///     but dropping it silently disables real offline detection on Linux.
 ///
+///   * `network-bind` lets the app take the token of a Cloudflare check that
+///     ran in the browser (docs/signup-turnstile.md).
+///
 /// See docs/setup.md § Linux desktop / Snap.
 void main() {
   test('snap/snapcraft.yaml declares the required plugs', () {
@@ -28,6 +31,7 @@ void main() {
 
     const required = [
       'network',
+      'network-bind',
       'home',
       'password-manager-service',
       'network-manager',

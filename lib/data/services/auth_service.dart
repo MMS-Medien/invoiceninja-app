@@ -166,8 +166,19 @@ class AuthService {
     throw UnexpectedResponseException(response.statusCode);
   }
 
+  /// Cloudflare's Turnstile token in a request body, or nothing without one:
+  /// `cf-turnstile`, the name React sends and the server requires at signup,
+  /// and `cf-turnstile-response`, Cloudflare's own, which the server's other
+  /// Turnstile rule reads (docs/signup-turnstile.md).
+  static Map<String, String> turnstileFields(String? token) =>
+      token == null || token.isEmpty
+      ? const {}
+      : {'cf-turnstile-response': token, 'cf-turnstile': token};
+
   /// POST `/api/v1/login`. The request body matches the existing app:
   ///   { email, password, one_time_password? }
+  /// plus Cloudflare's Turnstile token ([turnstileToken], hosted only), as
+  /// [signup] sends it (docs/signup-turnstile.md).
   ///
   /// Returns the parsed [LoginResponseApi]. Throws an [ApiException] subtype
   /// on non-2xx so the UI can surface the right error path.
@@ -178,6 +189,7 @@ class AuthService {
     required String password,
     String? oneTimePassword,
     String? secret,
+    String? turnstileToken,
   }) async {
     final response = await _post(
       apiUri(baseUrl, '/api/v1/login'),
@@ -191,6 +203,7 @@ class AuthService {
         'password': password,
         if (oneTimePassword != null && oneTimePassword.isNotEmpty)
           'one_time_password': oneTimePassword,
+        ...turnstileFields(turnstileToken),
       }),
     );
     _raiseIfError(response);
@@ -243,6 +256,7 @@ class AuthService {
     required String challengeToken,
     required Map<String, dynamic> credential,
     String? secret,
+    String? turnstileToken,
   }) async {
     final response = await _post(
       apiUri(baseUrl, '/api/v1/login'),
@@ -255,6 +269,7 @@ class AuthService {
         'email': email,
         'passkey_challenge_token': challengeToken,
         'passkey_authentication': flattenPasskeyCredential(credential),
+        ...turnstileFields(turnstileToken),
       }),
     );
     _raiseIfError(response);
@@ -366,11 +381,12 @@ class AuthService {
     required String baseUrl,
     required bool isHosted,
     required String email,
+    String? turnstileToken,
   }) async {
     final response = await _post(
       apiUri(baseUrl, '/api/v1/sms_reset'),
       headers: _headers(isHosted: isHosted, contentTypeJson: true),
-      body: jsonEncode({'email': email}),
+      body: jsonEncode({'email': email, ...turnstileFields(turnstileToken)}),
       timeout: interactiveTimeout,
     );
     _raiseIfError(response);
@@ -386,11 +402,16 @@ class AuthService {
     required bool isHosted,
     required String email,
     required String code,
+    String? turnstileToken,
   }) async {
     final response = await _post(
       apiUri(baseUrl, '/api/v1/sms_reset/confirm'),
       headers: _headers(isHosted: isHosted, contentTypeJson: true),
-      body: jsonEncode({'email': email, 'code': code}),
+      body: jsonEncode({
+        'email': email,
+        'code': code,
+        ...turnstileFields(turnstileToken),
+      }),
       timeout: interactiveTimeout,
     );
     _raiseIfError(response);
@@ -506,9 +527,7 @@ class AuthService {
 
   /// POST `/api/v1/signup`. Native account creation. Mirrors admin-portal's
   /// `AuthRepository.signUp`, plus Cloudflare's Turnstile token
-  /// ([turnstileToken]) under both names: `cf-turnstile-response`, the one the
-  /// server checks, and `cf-turnstile`, the one React sends
-  /// (docs/signup-turnstile.md). Returns the same [LoginResponseApi]
+  /// ([turnstileToken], [turnstileFields]). Returns the same [LoginResponseApi]
   /// envelope as `login()`, so the caller drops it into [AuthRepository]
   /// alongside `login()` with no extra plumbing.
   Future<LoginResponseApi> signup({
@@ -538,8 +557,7 @@ class AuthService {
         'token_name': '${Env.clientPlatform}_client',
         'platform': Env.clientPlatform,
         'signup_channel': ?signupChannel,
-        'cf-turnstile-response': ?turnstileToken,
-        'cf-turnstile': ?turnstileToken,
+        ...turnstileFields(turnstileToken),
       }),
     );
     _raiseIfError(response);
@@ -554,6 +572,7 @@ class AuthService {
     required bool isHosted,
     required String email,
     String? secret,
+    String? turnstileToken,
   }) async {
     final response = await _post(
       apiUri(baseUrl, '/api/v1/reset_password'),
@@ -562,7 +581,7 @@ class AuthService {
         contentTypeJson: true,
         secret: secret,
       ),
-      body: jsonEncode({'email': email}),
+      body: jsonEncode({'email': email, ...turnstileFields(turnstileToken)}),
       // The login screen's "Forgot your password?" link waits on this with
       // every other control disabled — bound it like the other interactive
       // pre-auth calls.

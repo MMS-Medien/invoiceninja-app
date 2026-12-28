@@ -2,6 +2,7 @@ import 'package:admin/data/models/api/two_factor_api_model.dart';
 import 'package:admin/data/repositories/auth/auth_session.dart';
 import 'package:admin/data/repositories/two_factor_repository.dart';
 import 'package:admin/data/services/api_exception.dart';
+import 'package:admin/ui/features/auth/widgets/turnstile_check.dart';
 import 'package:admin/ui/features/settings/views/basic/user_details/view_models/two_factor_view_model.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -20,6 +21,9 @@ class _FakeRepo implements TwoFactorRepository {
   Object? disableError;
 
   final calls = <String>[];
+
+  /// The Turnstile token each SMS request carried.
+  final tokens = <String?>[];
   String? lastOtp;
   String? lastPhoneVerified;
   String? lastSmsEmail;
@@ -51,7 +55,11 @@ class _FakeRepo implements TwoFactorRepository {
   }
 
   @override
-  Future<void> sendSmsCode({required String email}) async {
+  Future<void> sendSmsCode({
+    required String email,
+    String? turnstileToken,
+  }) async {
+    tokens.add(turnstileToken);
     calls.add('sendSmsCode');
     lastSmsEmail = email;
     final err = smsSendError;
@@ -63,7 +71,9 @@ class _FakeRepo implements TwoFactorRepository {
     required String code,
     required String email,
     String? phone,
+    String? turnstileToken,
   }) async {
+    tokens.add(turnstileToken);
     calls.add('verifySmsCode');
     lastSmsEmail = email;
     lastPhoneVerified = phone;
@@ -355,5 +365,57 @@ void main() {
     expect(vm.step, TwoFactorStep.idle);
     expect(vm.oneTimePassword, '');
     expect(vm.qrCode, '');
+  });
+
+  group('Cloudflare Turnstile token (docs/signup-turnstile.md)', () {
+    late _FakeRepo repo;
+    late TurnstileController check;
+    TwoFactorViewModel build({bool hosted = true}) => TwoFactorViewModel(
+      repo: repo,
+      isHosted: hosted,
+      email: 'a@b.test',
+      initiallyEnabled: false,
+      initiallyVerifiedPhone: false,
+      initialPhone: '+15550100',
+      tokens: TurnstileTokens(check),
+    );
+
+    setUp(() {
+      repo = _FakeRepo();
+      check = TurnstileController();
+    });
+
+    test('sending and verifying each carry a token', () async {
+      final vm = build();
+      check.handle('token:one');
+      await vm.sendSmsCode();
+      expect(check.token, isNull, reason: 'spent');
+      check.handle('token:two');
+      vm.setSmsCode('123456');
+      await vm.verifySmsCode();
+      expect(repo.tokens, ['one', 'two']);
+      expect(vm.step, TwoFactorStep.qrShow);
+    });
+
+    test('a self-hosted server is sent none', () async {
+      check.handle('token:one');
+      await build(hosted: false).sendSmsCode();
+      expect(repo.tokens, [null]);
+      expect(check.token, 'one');
+    });
+
+    test('a refusal for no token is said in plain words', () async {
+      repo.smsSendError = const ValidationException('Invalid.', {
+        'cf-turnstile': ['The cf-turnstile field is required.'],
+      });
+      check.handle('error:network');
+      final vm = build();
+      await vm.sendSmsCode();
+      expect(vm.errorKey, 'cloudflare_check_title');
+      expect(vm.errorDetailKey, 'cloudflare_check_failed');
+      expect(vm.errorMessage, isNull);
+      expect(vm.turnstileMissing, isTrue);
+      expect(vm.busy, isFalse);
+    });
   });
 }

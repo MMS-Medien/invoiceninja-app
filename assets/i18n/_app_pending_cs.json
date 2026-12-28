@@ -2406,6 +2406,8 @@
   "cloudflare_check_title": "Ověřte, že jste člověk",
   "cloudflare_check_help": ":host je chráněn službou Cloudflare. Dokončete níže uvedené ověření a aplikace bude pokračovat sama.",
   "cloudflare_check_failed": "Stránka ověření se nenačetla. Zkontrolujte připojení a zkuste to znovu.",
+  "turnstile_browser_help": "Ověření se otevře v prohlížeči. Po jeho dokončení bude aplikace sama pokračovat.",
+  "turnstile_browser_done": "Jste ověřeni. Vraťte se do Invoice Ninja.",
   "cloudflare_banner": ":host žádá ověření, že jste člověk. Změny počkají v tomto zařízení, dokud to neuděláte.",
   "cloudflare_banner_expired": ":host znovu žádá ověření, že jste člověk, obvykle po změně sítě. Změny počkají v tomto zařízení, dokud to neuděláte.",
   "cloudflare_banner_unsupported": ":host žádá ověření, že jste člověk, což toto zařízení nedokáže zobrazit. Požádejte správce serveru, aby aplikaci pustil.",

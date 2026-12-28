@@ -2320,6 +2320,8 @@
   "cloudflare_check_title": "Verifiqueu que sou humà",
   "cloudflare_check_help": ":host està protegit per Cloudflare. Completeu la comprovació de sota i l'aplicació continuarà sola.",
   "cloudflare_check_failed": "La pàgina de comprovació no s'ha carregat. Comproveu la connexió i torneu-ho a provar.",
+  "turnstile_browser_help": "La comprovació s'obre al navegador. Quan se superi, l'aplicació continuarà sola.",
+  "turnstile_browser_done": "Verificació completada. Torneu a Invoice Ninja.",
   "cloudflare_banner": ":host demana que verifiqueu que sou humà. Els canvis esperen en aquest dispositiu fins que ho feu.",
   "cloudflare_banner_expired": ":host torna a demanar que verifiqueu que sou humà, normalment després d'un canvi de xarxa. Els canvis esperen en aquest dispositiu fins que ho feu.",
   "cloudflare_banner_unsupported": ":host demana que verifiqueu que sou humà, i aquest dispositiu no ho pot mostrar. Demaneu a l'administrador del servidor que deixi passar l'aplicació.",

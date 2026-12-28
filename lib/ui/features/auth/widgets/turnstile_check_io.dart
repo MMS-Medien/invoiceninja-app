@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 VoidCallback renderTurnstile({
   required String siteKey,
   required bool dark,
+  required bool compact,
   required void Function(String message) onMessage,
 }) => () {};
 

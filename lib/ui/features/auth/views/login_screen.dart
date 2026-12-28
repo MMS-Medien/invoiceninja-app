@@ -31,6 +31,8 @@ import 'package:admin/ui/core/widgets/notify.dart';
 import 'package:admin/ui/features/auth/view_models/login_view_model.dart';
 import 'package:admin/ui/features/auth/widgets/auth_fields.dart';
 import 'package:admin/ui/features/auth/widgets/disable_two_factor_dialogs.dart';
+import 'package:admin/ui/features/auth/widgets/turnstile_browser_check.dart';
+import 'package:admin/ui/features/auth/widgets/turnstile_check.dart';
 import 'package:admin/ui/features/help/guide_look.dart';
 
 /// The two-step login, mirroring React's `Login.tsx` (invoiceninja forum
@@ -65,6 +67,13 @@ class LoginScreen extends StatefulWidget {
 class _LoginScreenState extends State<LoginScreen> {
   late final LoginViewModel _vm;
 
+  /// Cloudflare's check for a login and a password reset on the hosted
+  /// service, where the device can show it (docs/signup-turnstile.md).
+  final TurnstileController? _turnstile = turnstileAvailable
+      ? TurnstileController()
+      : null;
+  bool _turnstileAsking = false;
+
   final _urlFocus = FocusNode(debugLabel: 'login_url');
   final _emailFocus = FocusNode(debugLabel: 'login_email');
   final _passwordFocus = FocusNode(debugLabel: 'login_password');
@@ -96,7 +105,9 @@ class _LoginScreenState extends State<LoginScreen> {
       // Registered only on a page an Invoice Ninja server served
       // (docs/web-deploy.md); null everywhere else.
       served: context.read<ServingServer?>(),
+      turnstile: _turnstile,
     );
+    _turnstile?.addListener(_onTurnstile);
     // Web: ready the providers' windows before anyone taps (WebSignIn).
     WebSignIn.prepare();
   }
@@ -110,6 +121,7 @@ class _LoginScreenState extends State<LoginScreen> {
     _otpFocus.dispose();
     _secretFocus.dispose();
     _vm.dispose();
+    _turnstile?.dispose();
     super.dispose();
   }
 
@@ -137,6 +149,21 @@ class _LoginScreenState extends State<LoginScreen> {
             ),
     );
   }
+
+  /// Cloudflare wants an answer after all: its box opens above the button, so
+  /// say so to someone who can't see it appear.
+  void _onTurnstile() {
+    final asking = _turnstile?.state == TurnstileState.asking;
+    if (asking && !_turnstileAsking && mounted) {
+      _announce(context.tr('cloudflare_check_title'));
+    }
+    _turnstileAsking = asking;
+  }
+
+  /// The server wants a token and the app has no web view to get one in: the
+  /// check runs in the browser, then the same step again.
+  bool get _needsBrowserCheck =>
+      _vm.turnstileMissing && turnstileBrowserCheckAvailable;
 
   /// A failed step's error: the certificate dialog when the server's
   /// certificate was refused, otherwise the toast. Trusting the certificate
@@ -187,6 +214,13 @@ class _LoginScreenState extends State<LoginScreen> {
                 {'host': challenge.url.host},
               ),
       );
+      return;
+    }
+    if (_needsBrowserCheck) {
+      final token = await showTurnstileBrowserCheck(context);
+      if (token == null || !mounted) return;
+      _vm.useTurnstileToken(token);
+      await retry();
       return;
     }
     final refused = _vm.untrustedCertificate;
@@ -255,7 +289,9 @@ class _LoginScreenState extends State<LoginScreen> {
   Future<void> _onLogin() async {
     final ok = await _vm.submit();
     if (!mounted || ok) return;
-    if (_vm.untrustedCertificate != null || _vm.cloudflareChallenge != null) {
+    if (_vm.untrustedCertificate != null ||
+        _vm.cloudflareChallenge != null ||
+        _needsBrowserCheck) {
       await _reportFailure(_onLogin);
       return;
     }
@@ -311,7 +347,9 @@ class _LoginScreenState extends State<LoginScreen> {
     }
     final ok = await _vm.submitPasskey();
     if (!mounted || ok) return;
-    if (_vm.untrustedCertificate != null || _vm.cloudflareChallenge != null) {
+    if (_vm.untrustedCertificate != null ||
+        _vm.cloudflareChallenge != null ||
+        _needsBrowserCheck) {
       await _reportFailure(_onPasskey);
       return;
     }
@@ -716,6 +754,9 @@ class _LoginScreenState extends State<LoginScreen> {
         ),
       ],
       const SizedBox(height: InSpacing.xl),
+      // Cloudflare's check: out of sight unless it asks something.
+      if (_turnstile case final turnstile? when vm.usesTurnstile)
+        Center(child: TurnstileCheck(controller: turnstile)),
       AuthPrimaryButton(
         buttonKey: const ValueKey('login_submit'),
         label: context.tr('login'),

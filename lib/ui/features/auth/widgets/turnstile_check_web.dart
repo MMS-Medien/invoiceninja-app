@@ -18,6 +18,7 @@ bool _registered = false;
 VoidCallback renderTurnstile({
   required String siteKey,
   required bool dark,
+  required bool compact,
   required void Function(String message) onMessage,
 }) {
   final box = _box = web.HTMLDivElement()
@@ -34,6 +35,7 @@ VoidCallback renderTurnstile({
     final options = JSObject()
       ..setProperty('sitekey'.toJS, siteKey.toJS)
       ..setProperty('theme'.toJS, (dark ? 'dark' : 'light').toJS)
+      ..setProperty('size'.toJS, (compact ? 'compact' : 'normal').toJS)
       ..setProperty('appearance'.toJS, 'interaction-only'.toJS)
       ..setProperty(
         'callback'.toJS,
@@ -58,9 +60,11 @@ VoidCallback renderTurnstile({
     ))?.toDart;
   }
 
-  if (web.window.hasProperty('turnstile'.toJS).toDart) {
-    render();
-  } else {
+  void start() {
+    if (web.window.hasProperty('turnstile'.toJS).toDart) {
+      render();
+      return;
+    }
     final script = web.HTMLScriptElement()
       ..src = _script
       ..async = true;
@@ -68,9 +72,16 @@ VoidCallback renderTurnstile({
     script.onerror = ((web.Event _) => onMessage('error:load')).toJS;
     web.document.head!.append(script);
   }
+
+  start();
   return () {
+    // Cloudflare's script never loaded: ask for it again.
+    if (widget == null) {
+      start();
+      return;
+    }
     final turnstile = web.window.getProperty<JSObject?>('turnstile'.toJS);
-    if (turnstile != null && widget != null) {
+    if (turnstile != null) {
       turnstile.callMethod<JSAny?>('reset'.toJS, widget!.toJS);
     }
   };

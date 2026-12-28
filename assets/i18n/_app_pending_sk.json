@@ -2320,6 +2320,8 @@
   "cloudflare_check_title": "Overte, že ste človek",
   "cloudflare_check_help": ":host je chránený službou Cloudflare. Dokončite overenie nižšie a aplikácia bude pokračovať sama.",
   "cloudflare_check_failed": "Stránka overenia sa nenačítala. Skontrolujte pripojenie a skúste to znova.",
+  "turnstile_browser_help": "Overenie sa otvorí v prehliadači. Po jeho dokončení bude aplikácia sama pokračovať.",
+  "turnstile_browser_done": "Overenie prebehlo úspešne. Vráťte sa do Invoice Ninja.",
   "cloudflare_banner": ":host žiada overenie, že ste človek. Zmeny počkajú v tomto zariadení, kým to neurobíte.",
   "cloudflare_banner_expired": ":host znova žiada overenie, že ste človek, zvyčajne po zmene siete. Zmeny počkajú v tomto zariadení, kým to neurobíte.",
   "cloudflare_banner_unsupported": ":host žiada overenie, že ste človek, čo toto zariadenie nedokáže zobraziť. Požiadajte správcu servera, aby aplikáciu prepustil.",

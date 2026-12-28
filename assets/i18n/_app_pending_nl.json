@@ -2406,6 +2406,8 @@
   "cloudflare_check_title": "Bevestig dat u een mens bent",
   "cloudflare_check_help": ":host wordt beschermd door Cloudflare. Voltooi de controle hieronder en de app gaat vanzelf verder.",
   "cloudflare_check_failed": "De controlepagina is niet geladen. Controleer uw verbinding en probeer het opnieuw.",
+  "turnstile_browser_help": "De controle opent in uw browser. Zodra die is gelukt, gaat de app vanzelf verder.",
+  "turnstile_browser_done": "De controle is gelukt. Ga terug naar Invoice Ninja.",
   "cloudflare_banner": ":host vraagt om te bevestigen dat u een mens bent. Wijzigingen wachten op dit apparaat tot u dat doet.",
   "cloudflare_banner_expired": ":host vraagt opnieuw om te bevestigen dat u een mens bent, meestal na een netwerkwissel. Wijzigingen wachten op dit apparaat tot u dat doet.",
   "cloudflare_banner_unsupported": ":host vraagt om te bevestigen dat u een mens bent, wat dit apparaat niet kan tonen. Vraag de beheerder van de server om de app door te laten.",

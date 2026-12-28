@@ -2406,6 +2406,8 @@
   "cloudflare_check_title": "人間であることを確認してください",
   "cloudflare_check_help": ":host は Cloudflare で保護されています。下の確認を完了すると、アプリは自動で続行します。",
   "cloudflare_check_failed": "確認ページを読み込めませんでした。接続を確認して、もう一度お試しください。",
+  "turnstile_browser_help": "確認はブラウザで開きます。完了すると、アプリは自動的に続行します。",
+  "turnstile_browser_done": "確認が完了しました。Invoice Ninja に戻ってください。",
   "cloudflare_banner": ":host が人間であることの確認を求めています。確認が済むまで、変更はこの端末で待機します。",
   "cloudflare_banner_expired": ":host が再び人間であることの確認を求めています（通常はネットワークの切り替え後）。確認が済むまで、変更はこの端末で待機します。",
   "cloudflare_banner_unsupported": ":host が人間であることの確認を求めていますが、この端末では表示できません。サーバーの管理者にアプリを通過させるよう依頼してください。",

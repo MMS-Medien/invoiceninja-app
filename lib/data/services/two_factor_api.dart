@@ -1,5 +1,6 @@
 import 'package:admin/data/models/api/two_factor_api_model.dart';
 import 'package:admin/data/services/api_client.dart';
+import 'package:admin/data/services/auth_service.dart';
 
 /// HTTP-only wrapper for the Invoice Ninja 2FA setup endpoints.
 ///
@@ -73,8 +74,16 @@ class TwoFactorApi {
   /// looks the user up by `email` and texts the phone already on their record —
   /// matching React's flow — so the phone must be saved in User Details first.
   /// Body is `{ "email": ... }` (the server's `Generate2faRequest` requires it).
-  Future<void> sendSmsCode({required String email}) async {
-    await _api.postJson('/api/v1/sms_reset', body: {'email': email});
+  /// [turnstileToken]: the same route serves the login screen's reset, which
+  /// Cloudflare's Turnstile guards (docs/signup-turnstile.md).
+  Future<void> sendSmsCode({
+    required String email,
+    String? turnstileToken,
+  }) async {
+    await _api.postJson(
+      '/api/v1/sms_reset',
+      body: {'email': email, ...AuthService.turnstileFields(turnstileToken)},
+    );
   }
 
   /// Verify the SMS code. `?validate_only=true` tells the server to flip
@@ -84,11 +93,16 @@ class TwoFactorApi {
   Future<void> verifySmsCode({
     required String code,
     required String email,
+    String? turnstileToken,
   }) async {
     await _api.postJson(
       '/api/v1/sms_reset/confirm',
       query: const {'validate_only': 'true'},
-      body: {'code': code, 'email': email},
+      body: {
+        'code': code,
+        'email': email,
+        ...AuthService.turnstileFields(turnstileToken),
+      },
     );
   }
 }

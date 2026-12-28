@@ -2320,6 +2320,8 @@
   "cloudflare_check_title": "Kinnitage, et olete inimene",
   "cloudflare_check_help": ":host on Cloudflare'i kaitse all. Lõpetage allolev kontroll ja rakendus jätkab ise.",
   "cloudflare_check_failed": "Kontrolli leht ei laadinud. Kontrollige ühendust ja proovige uuesti.",
+  "turnstile_browser_help": "Kontroll avaneb teie brauseris. Kui see on läbitud, jätkab rakendus ise.",
+  "turnstile_browser_done": "Olete kinnitatud. Minge tagasi Invoice Ninjasse.",
   "cloudflare_banner": ":host palub kinnitada, et olete inimene. Muudatused ootavad selles seadmes, kuni seda teete.",
   "cloudflare_banner_expired": ":host palub uuesti kinnitada, et olete inimene, tavaliselt pärast võrgu vahetust. Muudatused ootavad selles seadmes, kuni seda teete.",
   "cloudflare_banner_unsupported": ":host palub kinnitada, et olete inimene, kuid see seade ei saa seda näidata. Paluge serveri administraatoril rakendus läbi lasta.",

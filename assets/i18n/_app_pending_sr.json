@@ -2319,6 +2319,8 @@
   "cloudflare_check_title": "Potvrdite da ste čovek",
   "cloudflare_check_help": ":host štiti Cloudflare. Završite proveru ispod i aplikacija će nastaviti sama.",
   "cloudflare_check_failed": "Stranica za proveru se nije učitala. Proverite vezu i pokušajte ponovo.",
+  "turnstile_browser_help": "Provera se otvara u pregledaču. Kada prođe, aplikacija nastavlja sama.",
+  "turnstile_browser_done": "Provera je uspela. Vratite se u Invoice Ninja.",
   "cloudflare_banner": ":host traži da potvrdite da ste čovek. Izmene čekaju na ovom uređaju dok to ne uradite.",
   "cloudflare_banner_expired": ":host ponovo traži da potvrdite da ste čovek, obično posle promene mreže. Izmene čekaju na ovom uređaju dok to ne uradite.",
   "cloudflare_banner_unsupported": ":host traži da potvrdite da ste čovek, što ovaj uređaj ne može da prikaže. Zamolite administratora servera da propusti aplikaciju.",

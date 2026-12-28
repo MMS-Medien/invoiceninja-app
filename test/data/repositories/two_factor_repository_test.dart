@@ -42,12 +42,15 @@ class _FakeApi implements TwoFactorApi {
   Future<void> disable() => _run<void>('disable', null);
 
   @override
-  Future<void> sendSmsCode({required String email}) =>
+  Future<void> sendSmsCode({required String email, String? turnstileToken}) =>
       _run<void>('sendSmsCode', null, {'email': email});
 
   @override
-  Future<void> verifySmsCode({required String code, required String email}) =>
-      _run<void>('verifySmsCode', null, {'code': code, 'email': email});
+  Future<void> verifySmsCode({
+    required String code,
+    required String email,
+    String? turnstileToken,
+  }) => _run<void>('verifySmsCode', null, {'code': code, 'email': email});
 
   @override
   Object? noSuchMethod(Invocation invocation) => throw UnimplementedError();

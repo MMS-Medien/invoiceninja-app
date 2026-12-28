@@ -7,6 +7,8 @@ import 'package:admin/ui/core/widgets/field_label.dart';
 import 'package:admin/ui/core/widgets/notify.dart';
 import 'package:admin/ui/core/widgets/primary_dialog_action.dart';
 import 'package:admin/ui/features/auth/view_models/login_view_model.dart';
+import 'package:admin/ui/features/auth/widgets/turnstile_browser_check.dart';
+import 'package:admin/ui/features/auth/widgets/turnstile_check.dart';
 import 'package:admin/ui/core/fold_geometry.dart';
 
 /// The login screen's lost-authenticator reset — React's `Disable2faModal`:
@@ -67,6 +69,49 @@ String _failureText(BuildContext context, TwoFactorResetResult result) {
   return result.errorMessage ?? context.tr('an_error_occurred');
 }
 
+/// Toasts a failed step. A refusal over Cloudflare's token has a second line.
+void _toastFailure(BuildContext context, TwoFactorResetResult result) {
+  final detail = result.errorDetailKey;
+  Notify.error(
+    context,
+    _failureText(context, result),
+    detail: detail == null ? null : context.tr(detail),
+  );
+}
+
+/// Runs [send], and where the server wanted Cloudflare's token and this device
+/// has no web view to get one in, runs the check in the browser and [send]
+/// once more. Null when the user cancelled that check.
+Future<TwoFactorResetResult?> _sendWithCheck(
+  BuildContext context,
+  TurnstileTokens tokens,
+  Future<TwoFactorResetResult> Function() send,
+) async {
+  final result = await send();
+  if (!result.turnstileMissing ||
+      !turnstileBrowserCheckAvailable ||
+      !context.mounted) {
+    return result;
+  }
+  final token = await showTurnstileBrowserCheck(context);
+  if (token == null) return null;
+  tokens.useBrowserToken(token);
+  return send();
+}
+
+/// The dialogs' own check: the login form's is behind them, where no one could
+/// answer it (docs/signup-turnstile.md).
+Widget _check(LoginViewModel vm, TurnstileTokens tokens) =>
+    switch (tokens.controller) {
+      final controller? when vm.usesTurnstile => Padding(
+        padding: const EdgeInsets.only(top: InSpacing.sm),
+        child: Center(
+          child: TurnstileCheck(controller: controller, compact: true),
+        ),
+      ),
+      _ => const SizedBox.shrink(),
+    };
+
 class _SendCodeDialog extends StatefulWidget {
   const _SendCodeDialog({required this.vm});
 
@@ -80,6 +125,7 @@ class _SendCodeDialogState extends State<_SendCodeDialog> {
   late final TextEditingController _email = TextEditingController(
     text: widget.vm.email,
   );
+  final _tokens = TurnstileTokens.forDevice();
   bool _busy = false;
 
   /// A 422's reason for the address (the server's `exists:users,email`),
@@ -91,6 +137,7 @@ class _SendCodeDialogState extends State<_SendCodeDialog> {
   @override
   void dispose() {
     _email.dispose();
+    _tokens.dispose();
     super.dispose();
   }
 
@@ -101,15 +148,20 @@ class _SendCodeDialogState extends State<_SendCodeDialog> {
       _busy = true;
       _emailError = null;
     });
-    final result = await widget.vm.sendTwoFactorResetCode(target);
+    final result = await _sendWithCheck(
+      context,
+      _tokens,
+      () => widget.vm.sendTwoFactorResetCode(target, tokens: _tokens),
+    );
     if (!mounted) return;
     setState(() => _busy = false);
+    if (result == null) return;
     if (!result.ok) {
       final fieldError = result.fieldErrors['email'];
       if (fieldError != null && fieldError.isNotEmpty) {
         setState(() => _emailError = fieldError.first);
       } else {
-        Notify.error(context, _failureText(context, result));
+        _toastFailure(context, result);
       }
       return;
     }
@@ -127,30 +179,37 @@ class _SendCodeDialogState extends State<_SendCodeDialog> {
       title: Text(context.tr('disable_2fa')),
       content: SizedBox(
         width: 400,
-        child: LabeledField(
-          label: context.tr('email'),
-          child: TextField(
-            key: const ValueKey('disable_2fa_email'),
-            controller: _email,
-            autofocus: true,
-            // Read-only, not disabled, while sending: a disabled field drops
-            // focus, so after a failure the user would have to click back in.
-            readOnly: _busy,
-            keyboardType: TextInputType.emailAddress,
-            autocorrect: false,
-            autofillHints: const [AutofillHints.email],
-            textInputAction: TextInputAction.done,
-            decoration: InputDecoration(
-              labelText: context.tr('email'),
-              errorText: _emailError,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            LabeledField(
+              label: context.tr('email'),
+              child: TextField(
+                key: const ValueKey('disable_2fa_email'),
+                controller: _email,
+                autofocus: true,
+                // Read-only, not disabled, while sending: a disabled field drops
+                // focus, so after a failure the user would have to click back in.
+                readOnly: _busy,
+                keyboardType: TextInputType.emailAddress,
+                autocorrect: false,
+                autofillHints: const [AutofillHints.email],
+                textInputAction: TextInputAction.done,
+                decoration: InputDecoration(
+                  labelText: context.tr('email'),
+                  errorText: _emailError,
+                ),
+                onChanged: (_) => setState(() => _emailError = null),
+                // Enter sends. The no-op keeps the framework's `done` handling
+                // from unfocusing the field first, so after a failure the user
+                // can retype straight away.
+                onEditingComplete: () {},
+                onSubmitted: (_) => _send(),
+              ),
             ),
-            onChanged: (_) => setState(() => _emailError = null),
-            // Enter sends. The no-op keeps the framework's `done` handling
-            // from unfocusing the field first, so after a failure the user
-            // can retype straight away.
-            onEditingComplete: () {},
-            onSubmitted: (_) => _send(),
-          ),
+            _check(widget.vm, _tokens),
+          ],
         ),
       ),
       actions: [
@@ -186,6 +245,7 @@ class _VerifyCodeDialogState extends State<_VerifyCodeDialog> {
   static const _codeLength = 6;
 
   final _code = TextEditingController();
+  final _tokens = TurnstileTokens.forDevice();
   bool _busy = false;
   bool _resending = false;
 
@@ -195,20 +255,27 @@ class _VerifyCodeDialogState extends State<_VerifyCodeDialog> {
   @override
   void dispose() {
     _code.dispose();
+    _tokens.dispose();
     super.dispose();
   }
 
   Future<void> _verify() async {
     if (!_canVerify) return;
     setState(() => _busy = true);
-    final result = await widget.vm.confirmTwoFactorReset(
-      widget.email,
-      _code.text,
+    final result = await _sendWithCheck(
+      context,
+      _tokens,
+      () => widget.vm.confirmTwoFactorReset(
+        widget.email,
+        _code.text,
+        tokens: _tokens,
+      ),
     );
     if (!mounted) return;
     setState(() => _busy = false);
+    if (result == null) return;
     if (!result.ok) {
-      Notify.error(context, _failureText(context, result));
+      _toastFailure(context, result);
       return;
     }
     Notify.success(context, context.tr('disabled_two_factor'));
@@ -218,13 +285,18 @@ class _VerifyCodeDialogState extends State<_VerifyCodeDialog> {
   Future<void> _resend() async {
     if (_busy || _resending) return;
     setState(() => _resending = true);
-    final result = await widget.vm.sendTwoFactorResetCode(widget.email);
+    final result = await _sendWithCheck(
+      context,
+      _tokens,
+      () => widget.vm.sendTwoFactorResetCode(widget.email, tokens: _tokens),
+    );
     if (!mounted) return;
     setState(() => _resending = false);
+    if (result == null) return;
     if (result.ok) {
       Notify.success(context, context.tr('code_was_sent'));
     } else {
-      Notify.error(context, _failureText(context, result));
+      _toastFailure(context, result);
     }
   }
 
@@ -280,6 +352,7 @@ class _VerifyCodeDialogState extends State<_VerifyCodeDialog> {
                 child: Text(context.tr('resend_code')),
               ),
             ),
+            _check(widget.vm, _tokens),
           ],
         ),
       ),

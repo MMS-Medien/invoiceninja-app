@@ -2321,6 +2321,8 @@
   "cloudflare_check_title": "Verifikasi bahwa Anda manusia",
   "cloudflare_check_help": ":host dilindungi oleh Cloudflare. Selesaikan pemeriksaan di bawah dan aplikasi akan melanjutkan sendiri.",
   "cloudflare_check_failed": "Halaman pemeriksaan tidak termuat. Periksa koneksi Anda dan coba lagi.",
+  "turnstile_browser_help": "Pemeriksaan terbuka di browser Anda. Setelah lolos, aplikasi melanjutkan dengan sendirinya.",
+  "turnstile_browser_done": "Anda terverifikasi. Kembali ke Invoice Ninja.",
   "cloudflare_banner": ":host meminta verifikasi bahwa Anda manusia. Perubahan menunggu di perangkat ini sampai Anda melakukannya.",
   "cloudflare_banner_expired": ":host kembali meminta verifikasi bahwa Anda manusia, biasanya setelah jaringan berganti. Perubahan menunggu di perangkat ini sampai Anda melakukannya.",
   "cloudflare_banner_unsupported": ":host meminta verifikasi bahwa Anda manusia, yang tidak bisa ditampilkan perangkat ini. Minta administrator server untuk meloloskan aplikasi.",

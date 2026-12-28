@@ -2319,6 +2319,8 @@
   "cloudflare_check_title": "אמתו שאתם בני אדם",
   "cloudflare_check_help": ":host מוגן על ידי Cloudflare. השלימו את הבדיקה למטה והאפליקציה תמשיך מעצמה.",
   "cloudflare_check_failed": "דף הבדיקה לא נטען. בדקו את החיבור ונסו שוב.",
+  "turnstile_browser_help": "הבדיקה נפתחת בדפדפן. לאחר שתעבור, האפליקציה תמשיך מעצמה.",
+  "turnstile_browser_done": "האימות הושלם. חזרו אל Invoice Ninja.",
   "cloudflare_banner": ":host מבקש לאמת שאתם בני אדם. השינויים ממתינים במכשיר הזה עד שתעשו זאת.",
   "cloudflare_banner_expired": ":host מבקש שוב לאמת שאתם בני אדם, בדרך כלל אחרי החלפת רשת. השינויים ממתינים במכשיר הזה עד שתעשו זאת.",
   "cloudflare_banner_unsupported": ":host מבקש לאמת שאתם בני אדם, והמכשיר הזה לא יכול להציג את זה. בקשו ממנהל השרת לאפשר לאפליקציה לעבור.",

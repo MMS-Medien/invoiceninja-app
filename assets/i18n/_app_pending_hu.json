@@ -2358,6 +2358,8 @@
   "cloudflare_check_title": "Igazolja, hogy ember",
   "cloudflare_check_help": "A(z) :host szervert a Cloudflare védi. Végezze el az alábbi ellenőrzést, és az alkalmazás magától folytatja.",
   "cloudflare_check_failed": "Az ellenőrző oldal nem töltődött be. Ellenőrizze a kapcsolatot, és próbálja újra.",
+  "turnstile_browser_help": "Az ellenőrzés a böngészőben nyílik meg. Ha sikeres, az alkalmazás magától folytatja.",
+  "turnstile_browser_done": "Az ellenőrzés sikerült. Térjen vissza az Invoice Ninjába.",
   "cloudflare_banner": "A(z) :host azt kéri, igazolja, hogy ember. A módosítások addig ezen az eszközön várnak.",
   "cloudflare_banner_expired": "A(z) :host ismét azt kéri, igazolja, hogy ember, általában hálózatváltás után. A módosítások addig ezen az eszközön várnak.",
   "cloudflare_banner_unsupported": "A(z) :host azt kéri, igazolja, hogy ember, de ez az eszköz nem tudja megjeleníteni. Kérje meg a szerver rendszergazdáját, hogy engedje át az alkalmazást.",

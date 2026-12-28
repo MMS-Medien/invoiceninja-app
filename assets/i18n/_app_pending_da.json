@@ -2324,6 +2324,8 @@
   "cloudflare_check_title": "Bekræft, at du er et menneske",
   "cloudflare_check_help": ":host er beskyttet af Cloudflare. Gennemfør tjekket nedenfor, så fortsætter appen af sig selv.",
   "cloudflare_check_failed": "Tjeksiden blev ikke indlæst. Tjek din forbindelse, og prøv igen.",
+  "turnstile_browser_help": "Tjekket åbner i din browser. Når det er bestået, fortsætter appen af sig selv.",
+  "turnstile_browser_done": "Du er bekræftet. Gå tilbage til Invoice Ninja.",
   "cloudflare_banner": ":host beder dig bekræfte, at du er et menneske. Ændringer venter på denne enhed, indtil du gør det.",
   "cloudflare_banner_expired": ":host beder dig igen bekræfte, at du er et menneske, typisk efter et netværksskift. Ændringer venter på denne enhed, indtil du gør det.",
   "cloudflare_banner_unsupported": ":host beder dig bekræfte, at du er et menneske, hvilket denne enhed ikke kan vise. Bed serverens administrator om at lukke appen igennem.",

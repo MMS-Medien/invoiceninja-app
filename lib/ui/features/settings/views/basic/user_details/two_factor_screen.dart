@@ -11,6 +11,8 @@ import 'package:admin/ui/core/widgets/field_label.dart';
 import 'package:admin/ui/core/widgets/notify.dart';
 import 'package:admin/ui/core/widgets/primary_dialog_action.dart';
 import 'package:admin/ui/core/widgets/qr_code_image.dart';
+import 'package:admin/ui/features/auth/widgets/turnstile_browser_check.dart';
+import 'package:admin/ui/features/auth/widgets/turnstile_check.dart';
 import 'package:admin/ui/features/settings/views/basic/user_details/passkeys_section.dart';
 import 'package:admin/ui/features/settings/views/basic/user_details/view_models/two_factor_view_model.dart';
 import 'package:admin/ui/features/settings/widgets/form_section.dart';
@@ -44,10 +46,12 @@ class UserDetailsTwoFactorScreen extends StatefulWidget {
 class _UserDetailsTwoFactorScreenState
     extends State<UserDetailsTwoFactorScreen> {
   TwoFactorViewModel? _vm;
+  final _tokens = TurnstileTokens.forDevice();
 
   @override
   void dispose() {
     _vm?.dispose();
+    _tokens.dispose();
     super.dispose();
   }
 
@@ -60,6 +64,7 @@ class _UserDetailsTwoFactorScreenState
       initiallyEnabled: session.googleTwoFactorEnabled,
       initiallyVerifiedPhone: session.verifiedPhoneNumber,
       initialPhone: session.userPhone,
+      tokens: _tokens,
     );
   }
 
@@ -374,6 +379,45 @@ class _ConfirmPasswordDialogState extends State<_ConfirmPasswordDialog> {
   }
 }
 
+/// Cloudflare's check for the texted codes, which only the hosted service
+/// sends: out of sight unless it asks something (docs/signup-turnstile.md).
+Widget _turnstile(TwoFactorViewModel vm) => switch (vm.tokens?.controller) {
+  final controller? when vm.isHosted => Center(
+    child: TurnstileCheck(controller: controller),
+  ),
+  _ => const SizedBox.shrink(),
+};
+
+/// Runs one SMS [request] and toasts why it failed. Where the server wanted
+/// Cloudflare's token and this device has no web view to get one in, the check
+/// runs in the browser first, then [request] again.
+Future<void> _runSms(
+  BuildContext context,
+  TwoFactorViewModel vm,
+  Future<void> Function() request,
+) async {
+  final messenger = ScaffoldMessenger.maybeOf(context);
+  await request();
+  if (!context.mounted) return;
+  if (vm.turnstileMissing && turnstileBrowserCheckAvailable) {
+    final token = await showTurnstileBrowserCheck(context);
+    if (token == null || !context.mounted) return;
+    vm.tokens?.useBrowserToken(token);
+    await request();
+    if (!context.mounted) return;
+  }
+  final detailKey = vm.errorDetailKey;
+  final message = vm.errorMessage;
+  final key = vm.errorKey;
+  if (message == null && key == null) return;
+  Notify.error(
+    context,
+    message ?? context.tr(key!),
+    detail: detailKey == null ? null : context.tr(detailKey),
+    messenger: messenger,
+  );
+}
+
 // ─── Phone entry (hosted, !verifiedPhone) ─────────────────────────────────
 
 class _PhoneEntry extends StatelessWidget {
@@ -406,6 +450,7 @@ class _PhoneEntry extends StatelessWidget {
             ),
           ],
         ),
+        _turnstile(vm),
         SizedBox(height: InSpacing.lg(context)),
         Row(
           children: [
@@ -436,16 +481,8 @@ class _PhoneEntry extends StatelessWidget {
     );
   }
 
-  Future<void> _onSend(BuildContext context) async {
-    final messenger = ScaffoldMessenger.maybeOf(context);
-    await vm.sendSmsCode();
-    if (!context.mounted) return;
-    if (vm.errorMessage != null) {
-      Notify.error(context, vm.errorMessage!, messenger: messenger);
-    } else if (vm.errorKey != null) {
-      Notify.error(context, context.tr(vm.errorKey!), messenger: messenger);
-    }
-  }
+  Future<void> _onSend(BuildContext context) =>
+      _runSms(context, vm, vm.sendSmsCode);
 }
 
 // ─── SMS verify ───────────────────────────────────────────────────────────
@@ -473,6 +510,7 @@ class _SmsVerify extends StatelessWidget {
           errorText: vm.fieldErrors['code']?.first,
           onChanged: vm.setSmsCode,
         ),
+        _turnstile(vm),
         SizedBox(height: InSpacing.lg(context)),
         Row(
           children: [
@@ -508,25 +546,11 @@ class _SmsVerify extends StatelessWidget {
     );
   }
 
-  Future<void> _onVerify(BuildContext context) async {
-    final messenger = ScaffoldMessenger.maybeOf(context);
-    await vm.verifySmsCode();
-    if (!context.mounted) return;
-    if (vm.errorMessage != null) {
-      Notify.error(context, vm.errorMessage!, messenger: messenger);
-    } else if (vm.errorKey != null) {
-      Notify.error(context, context.tr(vm.errorKey!), messenger: messenger);
-    }
-  }
+  Future<void> _onVerify(BuildContext context) =>
+      _runSms(context, vm, vm.verifySmsCode);
 
-  Future<void> _onResend(BuildContext context) async {
-    final messenger = ScaffoldMessenger.maybeOf(context);
-    await vm.sendSmsCode();
-    if (!context.mounted) return;
-    if (vm.errorMessage != null) {
-      Notify.error(context, vm.errorMessage!, messenger: messenger);
-    }
-  }
+  Future<void> _onResend(BuildContext context) =>
+      _runSms(context, vm, vm.sendSmsCode);
 }
 
 // ─── QR + secret + confirm ────────────────────────────────────────────────

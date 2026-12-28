@@ -28,6 +28,7 @@ class FakeAuthService implements AuthService {
     required String password,
     String? oneTimePassword,
     String? secret,
+    String? turnstileToken,
   }) async {
     if (_outcomes.isEmpty) {
       throw StateError('no login outcome queued');
@@ -43,6 +44,7 @@ class FakeAuthService implements AuthService {
     required bool isHosted,
     required String email,
     String? secret,
+    String? turnstileToken,
   }) async {}
 
   @override

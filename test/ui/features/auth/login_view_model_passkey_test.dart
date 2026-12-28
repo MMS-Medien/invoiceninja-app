@@ -74,6 +74,7 @@ class _ScriptedAuthService implements AuthService {
     required String challengeToken,
     required Map<String, dynamic> credential,
     String? secret,
+    String? turnstileToken,
   }) async {
     loginCalls++;
     loginSecret = secret;
@@ -91,6 +92,7 @@ class _ScriptedAuthService implements AuthService {
     required String password,
     String? oneTimePassword,
     String? secret,
+    String? turnstileToken,
   }) async => fail('a passkey sign-in must never be a password login');
 
   @override

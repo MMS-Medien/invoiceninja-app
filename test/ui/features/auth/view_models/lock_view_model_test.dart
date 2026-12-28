@@ -22,6 +22,7 @@ class _UnusedAuthService implements AuthService {
     required String password,
     String? oneTimePassword,
     String? secret,
+    String? turnstileToken,
   }) async => throw UnimplementedError();
 
   @override
@@ -30,6 +31,7 @@ class _UnusedAuthService implements AuthService {
     required bool isHosted,
     required String email,
     String? secret,
+    String? turnstileToken,
   }) async => throw UnimplementedError();
 
   @override

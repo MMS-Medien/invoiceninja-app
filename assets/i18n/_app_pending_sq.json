@@ -2406,6 +2406,8 @@
   "cloudflare_check_title": "Verifikoni që jeni njeri",
   "cloudflare_check_help": ":host mbrohet nga Cloudflare. Plotësoni kontrollin më poshtë dhe aplikacioni do të vazhdojë vetë.",
   "cloudflare_check_failed": "Faqja e kontrollit nuk u ngarkua. Kontrolloni lidhjen dhe provoni përsëri.",
+  "turnstile_browser_help": "Kontrolli hapet në shfletuesin tuaj. Sapo të kalojë, aplikacioni vazhdon vetë.",
+  "turnstile_browser_done": "Verifikimi u krye. Kthehuni te Invoice Ninja.",
   "cloudflare_banner": ":host kërkon të verifikoni që jeni njeri. Ndryshimet presin në këtë pajisje derisa ta bëni.",
   "cloudflare_banner_expired": ":host kërkon përsëri të verifikoni që jeni njeri, zakonisht pas ndërrimit të rrjetit. Ndryshimet presin në këtë pajisje derisa ta bëni.",
   "cloudflare_banner_unsupported": ":host kërkon të verifikoni që jeni njeri, gjë që kjo pajisje nuk mund ta shfaqë. Kërkojini administratorit të serverit ta lejojë aplikacionin.",

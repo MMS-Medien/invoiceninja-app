@@ -2442,6 +2442,8 @@
   "cloudflare_check_title": "Verify you're human",
   "cloudflare_check_help": ":host is protected by Cloudflare. Complete the check below and the app carries on by itself.",
   "cloudflare_check_failed": "The check page didn't load. Check your connection and try again.",
+  "turnstile_browser_help": "The check opens in your browser. Once it passes, the app carries on by itself.",
+  "turnstile_browser_done": "You're verified. Go back to Invoice Ninja.",
   "cloudflare_banner": ":host is asking to verify you're human. Changes wait on this device until you do.",
   "cloudflare_banner_expired": ":host is asking to verify you're human again, usually after a network change. Changes wait on this device until you do.",
   "cloudflare_banner_unsupported": ":host is asking to verify you're human, which this device can't show. Ask the server's administrator to let the app through.",

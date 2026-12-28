@@ -2407,6 +2407,8 @@
   "cloudflare_check_title": "Apstipriniet, ka esat cilvēks",
   "cloudflare_check_help": ":host aizsargā Cloudflare. Pabeidziet pārbaudi zemāk, un lietotne turpinās pati.",
   "cloudflare_check_failed": "Pārbaudes lapa netika ielādēta. Pārbaudiet savienojumu un mēģiniet vēlreiz.",
+  "turnstile_browser_help": "Pārbaude tiek atvērta pārlūkā. Kad tā būs izturēta, lietotne turpinās pati.",
+  "turnstile_browser_done": "Pārbaude izdevās. Atgriezieties Invoice Ninja.",
   "cloudflare_banner": ":host lūdz apstiprināt, ka esat cilvēks. Izmaiņas gaida šajā ierīcē, līdz to izdarīsiet.",
   "cloudflare_banner_expired": ":host atkal lūdz apstiprināt, ka esat cilvēks, parasti pēc tīkla maiņas. Izmaiņas gaida šajā ierīcē, līdz to izdarīsiet.",
   "cloudflare_banner_unsupported": ":host lūdz apstiprināt, ka esat cilvēks, bet šī ierīce to nevar parādīt. Palūdziet servera administratoram ielaist lietotni.",

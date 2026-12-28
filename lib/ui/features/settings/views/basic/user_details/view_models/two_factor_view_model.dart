@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:admin/data/repositories/auth/auth_session.dart';
 import 'package:admin/data/repositories/two_factor_repository.dart';
 import 'package:admin/data/services/api_exception.dart';
+import 'package:admin/ui/features/auth/widgets/turnstile_check.dart';
 
 /// Drives the 2FA settings screen.
 ///
@@ -31,12 +32,42 @@ class TwoFactorViewModel extends ChangeNotifier {
     required bool initiallyEnabled,
     required bool initiallyVerifiedPhone,
     String initialPhone = '',
+    this.tokens,
   }) : _enabled = initiallyEnabled,
        _verifiedPhone = initiallyVerifiedPhone,
        phone = initialPhone;
 
   final TwoFactorRepository repo;
   final bool isHosted;
+
+  /// Cloudflare's check for the two SMS requests, which share their route with
+  /// the login screen's reset (docs/signup-turnstile.md). Used on the hosted
+  /// service only; null in tests that don't need it.
+  final TurnstileTokens? tokens;
+
+  /// The last SMS request was refused because it carried no token.
+  bool _turnstileMissing = false;
+  bool get turnstileMissing => _turnstileMissing;
+
+  /// A second line for the error toast, as a localization key.
+  String? _errorDetailKey;
+  String? get errorDetailKey => _errorDetailKey;
+
+  Future<String?> _takeToken() async => isHosted ? await tokens?.take() : null;
+
+  void _spendToken() {
+    if (isHosted && !_disposed) tokens?.spend();
+  }
+
+  /// Explains [e] when it is about the token, [sent] or missing.
+  bool _explainTurnstile(ApiException e, String? sent) {
+    if (!isTurnstileRefusal(e)) return false;
+    final text = turnstileRefusalText(sent);
+    _setError(key: text.key);
+    _errorDetailKey = text.detail;
+    _turnstileMissing = sent == null;
+    return true;
+  }
 
   /// The signed-in user's email. The server's `sms_reset` endpoints look the
   /// user up by email and text the phone on file — so the SMS flow keys off
@@ -93,6 +124,8 @@ class TwoFactorViewModel extends ChangeNotifier {
   void _clearError() {
     _errorKey = null;
     _errorMessage = null;
+    _errorDetailKey = null;
+    _turnstileMissing = false;
     _fieldErrors = const {};
   }
 
@@ -156,17 +189,23 @@ class TwoFactorViewModel extends ChangeNotifier {
     _busy = true;
     _clearError();
     _notify();
+    String? token;
     try {
-      await repo.sendSmsCode(email: email);
+      token = await _takeToken();
+      if (_disposed) return;
+      await repo.sendSmsCode(email: email, turnstileToken: token);
       _step = TwoFactorStep.smsVerify;
     } on ValidationException catch (e) {
-      _fieldErrors = e.fieldErrors;
-      _setError(message: e.message);
+      if (!_explainTurnstile(e, token)) {
+        _fieldErrors = e.fieldErrors;
+        _setError(message: e.message);
+      }
     } on ApiException catch (e) {
-      _setError(message: e.message);
+      if (!_explainTurnstile(e, token)) _setError(message: e.message);
     } catch (e) {
       _setError(message: e.toString());
     } finally {
+      _spendToken();
       _busy = false;
       _notify();
     }
@@ -183,17 +222,29 @@ class TwoFactorViewModel extends ChangeNotifier {
     _busy = true;
     _clearError();
     _notify();
+    String? token;
     try {
-      await repo.verifySmsCode(code: smsCode, email: email, phone: phone);
+      token = await _takeToken();
+      if (_disposed) return;
+      await repo.verifySmsCode(
+        code: smsCode,
+        email: email,
+        phone: phone,
+        turnstileToken: token,
+      );
       _verifiedPhone = true;
       await _loadQr();
     } on ValidationException catch (e) {
-      _fieldErrors = e.fieldErrors;
-      _setError(message: e.message);
+      if (!_explainTurnstile(e, token)) {
+        _fieldErrors = e.fieldErrors;
+        _setError(message: e.message);
+      }
+      _spendToken();
       _busy = false;
       _notify();
     } on ApiException catch (e) {
-      _setError(message: e.message);
+      if (!_explainTurnstile(e, token)) _setError(message: e.message);
+      _spendToken();
       _busy = false;
       _notify();
     } catch (e) {

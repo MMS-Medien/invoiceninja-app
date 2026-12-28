@@ -2408,6 +2408,8 @@
   "cloudflare_check_title": "Bestätigen Sie, dass Sie ein Mensch sind",
   "cloudflare_check_help": ":host wird von Cloudflare geschützt. Schließen Sie die Prüfung unten ab, dann macht die App von selbst weiter.",
   "cloudflare_check_failed": "Die Prüfseite wurde nicht geladen. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
+  "turnstile_browser_help": "Die Prüfung öffnet sich im Browser. Sobald sie bestanden ist, macht die App von selbst weiter.",
+  "turnstile_browser_done": "Sie sind bestätigt. Kehren Sie zu Invoice Ninja zurück.",
   "cloudflare_banner": ":host möchte bestätigt haben, dass Sie ein Mensch sind. Änderungen warten auf diesem Gerät, bis Sie das tun.",
   "cloudflare_banner_expired": ":host möchte erneut bestätigt haben, dass Sie ein Mensch sind, meist nach einem Netzwerkwechsel. Änderungen warten auf diesem Gerät, bis Sie das tun.",
   "cloudflare_banner_unsupported": ":host möchte bestätigt haben, dass Sie ein Mensch sind, was dieses Gerät nicht anzeigen kann. Bitten Sie den Administrator des Servers, die App durchzulassen.",

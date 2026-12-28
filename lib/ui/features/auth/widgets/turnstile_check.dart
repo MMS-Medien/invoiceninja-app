@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:webview_flutter_windows/webview_flutter_windows.dart';
 
+import 'package:admin/data/services/api_exception.dart';
 import 'package:admin/ui/core/widgets/windows_web_view.dart';
 import 'package:admin/ui/features/auth/widgets/turnstile_check_web.dart'
     if (dart.library.io) 'package:admin/ui/features/auth/widgets/turnstile_check_io.dart'
@@ -35,6 +36,17 @@ bool get turnstileAvailable {
       defaultTargetPlatform == TargetPlatform.macOS;
 }
 
+/// Whether the server turned a request away for its Turnstile token: none
+/// sent (a 422 keyed by the field), or one Cloudflare refused.
+bool isTurnstileRefusal(ApiException e) => switch (e) {
+  ValidationException(:final fieldErrors) =>
+    fieldErrors.containsKey('cf-turnstile') ||
+        fieldErrors.containsKey('cf-turnstile-response'),
+  ServerException(statusCode: 400, :final message) =>
+    message.trim().toLowerCase() == 'captcha failed',
+  _ => false,
+};
+
 /// Where the check stands.
 enum TurnstileState {
   /// Running, out of sight; most people are never asked anything.
@@ -43,15 +55,16 @@ enum TurnstileState {
   /// It wants the person to do something, so it shows.
   asking,
 
-  /// A token, waiting for the signup to take it.
+  /// A token, waiting for the request to take it.
   passed,
 
   /// It could not run, or would not pass.
   failed,
 }
 
-/// The check a signup carries (docs/signup-turnstile.md): a token, once
-/// Cloudflare has one, and a fresh one after each try.
+/// The check a signup, a login and a password reset carry
+/// (docs/signup-turnstile.md): a token, once Cloudflare has one, and a fresh
+/// one after each try.
 class TurnstileController extends ChangeNotifier {
   TurnstileState _state = TurnstileState.checking;
   TurnstileState get state => _state;
@@ -94,9 +107,11 @@ class TurnstileController extends ChangeNotifier {
 
   /// The token, as soon as there is one, or null if the check fails or
   /// [timeout] passes first. While Cloudflare is asking the person something
-  /// it waits for the answer, however long.
+  /// it waits for the answer, for [askingTimeout] more, or however long
+  /// without one.
   Future<String?> waitForToken({
     Duration timeout = const Duration(seconds: 15),
+    Duration? askingTimeout,
   }) async {
     bool settled() => _token != null || _state == TurnstileState.failed;
     if (settled()) return _token;
@@ -106,9 +121,16 @@ class TurnstileController extends ChangeNotifier {
     }
 
     addListener(listen);
-    final timer = Timer(timeout, () {
-      if (_state != TurnstileState.asking && !done.isCompleted) {
-        done.complete(null);
+    void giveUp() {
+      if (!done.isCompleted) done.complete(null);
+    }
+
+    late Timer timer;
+    timer = Timer(timeout, () {
+      if (_state != TurnstileState.asking) {
+        giveUp();
+      } else if (askingTimeout != null) {
+        timer = Timer(askingTimeout, giveUp);
       }
     });
     try {
@@ -119,9 +141,12 @@ class TurnstileController extends ChangeNotifier {
     }
   }
 
-  /// A token goes with one signup only: another is asked for, after one the
-  /// server took or refused, or a check that failed.
+  /// A token goes with one request only: another is asked for, after one the
+  /// server took or refused, or a check that failed. Where there is nothing to
+  /// ask again (no web view) a failed check stays failed, so the next try is
+  /// not held up waiting for it.
   void reset() {
+    if (_noView) return;
     _token = null;
     _error = null;
     _state = TurnstileState.checking;
@@ -129,7 +154,35 @@ class TurnstileController extends ChangeNotifier {
     notifyListeners();
   }
 
-  void _attach(VoidCallback reset) => _reset = reset;
+  /// This device turned out to have no web view to run the check in.
+  bool _noView = false;
+
+  /// The view showing the check. Moving between two forms mounts the next one
+  /// before the last is gone, so only the current one's word counts.
+  Object? _view;
+
+  void _fail(Object view, String error, {bool noView = false}) {
+    if (view != _view) return;
+    _noView = noView;
+    handle('error:$error');
+  }
+
+  /// A view that shows the check is up, starting it from nothing: a token from
+  /// a view that is gone may have expired unseen.
+  void _attach(Object view, VoidCallback reset) {
+    _view = view;
+    _reset = reset;
+    _noView = false;
+    _token = null;
+    _error = null;
+    _state = TurnstileState.checking;
+  }
+
+  void _detach(Object view) {
+    if (view != _view) return;
+    _view = null;
+    _reset = null;
+  }
 
   @override
   void dispose() {
@@ -139,13 +192,64 @@ class TurnstileController extends ChangeNotifier {
   }
 }
 
-/// Cloudflare's Turnstile, on the signup form: out of sight while it checks,
+/// The tokens one form's requests carry: [controller]'s, or one the check in
+/// the browser gave where the app has no web view (null [controller], Linux).
+class TurnstileTokens {
+  TurnstileTokens(this.controller);
+
+  /// For a form of its own, on whatever this device has.
+  TurnstileTokens.forDevice()
+    : controller = turnstileAvailable ? TurnstileController() : null;
+
+  final TurnstileController? controller;
+  String? _fromBrowser;
+
+  /// Takes a token the check in the browser gave, for the next request alone.
+  void useBrowserToken(String token) => _fromBrowser = token;
+
+  /// The token for the request about to be sent, or null: the server is the
+  /// gate, so a check that could not run stops nothing here.
+  Future<String?> take() async {
+    final fromBrowser = _fromBrowser;
+    _fromBrowser = null;
+    if (fromBrowser != null) return fromBrowser;
+    return controller?.waitForToken(
+      // The check started when the form opened, so most of the wait is over.
+      timeout: const Duration(seconds: 10),
+      askingTimeout: const Duration(minutes: 2),
+    );
+  }
+
+  /// A token goes with one request, taken or refused.
+  void spend() => controller?.reset();
+
+  void dispose() => controller?.dispose();
+}
+
+/// What to say when the server refused a request over its token: a title and a
+/// detail key. [sent] is the token it carried, if any.
+({String key, String detail}) turnstileRefusalText(String? sent) => (
+  key: 'cloudflare_check_title',
+  detail: sent == null
+      ? 'cloudflare_check_failed'
+      : 'cloudflare_challenge_hosted',
+);
+
+/// Cloudflare's Turnstile, on the signup and login forms: out of sight while it checks,
 /// and Cloudflare's own box when it asks something. It sends what happens to
 /// [controller].
 class TurnstileCheck extends StatefulWidget {
-  const TurnstileCheck({required this.controller, super.key});
+  const TurnstileCheck({
+    required this.controller,
+    this.compact = false,
+    super.key,
+  });
 
   final TurnstileController controller;
+
+  /// Cloudflare's small box, for a dialog: the normal one is wider than a
+  /// phone's dialog has room for.
+  final bool compact;
 
   @override
   State<TurnstileCheck> createState() => _TurnstileCheckState();
@@ -162,7 +266,11 @@ class _TurnstileCheckState extends State<TurnstileCheck> {
     final lang = Localizations.localeOf(context).toLanguageTag();
     return Uri.parse(kTurnstilePage)
         .replace(
-          queryParameters: {'theme': dark ? 'dark' : 'light', 'lang': lang},
+          queryParameters: {
+            'theme': dark ? 'dark' : 'light',
+            'lang': lang,
+            if (widget.compact) 'size': 'compact',
+          },
         )
         .toString();
   }
@@ -180,11 +288,14 @@ class _TurnstileCheckState extends State<TurnstileCheck> {
     super.didChangeDependencies();
     if (_started) return;
     _started = true;
+    widget.controller._attach(this, () {});
     if (kIsWeb) {
       widget.controller._attach(
+        this,
         platform.renderTurnstile(
           siteKey: kTurnstileSiteKey,
           dark: Theme.of(context).brightness == Brightness.dark,
+          compact: widget.compact,
           onMessage: widget.controller.handle,
         ),
       );
@@ -195,8 +306,38 @@ class _TurnstileCheckState extends State<TurnstileCheck> {
     }
   }
 
+  bool _wasAsking = false;
+
   void _onState() {
-    if (mounted) setState(() {});
+    if (!mounted) return;
+    setState(() {});
+    final asking = widget.controller.state == TurnstileState.asking;
+    if (asking && !_wasAsking) {
+      // It opens under the fields, where a phone's keyboard may cover it.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) unawaited(Scrollable.ensureVisible(context));
+      });
+    }
+    _wasAsking = asking;
+  }
+
+  /// What the page said, over either bridge. Until it has said `ready` it has
+  /// no check to reset, so asking again loads it again.
+  bool _ready = false;
+
+  void _onPage(String message) {
+    if (message == 'ready') _ready = true;
+    widget.controller.handle(message);
+  }
+
+  /// A page that went away under the script is no reason to report an error.
+  Future<void> _again(Future<void> Function() run) async {
+    try {
+      await run();
+    } catch (e) {
+      _log.info('Turnstile could not start again: $e');
+      if (!_released) widget.controller._fail(this, 'webview');
+    }
   }
 
   void _startFlutter(String url) {
@@ -206,14 +347,25 @@ class _TurnstileCheckState extends State<TurnstileCheck> {
     } on Object catch (e) {
       // No web view plugin (a widget test): the check cannot run.
       _log.info('Turnstile has no web view: $e');
-      widget.controller.handle('error:webview');
+      widget.controller._fail(this, 'webview', noView: true);
       return;
     }
+    final uri = Uri.parse(url);
+    widget.controller._attach(
+      this,
+      () => unawaited(
+        _again(
+          () => _ready
+              ? controller.runJavaScript('resetTurnstile()')
+              : controller.loadRequest(uri),
+        ),
+      ),
+    );
     controller
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
       ..addJavaScriptChannel(
         'Turnstile',
-        onMessageReceived: (m) => widget.controller.handle(m.message),
+        onMessageReceived: (m) => _onPage(m.message),
       )
       ..setNavigationDelegate(
         NavigationDelegate(
@@ -227,17 +379,14 @@ class _TurnstileCheckState extends State<TurnstileCheck> {
     if (defaultTargetPlatform != TargetPlatform.macOS) {
       controller.setBackgroundColor(Colors.transparent);
     }
-    unawaited(controller.loadRequest(Uri.parse(url)));
-    widget.controller._attach(
-      () => unawaited(controller.runJavaScript('resetTurnstile()')),
-    );
+    unawaited(_again(() => controller.loadRequest(uri)));
     _flutter = controller;
   }
 
   Future<void> _startWindows(String url) async {
     final controller = await startWindowsWebView();
     if (controller == null) {
-      widget.controller.handle('error:webview');
+      if (!_released) widget.controller._fail(this, 'webview', noView: true);
       return;
     }
     if (!mounted || _released) {
@@ -246,16 +395,23 @@ class _TurnstileCheckState extends State<TurnstileCheck> {
     }
     _windows = controller;
     _messages = controller.webMessage.listen((m) {
-      if (m is String) widget.controller.handle(m);
+      if (m is String) _onPage(m);
     });
     widget.controller._attach(
-      () => unawaited(controller.executeScript('resetTurnstile()')),
+      this,
+      () => unawaited(
+        _again(
+          () => _ready
+              ? controller.executeScript('resetTurnstile()')
+              : controller.loadUrl(url),
+        ),
+      ),
     );
     try {
       await controller.setBackgroundColor(Colors.transparent);
       await controller.loadUrl(url);
     } catch (e) {
-      widget.controller.handle('error:webview');
+      if (!_released) widget.controller._fail(this, 'webview');
     }
     if (mounted) setState(() {});
   }
@@ -264,7 +420,7 @@ class _TurnstileCheckState extends State<TurnstileCheck> {
   void dispose() {
     _released = true;
     widget.controller.removeListener(_onState);
-    widget.controller._attach(() {});
+    widget.controller._detach(this);
     unawaited(_messages?.cancel());
     if (_windows case final windows?) unawaited(disposeWindowsWebView(windows));
     super.dispose();
@@ -279,13 +435,13 @@ class _TurnstileCheckState extends State<TurnstileCheck> {
       _ when kIsWeb => platform.turnstileView(),
       _ => const SizedBox.shrink(),
     };
-    // Cloudflare's box is 300 × 65. Out of sight it is still laid out, at one
+    // Cloudflare's box is 300 × 65, or 150 × 140 when compact. Out of sight it is still laid out, at one
     // pixel: a web view of no size may run nothing.
     return AnimatedSize(
       duration: const Duration(milliseconds: 150),
       child: SizedBox(
-        height: asking ? 72 : 1,
-        width: 320,
+        height: asking ? (widget.compact ? 148 : 72) : 1,
+        width: widget.compact ? 160 : 320,
         child: Opacity(opacity: asking ? 1 : 0, child: view),
       ),
     );

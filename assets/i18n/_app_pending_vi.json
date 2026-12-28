@@ -2286,6 +2286,8 @@
   "cloudflare_check_title": "Xác minh bạn là con người",
   "cloudflare_check_help": ":host được Cloudflare bảo vệ. Hoàn tất bước kiểm tra bên dưới và ứng dụng sẽ tự tiếp tục.",
   "cloudflare_check_failed": "Trang kiểm tra không tải được. Hãy kiểm tra kết nối và thử lại.",
+  "turnstile_browser_help": "Bước kiểm tra mở trong trình duyệt của bạn. Khi hoàn tất, ứng dụng sẽ tự tiếp tục.",
+  "turnstile_browser_done": "Đã xác minh. Hãy quay lại Invoice Ninja.",
   "cloudflare_banner": ":host yêu cầu xác minh bạn là con người. Các thay đổi sẽ chờ trên thiết bị này cho đến khi bạn xác minh.",
   "cloudflare_banner_expired": ":host lại yêu cầu xác minh bạn là con người, thường sau khi đổi mạng. Các thay đổi sẽ chờ trên thiết bị này cho đến khi bạn xác minh.",
   "cloudflare_banner_unsupported": ":host yêu cầu xác minh bạn là con người, nhưng thiết bị này không thể hiển thị. Hãy nhờ quản trị viên máy chủ cho phép ứng dụng đi qua.",

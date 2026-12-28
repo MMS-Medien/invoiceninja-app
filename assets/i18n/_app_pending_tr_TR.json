@@ -2406,6 +2406,8 @@
   "cloudflare_check_title": "İnsan olduğunuzu doğrulayın",
   "cloudflare_check_help": ":host, Cloudflare ile korunuyor. Aşağıdaki doğrulamayı tamamlayın, uygulama kendiliğinden devam eder.",
   "cloudflare_check_failed": "Doğrulama sayfası yüklenmedi. Bağlantınızı kontrol edip yeniden deneyin.",
+  "turnstile_browser_help": "Doğrulama tarayıcınızda açılır. Tamamlandığında uygulama kendiliğinden devam eder.",
+  "turnstile_browser_done": "Doğrulama tamamlandı. Invoice Ninja'ya dönün.",
   "cloudflare_banner": ":host insan olduğunuzu doğrulamanızı istiyor. Siz doğrulayana kadar değişiklikler bu cihazda bekler.",
   "cloudflare_banner_expired": ":host, genellikle ağ değişikliğinden sonra, insan olduğunuzu yeniden doğrulamanızı istiyor. Siz doğrulayana kadar değişiklikler bu cihazda bekler.",
   "cloudflare_banner_unsupported": ":host insan olduğunuzu doğrulamanızı istiyor, ancak bu cihaz bunu gösteremiyor. Sunucu yöneticisinden uygulamanın geçişine izin vermesini isteyin.",

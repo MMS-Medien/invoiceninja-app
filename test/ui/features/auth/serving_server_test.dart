@@ -35,6 +35,7 @@ class _CapturingAuthService implements AuthService {
     required String password,
     String? oneTimePassword,
     String? secret,
+    String? turnstileToken,
   }) async {
     loginBaseUrl = baseUrl;
     loginIsHosted = isHosted;

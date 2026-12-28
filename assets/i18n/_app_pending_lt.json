@@ -2358,6 +2358,8 @@
   "cloudflare_check_title": "Patvirtinkite, kad esate žmogus",
   "cloudflare_check_help": ":host saugo Cloudflare. Užbaikite patikrą žemiau ir programėlė tęs pati.",
   "cloudflare_check_failed": "Patikros puslapis neįsikėlė. Patikrinkite ryšį ir bandykite dar kartą.",
+  "turnstile_browser_help": "Patikra atsidaro naršyklėje. Kai ji pavyks, programa tęs pati.",
+  "turnstile_browser_done": "Patikra pavyko. Grįžkite į Invoice Ninja.",
   "cloudflare_banner": ":host prašo patvirtinti, kad esate žmogus. Pakeitimai laukia šiame įrenginyje, kol tai padarysite.",
   "cloudflare_banner_expired": ":host vėl prašo patvirtinti, kad esate žmogus, dažniausiai pakeitus tinklą. Pakeitimai laukia šiame įrenginyje, kol tai padarysite.",
   "cloudflare_banner_unsupported": ":host prašo patvirtinti, kad esate žmogus, bet šis įrenginys to parodyti negali. Paprašykite serverio administratoriaus praleisti programėlę.",

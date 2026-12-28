@@ -2406,6 +2406,8 @@
   "cloudflare_check_title": "Verifique que você é humano",
   "cloudflare_check_help": ":host é protegido pelo Cloudflare. Conclua a verificação abaixo e o app continuará sozinho.",
   "cloudflare_check_failed": "A página de verificação não carregou. Verifique sua conexão e tente novamente.",
+  "turnstile_browser_help": "A verificação abre no seu navegador. Quando ela for concluída, o aplicativo continua sozinho.",
+  "turnstile_browser_done": "Verificação concluída. Volte ao Invoice Ninja.",
   "cloudflare_banner": ":host pede que você verifique que é humano. As alterações aguardam neste dispositivo até você fazer isso.",
   "cloudflare_banner_expired": ":host pede novamente que você verifique que é humano, geralmente após uma troca de rede. As alterações aguardam neste dispositivo até você fazer isso.",
   "cloudflare_banner_unsupported": ":host pede que você verifique que é humano, o que este dispositivo não consegue exibir. Peça ao administrador do servidor para liberar o app.",

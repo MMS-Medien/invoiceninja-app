@@ -46,6 +46,7 @@ class _Challenged implements AuthService {
     required String password,
     String? oneTimePassword,
     String? secret,
+    String? turnstileToken,
   }) async => throw _challenge(url);
 
   @override

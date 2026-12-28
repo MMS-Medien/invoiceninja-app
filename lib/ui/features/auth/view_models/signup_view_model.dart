@@ -184,6 +184,7 @@ class SignupViewModel extends ChangeNotifier {
       passwordCache?.set(password);
       return true;
     } on ValidationException catch (e) {
+      if (_explainTurnstile(e, token)) return false;
       _fieldErrors = e.fieldErrors;
       _setError(message: e.message);
       return false;
@@ -203,6 +204,7 @@ class SignupViewModel extends ChangeNotifier {
       );
       return false;
     } on ApiException catch (e) {
+      if (_explainTurnstile(e, token)) return false;
       _setError(message: e.message);
       return false;
     } on Object catch (e) {
@@ -216,6 +218,17 @@ class SignupViewModel extends ChangeNotifier {
       _action = null;
       notifyListeners();
     }
+  }
+
+  /// Explains [e] when it is about the Turnstile token, [sent] or missing —
+  /// the server's own words are Laravel's "The cf-turnstile field is
+  /// required."
+  bool _explainTurnstile(ApiException e, String? sent) {
+    if (!isTurnstileRefusal(e)) return false;
+    final text = turnstileRefusalText(sent);
+    _setError(key: text.key);
+    _errorDetailKey = text.detail;
+    return true;
   }
 
   static bool _looksLikeEmail(String value) =>

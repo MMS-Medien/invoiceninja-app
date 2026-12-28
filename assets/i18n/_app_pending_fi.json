@@ -2321,6 +2321,8 @@
   "cloudflare_check_title": "Vahvista, että olet ihminen",
   "cloudflare_check_help": ":host on Cloudflaren suojaama. Suorita alla oleva tarkistus, niin sovellus jatkaa itsestään.",
   "cloudflare_check_failed": "Tarkistussivu ei latautunut. Tarkista yhteys ja yritä uudelleen.",
+  "turnstile_browser_help": "Tarkistus avautuu selaimeen. Kun se on läpäisty, sovellus jatkaa itsestään.",
+  "turnstile_browser_done": "Vahvistus onnistui. Palaa Invoice Ninjaan.",
   "cloudflare_banner": ":host pyytää vahvistamaan, että olet ihminen. Muutokset odottavat tällä laitteella, kunnes teet sen.",
   "cloudflare_banner_expired": ":host pyytää taas vahvistamaan, että olet ihminen, yleensä verkon vaihduttua. Muutokset odottavat tällä laitteella, kunnes teet sen.",
   "cloudflare_banner_unsupported": ":host pyytää vahvistamaan, että olet ihminen, eikä tämä laite voi näyttää sitä. Pyydä palvelimen ylläpitäjää päästämään sovellus läpi.",
