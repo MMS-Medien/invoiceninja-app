@@ -4897,5 +4897,6 @@
   "expense_split_created": "Troškovi stvoreni iz jedne potvrde: :count",
   "expense_split_pending": "Podjela još nije stvorena. Spremanje stvara jedan trošak.",
   "expense_split_vendor_emails": "Dobavljač će primiti po jednu e-poruku za svaki trošak.",
-  "project_has_no_open_tasks": "Nema više otvorenih zadataka u projektu :project"
+  "project_has_no_open_tasks": "Nema više otvorenih zadataka u projektu :project",
+  "outbox_email_quota": "Dosegnuli ste današnje ograničenje e-pošte. Pokušajte ponovno nakon što se poništi."
 }

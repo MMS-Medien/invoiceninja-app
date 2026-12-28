@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -308,11 +309,64 @@ void main() {
     await teardownTree(tester);
   });
 
-  testWidgets('any other refusal reads as it did', (tester) async {
+  testWidgets('a send refused for the daily email quota says so, and Copy '
+      'carries the server\'s reason', (tester) async {
     session.value = hosted(emailVerified: true, smsVerified: true);
     await seedRefused(
       fieldErrors: const {
         'error': ['Account email quota exceeded.'],
+      },
+    );
+    String? copied;
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'Clipboard.setData') {
+          copied = (call.arguments as Map)['text'] as String;
+        }
+        return null;
+      },
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
+    );
+    await tester.pumpWidget(host());
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text(
+        "You've reached today's email limit. Try again after it resets.",
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('The given data was invalid.'), findsNothing);
+    expect(
+      find.textContaining('Account email quota exceeded', findRichText: true),
+      findsNothing,
+    );
+
+    await tester.tap(find.byIcon(Icons.more_vert).first);
+    await tester.pumpAndSettle();
+    expect(find.text('Retry'), findsOneWidget);
+    await tester.tap(find.text('Copy'));
+    await tester.pumpAndSettle(const Duration(seconds: 1));
+    expect(copied, contains('last_error: The given data was invalid.'));
+    expect(
+      copied,
+      contains('field_errors:\n  error: Account email quota exceeded.\n'),
+    );
+    await tester.pumpAndSettle(const Duration(seconds: 10));
+    await teardownTree(tester);
+  });
+
+  testWidgets('any other refusal reads as it did', (tester) async {
+    session.value = hosted(emailVerified: true, smsVerified: true);
+    await seedRefused(
+      fieldErrors: const {
+        'error': ['This quote has expired.'],
       },
     );
     await tester.pumpWidget(host());
@@ -320,7 +374,7 @@ void main() {
 
     expect(find.text('The given data was invalid.'), findsOneWidget);
     expect(
-      find.textContaining('Account email quota exceeded.', findRichText: true),
+      find.textContaining('This quote has expired.', findRichText: true),
       findsOne,
     );
     expect(find.byKey(const ValueKey('outbox-verify-phone')), findsNothing);

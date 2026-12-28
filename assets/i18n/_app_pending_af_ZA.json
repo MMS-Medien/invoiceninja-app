@@ -4907,5 +4907,6 @@
   "expense_split_created": ":count uitgawes uit een kwitansie geskep",
   "expense_split_pending": "Jou verdeling is nog nie geskep nie. Stoor maak een uitgawe.",
   "expense_split_vendor_emails": "Die verskaffer sal een e-pos vir elke uitgawe kry.",
-  "project_has_no_open_tasks": "Geen oop take oor in :project nie"
+  "project_has_no_open_tasks": "Geen oop take oor in :project nie",
+  "outbox_email_quota": "Jy het vandag se e-poslimiet bereik. Probeer weer nadat dit herstel is."
 }

@@ -4993,5 +4993,6 @@
   "expense_split_created": "已从一张收据创建 :count 笔费用",
   "expense_split_pending": "拆分尚未创建。保存只会创建一笔费用。",
   "expense_split_vendor_emails": "供应商会就每笔费用各收到一封邮件。",
-  "project_has_no_open_tasks": ":project 中没有未完成的任务"
+  "project_has_no_open_tasks": ":project 中没有未完成的任务",
+  "outbox_email_quota": "您已达到今天的邮件上限。请在上限重置后重试。"
 }

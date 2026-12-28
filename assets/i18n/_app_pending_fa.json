@@ -4996,5 +4996,6 @@
   "expense_split_created": ":count هزینه از یک رسید ایجاد شد",
   "expense_split_pending": "تقسیم هنوز ایجاد نشده است. ذخیره یک هزینه می‌سازد.",
   "expense_split_vendor_emails": "فروشنده برای هر هزینه یک ایمیل دریافت می‌کند.",
-  "project_has_no_open_tasks": "هیچ کار بازی در :project باقی نمانده است"
+  "project_has_no_open_tasks": "هیچ کار بازی در :project باقی نمانده است",
+  "outbox_email_quota": "به سقف ایمیل امروز رسیده‌اید. پس از بازنشانی آن دوباره امتحان کنید."
 }

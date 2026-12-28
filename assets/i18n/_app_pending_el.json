@@ -4895,5 +4895,6 @@
   "expense_split_created": "Δημιουργήθηκαν :count δαπάνες από μία απόδειξη",
   "expense_split_pending": "Ο διαχωρισμός δεν έχει δημιουργηθεί ακόμη. Η αποθήκευση δημιουργεί μία δαπάνη.",
   "expense_split_vendor_emails": "Ο προμηθευτής θα λάβει ένα email για κάθε δαπάνη.",
-  "project_has_no_open_tasks": "Δεν απομένουν ανοιχτές εργασίες στο :project"
+  "project_has_no_open_tasks": "Δεν απομένουν ανοιχτές εργασίες στο :project",
+  "outbox_email_quota": "Φτάσατε το σημερινό όριο email. Δοκιμάστε ξανά μόλις μηδενιστεί."
 }

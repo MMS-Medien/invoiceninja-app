@@ -4894,5 +4894,6 @@
   "expense_split_created": "Troškovi napravljeni od jedne priznanice: :count",
   "expense_split_pending": "Podela još nije napravljena. Čuvanje pravi jedan trošak.",
   "expense_split_vendor_emails": "Dobavljač će dobiti po jedan imejl za svaki trošak.",
-  "project_has_no_open_tasks": "Nema više otvorenih zadataka u projektu :project"
+  "project_has_no_open_tasks": "Nema više otvorenih zadataka u projektu :project",
+  "outbox_email_quota": "Dostigli ste današnje ograničenje e-pošte. Pokušajte ponovo kada se ograničenje obnovi."
 }

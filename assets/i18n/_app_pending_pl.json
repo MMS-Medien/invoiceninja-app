@@ -4897,5 +4897,6 @@
   "expense_split_created": "Wydatki utworzone z jednego paragonu: :count",
   "expense_split_pending": "Podział nie został jeszcze utworzony. Zapis utworzy jeden wydatek.",
   "expense_split_vendor_emails": "Dostawca otrzyma osobny e-mail dla każdego wydatku.",
-  "project_has_no_open_tasks": "Brak otwartych zadań w projekcie :project"
+  "project_has_no_open_tasks": "Brak otwartych zadań w projekcie :project",
+  "outbox_email_quota": "Osiągnięto dzisiejszy limit e-maili. Spróbuj ponownie po jego odnowieniu."
 }

@@ -4991,5 +4991,6 @@
   "expense_split_created": "Náklady vytvořené z jedné účtenky: :count",
   "expense_split_pending": "Rozdělení ještě není vytvořené. Uložením vznikne jeden náklad.",
   "expense_split_vendor_emails": "Dodavatel dostane e-mail za každý náklad zvlášť.",
-  "project_has_no_open_tasks": "V projektu :project nezbývají žádné otevřené úlohy"
+  "project_has_no_open_tasks": "V projektu :project nezbývají žádné otevřené úlohy",
+  "outbox_email_quota": "Dosáhli jste dnešního limitu e-mailů. Zkuste to znovu, až se obnoví."
 }

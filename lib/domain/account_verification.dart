@@ -61,17 +61,9 @@ AccountVerificationStep? accountVerificationRefusal({
   AuthSession? session,
   String Function(String key)? translate,
 }) {
-  final lines = [
-    message,
-    for (final v in fieldErrors.values) ...v,
-  ].map(_normalize).where((l) => l.isNotEmpty).toList();
-  bool says(String english, String key) {
-    final words = {
-      _normalize(english),
-      if (translate != null) _normalize(translate(key)),
-    }..removeWhere((w) => w.isEmpty || w == _normalize(key));
-    return lines.any(words.contains);
-  }
+  final lines = [message, for (final v in fieldErrors.values) ...v];
+  bool says(String english, String key) =>
+      refusalSays(lines, english: english, key: key, translate: translate);
 
   if (says(kEmailNotVerifiedRefusal, kEmailNotVerifiedRefusalKey)) {
     return AccountVerificationStep.email;
@@ -84,6 +76,21 @@ AccountVerificationStep? accountVerificationRefusal({
     return pendingAccountVerification(session);
   }
   return null;
+}
+
+/// Whether any of [lines] is the server's refusal worded [english], or its
+/// translation [key] as [translate] renders it.
+bool refusalSays(
+  Iterable<String> lines, {
+  required String english,
+  required String key,
+  String Function(String key)? translate,
+}) {
+  final words = {
+    _normalize(english),
+    if (translate != null) _normalize(translate(key)),
+  }..removeWhere((w) => w.isEmpty || w == _normalize(key));
+  return lines.map(_normalize).any(words.contains);
 }
 
 /// Case, surrounding space and a closing full stop don't tell two refusals

@@ -4994,5 +4994,6 @@
   "expense_split_created": "No viena čeka izveidoti izdevumi: :count",
   "expense_split_pending": "Sadalījums vēl nav izveidots. Saglabājot tiks izveidots viens izdevums.",
   "expense_split_vendor_emails": "Piegādātājs saņems atsevišķu e-pastu par katru izdevumu.",
-  "project_has_no_open_tasks": "Projektā :project vairs nav atvērtu uzdevumu"
+  "project_has_no_open_tasks": "Projektā :project vairs nav atvērtu uzdevumu",
+  "outbox_email_quota": "Esat sasniedzis šodienas e-pastu limitu. Mēģiniet vēlreiz, kad tas būs atiestatīts."
 }

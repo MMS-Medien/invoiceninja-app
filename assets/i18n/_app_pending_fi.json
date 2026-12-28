@@ -4898,5 +4898,6 @@
   "expense_split_created": "Yhdestä kuitista luotiin :count kulua",
   "expense_split_pending": "Jakoa ei ole vielä luotu. Tallennus luo yhden kulun.",
   "expense_split_vendor_emails": "Kauppias saa sähköpostin jokaisesta kulusta erikseen.",
-  "project_has_no_open_tasks": "Projektissa :project ei ole enää avoimia tehtäviä"
+  "project_has_no_open_tasks": "Projektissa :project ei ole enää avoimia tehtäviä",
+  "outbox_email_quota": "Olet saavuttanut tämän päivän sähköpostirajan. Yritä uudelleen, kun raja on nollautunut."
 }

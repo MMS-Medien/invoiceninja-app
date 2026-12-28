@@ -4982,5 +4982,6 @@
   "expense_split_created": "Stroški, ustvarjeni iz enega potrdila: :count",
   "expense_split_pending": "Razdelitev še ni ustvarjena. Shranjevanje ustvari en strošek.",
   "expense_split_vendor_emails": "Dobavitelj bo prejel po eno e-pošto za vsak strošek.",
-  "project_has_no_open_tasks": "V projektu :project ni več odprtih opravil"
+  "project_has_no_open_tasks": "V projektu :project ni več odprtih opravil",
+  "outbox_email_quota": "Dosegli ste današnjo omejitev e-pošte. Poskusite znova, ko se ponastavi."
 }

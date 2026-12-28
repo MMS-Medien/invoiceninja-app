@@ -4904,5 +4904,6 @@
   "expense_split_created": ":count despeses creades d'un sol rebut",
   "expense_split_pending": "La divisió encara no s'ha creat. Desar crea una sola despesa.",
   "expense_split_vendor_emails": "El proveïdor rebrà un correu per cada despesa.",
-  "project_has_no_open_tasks": "No queden tasques obertes a :project"
+  "project_has_no_open_tasks": "No queden tasques obertes a :project",
+  "outbox_email_quota": "Heu arribat al límit de correus d'avui. Torneu-ho a provar quan es restableixi."
 }

@@ -4895,5 +4895,6 @@
   "expense_split_created": "已從一張收據建立 :count 筆支出",
   "expense_split_pending": "拆分尚未建立。儲存只會建立一筆支出。",
   "expense_split_vendor_emails": "供應商會就每筆支出各收到一封電子郵件。",
-  "project_has_no_open_tasks": ":project 中沒有未完成的任務"
+  "project_has_no_open_tasks": ":project 中沒有未完成的任務",
+  "outbox_email_quota": "您已達到今天的電子郵件上限。請在上限重設後重試。"
 }

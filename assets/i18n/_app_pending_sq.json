@@ -4990,5 +4990,6 @@
   "expense_split_created": "U krijuan :count shpenzime nga një faturë blerjeje",
   "expense_split_pending": "Ndarja nuk është krijuar ende. Ruajtja krijon një shpenzim të vetëm.",
   "expense_split_vendor_emails": "Kompania do të marrë një email për çdo shpenzim.",
-  "project_has_no_open_tasks": "Nuk ka më detyra të hapura në :project"
+  "project_has_no_open_tasks": "Nuk ka më detyra të hapura në :project",
+  "outbox_email_quota": "Ke arritur kufirin e sotëm të emaileve. Provoni përsëri pasi të rivendoset."
 }

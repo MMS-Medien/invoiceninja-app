@@ -4900,5 +4900,6 @@
   "expense_split_created": ":count udgifter oprettet fra én kvittering",
   "expense_split_pending": "Opdelingen er ikke oprettet endnu. Gem opretter én udgift.",
   "expense_split_vendor_emails": "Sælgeren får én e-mail for hver udgift.",
-  "project_has_no_open_tasks": "Der er ingen åbne opgaver tilbage i :project"
+  "project_has_no_open_tasks": "Der er ingen åbne opgaver tilbage i :project",
+  "outbox_email_quota": "Du har nået dagens grænse for e-mails. Prøv igen, når den er nulstillet."
 }

@@ -4894,5 +4894,6 @@
   "expense_split_created": "المصروفات المُنشأة من إيصال واحد: :count",
   "expense_split_pending": "لم يُنشأ التقسيم بعد. الحفظ ينشئ مصروفًا واحدًا.",
   "expense_split_vendor_emails": "سيتلقى البائع رسالة بريد إلكتروني عن كل مصروف.",
-  "project_has_no_open_tasks": "لا توجد مهام مفتوحة متبقية في :project"
+  "project_has_no_open_tasks": "لا توجد مهام مفتوحة متبقية في :project",
+  "outbox_email_quota": "لقد بلغت حد البريد الإلكتروني لهذا اليوم. أعد المحاولة بعد إعادة تعيينه."
 }

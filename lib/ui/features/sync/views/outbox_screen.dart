@@ -17,6 +17,7 @@ import 'package:admin/data/services/api_exception.dart';
 import 'package:admin/data/services/payments_api.dart'
     show kPaymentProjectionKey;
 import 'package:admin/domain/account_verification.dart';
+import 'package:admin/domain/email_quota_refusal.dart';
 import 'package:admin/domain/entity_registry.dart';
 import 'package:admin/domain/sync/mutation.dart';
 import 'package:admin/l10n/localization.dart';
@@ -368,6 +369,16 @@ class _OutboxTile extends StatelessWidget {
             translate: context.tr,
           )
         : null;
+    // An email refused because the account's daily quota is spent: nothing is
+    // wrong with the record, and Retry works once the quota resets.
+    final quotaSpent =
+        row.state == 'dead' &&
+        verification == null &&
+        isEmailQuotaRefusal(
+          message: row.lastError ?? '',
+          fieldErrors: rawFieldErrors,
+          translate: context.tr,
+        );
     // A meeting's task the server refused as a duplicate: nothing is wrong
     // and nothing counts twice.
     // docs/device-meetings.md § A meeting logged twice reads Already logged in the Outbox
@@ -381,9 +392,25 @@ class _OutboxTile extends StatelessWidget {
         : _presentable(
             context,
             row,
-            verification == null
-                ? rawFieldErrors
-                : _withoutVerificationRefusals(context, rawFieldErrors),
+            verification != null
+                ? _withoutLines(
+                    rawFieldErrors,
+                    (line) =>
+                        accountVerificationRefusal(
+                          message: line,
+                          translate: context.tr,
+                        ) !=
+                        null,
+                  )
+                : quotaSpent
+                ? _withoutLines(
+                    rawFieldErrors,
+                    (line) => isEmailQuotaRefusal(
+                      message: line,
+                      translate: context.tr,
+                    ),
+                  )
+                : rawFieldErrors,
           );
 
     return Material(
@@ -502,6 +529,8 @@ class _OutboxTile extends StatelessWidget {
                 Text(
                   isDeadTokenNotSent(row.lastError)
                       ? context.tr('not_sent_session_ended')
+                      : quotaSpent
+                      ? context.tr('outbox_email_quota')
                       : outboxErrorText(context, row.lastError)!,
                   style: TextStyle(color: tokens.overdue, fontSize: 12),
                 ),
@@ -517,21 +546,15 @@ class _OutboxTile extends StatelessWidget {
     );
   }
 
-  /// [errors] less the lines that are the verification refusal itself.
-  static Map<String, List<String>> _withoutVerificationRefusals(
-    BuildContext context,
+  /// [errors] less the lines [drop] names: the refusal the row already says
+  /// in the app's own words.
+  static Map<String, List<String>> _withoutLines(
     Map<String, List<String>> errors,
+    bool Function(String line) drop,
   ) => {
     for (final e in errors.entries)
-      if (e.value.where(
-            (line) =>
-                accountVerificationRefusal(
-                  message: line,
-                  translate: context.tr,
-                ) ==
-                null,
-          )
-          case final rest when rest.isNotEmpty)
+      if (e.value.where((line) => !drop(line)) case final rest
+          when rest.isNotEmpty)
         e.key: rest.toList(),
   };
 
@@ -937,10 +960,7 @@ class _RowMenu extends StatelessWidget {
           case 'copy':
             await _OutboxRowInspectorSheet._copy(
               context,
-              _OutboxRowInspectorSheet._flatDump(
-                row,
-                _OutboxRowInspectorSheet._prettyJson(row.payload),
-              ),
+              _OutboxRowInspectorSheet._flatDump(context, row),
             );
         }
       },
@@ -1173,8 +1193,7 @@ class _OutboxRowInspectorSheet extends StatelessWidget {
                     ),
                     icon: const Icon(Icons.copy_all, size: 16),
                     label: Text(context.tr('copy_diagnostics')),
-                    onPressed: () =>
-                        _copy(context, _flatDump(row, payloadPretty)),
+                    onPressed: () => _copy(context, _flatDump(context, row)),
                   ),
                 ],
               ),
@@ -1187,7 +1206,15 @@ class _OutboxRowInspectorSheet extends StatelessWidget {
 
   static String _prettyJson(String raw) => outboxPayloadForDisplay(raw);
 
-  static String _flatDump(OutboxRow row, String payloadPretty) {
+  /// Everything the sheet shows, as text to send to support. The field errors
+  /// carry the reason of a 422, whose message says only that the data was
+  /// invalid.
+  static String _flatDump(BuildContext context, OutboxRow row) {
+    final fieldErrors = _presentable(
+      context,
+      row,
+      _OutboxTile._decodeFieldErrors(row.fieldErrorsJson),
+    );
     final lines = <String>[
       'entity_type: ${row.entityType}',
       'entity_id: ${row.entityId}',
@@ -1198,8 +1225,13 @@ class _OutboxRowInspectorSheet extends StatelessWidget {
       'requires_password: ${row.requiresPassword}',
       if (row.lastStatusCode != null) 'status_code: ${row.lastStatusCode}',
       if (row.lastError != null) 'last_error: ${row.lastError}',
+      if (fieldErrors.isNotEmpty) ...[
+        'field_errors:',
+        for (final e in fieldErrors.entries)
+          for (final message in e.value) '  ${e.key}: $message',
+      ],
       'payload:',
-      payloadPretty,
+      _prettyJson(row.payload),
     ];
     return lines.join('\n');
   }

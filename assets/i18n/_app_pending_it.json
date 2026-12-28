@@ -4983,5 +4983,6 @@
   "expense_split_created": ":count spese create da una sola ricevuta",
   "expense_split_pending": "La divisione non è ancora stata creata. Salva crea una sola spesa.",
   "expense_split_vendor_emails": "Il fornitore riceverà un'e-mail per ogni spesa.",
-  "project_has_no_open_tasks": "Nessuna attività aperta rimasta in :project"
+  "project_has_no_open_tasks": "Nessuna attività aperta rimasta in :project",
+  "outbox_email_quota": "Hai raggiunto il limite giornaliero di e-mail. Riprova dopo che si sarà azzerato."
 }

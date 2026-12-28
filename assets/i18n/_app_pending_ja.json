@@ -4982,5 +4982,6 @@
   "expense_split_created": "1 枚の領収書から :count 件の経費を作成しました",
   "expense_split_pending": "分割はまだ作成されていません。保存すると経費は 1 件になります。",
   "expense_split_vendor_emails": "仕入先には経費ごとに 1 通ずつメールが送信されます。",
-  "project_has_no_open_tasks": ":projectに未完了のタスクはありません"
+  "project_has_no_open_tasks": ":projectに未完了のタスクはありません",
+  "outbox_email_quota": "本日のメール送信上限に達しました。上限がリセットされてから、もう一度お試しください。"
 }
