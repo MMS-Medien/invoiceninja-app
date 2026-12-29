@@ -658,10 +658,15 @@ class _LineItemPickerBodyState extends State<LineItemPickerBody>
                 )
                 .toList()
           : const <Expense>[];
+      final synced = await _syncedExpenseIds(services);
       if (!mounted) return;
       setState(() {
         _tasks = tasks;
         _expenses = expenses;
+        // One made here offline is listed by its real id once it is sent.
+        for (final MapEntry(:key, :value) in synced.entries) {
+          if (_selExpenses.remove(key)) _selExpenses.add(value);
+        }
         _loadingTasksExpenses = false;
         _failedTasksExpenses = pullFailed;
         _offlineTasksExpenses = offline;
@@ -674,6 +679,12 @@ class _LineItemPickerBodyState extends State<LineItemPickerBody>
         _failedTasksExpenses = true;
       });
     }
+  }
+
+  Future<Map<String, String>> _syncedExpenseIds(Services services) async {
+    final made = _selExpenses.where((id) => id.startsWith('tmp_')).toList();
+    if (made.isEmpty) return const {};
+    return services.db.idRemapDao.resolveAllAnyType(made);
   }
 
   /// Set while [_onAdd] waits on a project fetch, so a second tap doesn't
@@ -1350,7 +1361,7 @@ class _LineItemPickerBodyState extends State<LineItemPickerBody>
   /// parts, and the markup strip below shows what the line will cost.
   Future<void> _createExpense() async {
     final services = context.read<Services>();
-    final created = await showExpenseCreateDialog(
+    final saved = await showExpenseCreateDialog(
       context,
       companyId: widget.companyId,
       clientId: widget.clientId,
@@ -1360,7 +1371,13 @@ class _LineItemPickerBodyState extends State<LineItemPickerBody>
         _company?.settings.currencyId ?? '',
       ].firstWhere((id) => id.isNotEmpty, orElse: () => ''),
     );
-    if (created == null || !mounted) return;
+    if (saved == null || !mounted) return;
+    // It is this document's client's. A draft begun before that client was
+    // sent still names it by its temporary id, and the two must agree or the
+    // document says the expense is another client's.
+    final created = widget.clientId.isEmpty
+        ? saved
+        : saved.copyWith(clientId: widget.clientId);
     // A filter typed to look for it would hide it now that it exists.
     if (!_expenseMatches(created, _filterWords)) _filterCtl.clear();
     setState(() {

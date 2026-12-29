@@ -126,12 +126,15 @@ const _credentials = ApiCredentials(
 );
 
 class _Harness {
-  _Harness({bool authenticated = true, bool locked = false})
-    : session = ValueNotifier<AuthSession?>(authenticated ? _session() : null),
-      credentials = ValueNotifier<ApiCredentials?>(
-        authenticated ? _credentials : null,
-      ),
-      lockedNotifier = ValueNotifier<bool>(locked) {
+  _Harness({
+    bool authenticated = true,
+    bool locked = false,
+    bool Function(AuthSession? session)? isSetupRequired,
+  }) : session = ValueNotifier<AuthSession?>(authenticated ? _session() : null),
+       credentials = ValueNotifier<ApiCredentials?>(
+         authenticated ? _credentials : null,
+       ),
+       lockedNotifier = ValueNotifier<bool>(locked) {
     toasts = ToastController();
     router = DeepLinkRouter(
       session: session,
@@ -139,6 +142,7 @@ class _Harness {
       requiresBiometricUnlock: lockedNotifier,
       registry: _registry(),
       toasts: toasts,
+      isSetupRequired: isSetupRequired,
     );
   }
 
@@ -421,6 +425,24 @@ void main() {
       expect(h.navigations, ['/clients/abc']);
     },
   );
+
+  // The web's gallery link followed by a sign-up: the router sends every page
+  // to /setup until the company has a name.
+  testWidgets('a new account: held until its company is named', (tester) async {
+    var unnamed = true;
+    final h = _Harness(authenticated: false, isSetupRequired: (_) => unnamed)
+      ..attach();
+    addTearDown(h.dispose);
+    await h.router.open(Uri.parse('invoiceninja://app/clients/abc'));
+    h.signIn();
+    await tester.pump();
+    expect(h.navigations, isEmpty);
+
+    unnamed = false;
+    h.session.value = _session();
+    await tester.pump();
+    expect(h.navigations, ['/clients/abc']);
+  });
 
   testWidgets(
     'signed out: held silently, then replayed on sign-in — in the order '

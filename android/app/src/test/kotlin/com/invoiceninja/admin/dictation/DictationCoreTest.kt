@@ -37,6 +37,17 @@ class DictationCoreTest {
   }
 
   @Test
+  fun refusedForGoodOnlyAtTheLastRefusal() {
+    // "Only this time" and Allow; then the first refusal, and the last.
+    assertFalse(DictationCore.refusedForGood(true, false, false))
+    assertFalse(DictationCore.refusedForGood(false, false, true))
+    assertTrue(DictationCore.refusedForGood(false, true, false))
+    // Back closed the prompt.
+    assertFalse(DictationCore.refusedForGood(false, false, false))
+    assertFalse(DictationCore.refusedForGood(false, true, true))
+  }
+
+  @Test
   fun aLanguageTheServiceHasNot() {
     assertTrue(DictationCore.isLanguageError(SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED))
     assertTrue(DictationCore.isLanguageError(SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE))

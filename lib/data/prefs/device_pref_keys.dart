@@ -542,6 +542,16 @@ abstract final class DevicePrefKeys {
     PrefScope.account,
   );
 
+  /// The dictation notice this user agreed to said that speech stays on the
+  /// device. Where it no longer does (the app in a language the device has no
+  /// model for), they are told before it listens (docs/ai-assistant.md
+  /// § Dictation). Account scope: the next person is told themselves.
+  static const dictationToldOnDevice = PrefKey<bool>(
+    'dictation_told_on_device',
+    PrefCodec.boolean,
+    PrefScope.account,
+  );
+
   /// The Debug Panel's New features switches (`FeatureTrials`): the AI
   /// assistant with its changes, and the template gallery's preview. Account
   /// scope, and not kept for a return: they were turned on for one server, and
@@ -1188,6 +1198,7 @@ abstract final class DevicePrefKeys {
     autoTimesheetsExcludedApps,
     autoTimesheetsRetentionDays,
     autoTimesheetsDiscoveryHidden,
+    dictationToldOnDevice,
     autoTimesheetsHandled,
     autoTimesheetsLoggedHere,
     autoTimesheetsReminder,

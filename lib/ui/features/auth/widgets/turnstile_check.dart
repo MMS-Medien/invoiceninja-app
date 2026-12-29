@@ -161,6 +161,10 @@ class TurnstileController extends ChangeNotifier {
   /// before the last is gone, so only the current one's word counts.
   Object? _view;
 
+  void _said(Object view, String message) {
+    if (view == _view) handle(message);
+  }
+
   void _fail(Object view, String error, {bool noView = false}) {
     if (view != _view) return;
     _noView = noView;
@@ -297,7 +301,7 @@ class _TurnstileCheckState extends State<TurnstileCheck> {
           siteKey: kTurnstileSiteKey,
           dark: Theme.of(context).brightness == Brightness.dark,
           compact: widget.compact,
-          onMessage: widget.controller.handle,
+          onMessage: (m) => widget.controller._said(this, m),
         ),
       );
     } else if (isWindowsWebView) {
@@ -323,12 +327,14 @@ class _TurnstileCheckState extends State<TurnstileCheck> {
   }
 
   /// What the page said, over either bridge. Until it has said `ready` it has
-  /// no check to reset, so asking again loads it again.
+  /// no check to reset, so asking again loads it again. So does a page that
+  /// failed since: the system ends a web view's process while the user is in
+  /// their password manager, and nothing runs in it after that.
   bool _ready = false;
 
   void _onPage(String message) {
     if (message == 'ready') _ready = true;
-    widget.controller.handle(message);
+    widget.controller._said(this, message);
   }
 
   /// A page that went away under the script is no reason to report an error.
@@ -337,6 +343,7 @@ class _TurnstileCheckState extends State<TurnstileCheck> {
       await run();
     } catch (e) {
       _log.info('Turnstile could not start again: $e');
+      _ready = false;
       if (!_released) widget.controller._fail(this, 'webview');
     }
   }
@@ -372,7 +379,8 @@ class _TurnstileCheckState extends State<TurnstileCheck> {
         NavigationDelegate(
           onWebResourceError: (e) {
             if (e.isForMainFrame ?? true) {
-              widget.controller.handle('error:network');
+              _ready = false;
+              widget.controller._fail(this, 'network');
             }
           },
         ),

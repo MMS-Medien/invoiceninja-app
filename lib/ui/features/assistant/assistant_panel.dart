@@ -672,6 +672,7 @@ class _ChatView extends StatelessWidget {
                         vm: vm,
                         offline: !controller.isOnline,
                         dictation: dictation,
+                        controller: controller,
                         record: record,
                         onDismissRecord: dismissRecord,
                       ),
@@ -1078,6 +1079,7 @@ const double _kTyped = 16;
 class _Composer extends StatefulWidget {
   const _Composer({
     required this.vm,
+    required this.controller,
     required this.onDismissRecord,
     this.record,
     this.offline = false,
@@ -1085,6 +1087,7 @@ class _Composer extends StatefulWidget {
   });
 
   final AssistantViewModel vm;
+  final AssistantController controller;
   final Dictation? dictation;
 
   /// The record on screen, which goes with the message until its chip is
@@ -1121,15 +1124,20 @@ class _ComposerState extends State<_Composer> {
     if (dictation.isListening) return dictation.stop();
     switch (dictation.status.access) {
       case DictationAccess.granted:
-        break;
+        // Told it stays on the device, and now it doesn't.
+        if (!dictation.status.onDevice &&
+            widget.controller.dictationToldOnDevice) {
+          final agreed = await showDictationNotice(context, onDevice: false);
+          if (!agreed || !mounted) return;
+          widget.controller.dictationToldOnDevice = false;
+        }
       case DictationAccess.denied:
         return dictation.showDenied();
       case DictationAccess.notAsked:
-        final agreed = await showDictationNotice(
-          context,
-          onDevice: dictation.status.onDevice,
-        );
+        final onDevice = dictation.status.onDevice;
+        final agreed = await showDictationNotice(context, onDevice: onDevice);
         if (!agreed || !mounted) return;
+        widget.controller.dictationToldOnDevice = onDevice;
         if (!await dictation.request() || !mounted) return;
       case DictationAccess.restricted || DictationAccess.unavailable:
         return;

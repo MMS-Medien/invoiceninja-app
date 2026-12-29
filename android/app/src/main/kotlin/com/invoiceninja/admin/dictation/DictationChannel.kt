@@ -28,6 +28,12 @@ class DictationChannel(private val activity: Activity, messenger: BinaryMessenge
   private var pendingRequest: MethodChannel.Result? = null
   private var recognizer: SpeechRecognizer? = null
 
+  /** The rationale flag before the prompt: see [DictationCore.refusedForGood]. */
+  private var rationaleBefore = false
+
+  /** The user ended it, so nothing opens the microphone again. */
+  private var stopped = false
+
   init {
     channel.setMethodCallHandler { call, result ->
       when (call.method) {
@@ -35,6 +41,7 @@ class DictationChannel(private val activity: Activity, messenger: BinaryMessenge
         "request" -> request(result)
         "start" -> {
           release()
+          stopped = false
           if (access() != "granted") {
             result.success(false)
           } else {
@@ -44,6 +51,7 @@ class DictationChannel(private val activity: Activity, messenger: BinaryMessenge
           }
         }
         "stop" -> {
+          stopped = true
           recognizer?.stopListening()
           result.success(null)
         }
@@ -66,14 +74,15 @@ class DictationChannel(private val activity: Activity, messenger: BinaryMessenge
 
   private fun prefs() = activity.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
+  private fun rationale() = activity.shouldShowRequestPermissionRationale(Manifest.permission.RECORD_AUDIO)
+
   /** Refused is "denied" only once Android will not ask again: until then the
    * button may ask. */
   private fun access(): String =
       when {
         !SpeechRecognizer.isRecognitionAvailable(activity) -> "unavailable"
         granted() -> "granted"
-        prefs().getBoolean(ASKED, false) &&
-            !activity.shouldShowRequestPermissionRationale(Manifest.permission.RECORD_AUDIO) -> "denied"
+        prefs().getBoolean(REFUSED, false) && !rationale() -> "denied"
         else -> "notAsked"
       }
 
@@ -81,15 +90,20 @@ class DictationChannel(private val activity: Activity, messenger: BinaryMessenge
     // The prompt is up already: this one answers with where it stands.
     if (access() != "notAsked" || pendingRequest != null) return result.success(access())
     pendingRequest = result
+    rationaleBefore = rationale()
     activity.requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), REQUEST_CODE)
   }
 
-  /** From [Activity.onRequestPermissionsResult]; whether it was ours. A
-   * prompt dismissed without an answer (no results) leaves it not asked. */
+  /** From [Activity.onRequestPermissionsResult]; whether it was ours. The
+   * answer is this one alone: a prompt closed with Back is refused now, but may
+   * be asked again. */
   fun onPermissionResult(requestCode: Int, grantResults: IntArray): Boolean {
     if (requestCode != REQUEST_CODE) return false
-    if (grantResults.isNotEmpty()) prefs().edit().putBoolean(ASKED, true).apply()
-    pendingRequest?.success(access())
+    prefs()
+        .edit()
+        .putBoolean(REFUSED, DictationCore.refusedForGood(granted(), rationaleBefore, rationale()))
+        .apply()
+    pendingRequest?.success(if (granted()) access() else "denied")
     pendingRequest = null
     return true
   }
@@ -144,7 +158,7 @@ class DictationChannel(private val activity: Activity, messenger: BinaryMessenge
 
     override fun onError(error: Int) {
       if (!current) return
-      if (!heard && language != null && DictationCore.isLanguageError(error)) {
+      if (!heard && !stopped && language != null && DictationCore.isLanguageError(error)) {
         release()
         return listen(id, null)
       }
@@ -183,7 +197,7 @@ class DictationChannel(private val activity: Activity, messenger: BinaryMessenge
     /** Same name as `ChannelDictation.kChannel`. */
     const val CHANNEL = "invoice_ninja/dictation"
     private const val PREFS = "dictation"
-    private const val ASKED = "asked"
+    private const val REFUSED = "refused"
     private const val REQUEST_CODE = 7362
   }
 }

@@ -1894,6 +1894,7 @@ class Services implements SidebarBadgeContext {
     requiresBiometricUnlock: auth.appLocked,
     registry: entityRegistry,
     toasts: toasts,
+    isSetupRequired: isCompanySetupRequired,
   );
 
   /// Tells of a card payment declined while nobody was watching, once the

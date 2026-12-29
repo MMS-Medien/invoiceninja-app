@@ -101,6 +101,25 @@ void main() {
     expect(r.result()?.description, 'Notes');
   });
 
+  // A tap outside a field moves no focus on a phone, and the time fields take
+  // what was typed when they lose it.
+  testWidgets('a typed start time is kept when Done is tapped from the field', (
+    tester,
+  ) async {
+    final r = await open(tester, entry);
+    final field = find.descendant(
+      of: find.byType(InTimeField).first,
+      matching: find.byType(TextField),
+    );
+    await tester.showKeyboard(field);
+    await tester.enterText(field, '3:15 am');
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+
+    final was = r.result()!.start!.toLocal();
+    expect((was.hour, was.minute), (3, 15));
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+
   testWidgets('Cancel still discards', (tester) async {
     final r = await open(tester, entry);
     await typeDescription(tester, 'Throw me away');

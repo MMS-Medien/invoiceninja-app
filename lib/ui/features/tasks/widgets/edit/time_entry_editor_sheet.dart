@@ -339,7 +339,18 @@ class _TimeEntryEditorSheetState extends State<TimeEntryEditorSheet> {
     });
   }
 
-  void _commit() => Navigator.of(context).pop(_compose());
+  /// The date and time fields take what was typed when they lose the focus,
+  /// which a tap on a phone's Done does not move: taken from them first.
+  Future<void> _commit() async {
+    final focus = FocusManager.instance.primaryFocus;
+    if (focus != null && focus.context != null) {
+      focus.unfocus();
+      // The focus manager applies it on a microtask.
+      await Future<void>.delayed(Duration.zero);
+      if (!mounted) return;
+    }
+    Navigator.of(context).pop(_compose());
+  }
 
   @override
   Widget build(BuildContext context) {

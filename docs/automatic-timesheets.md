@@ -80,7 +80,7 @@ Nothing may be deleted that nobody was shown, so a review never reaches past wha
    - A series logged for tasks of two clients or projects is to check, the latest first, until the user picks one for it.
 3. **Names and numbers**: `#<number>` (or a number with letters) of an open task, a task's name (4+ characters), a project's name (3+), a client's name (3+), as whole words. A bare all-digit number never matches: it is in too many file names.
 4. **Domains**: the meeting's attendee domains and any domain or address in the title, against each client's contact and website domains; public providers and `ownDomains` (the user's own email domain, `buildTimesheetDraftsModel`) never count (the meetings' `isPublicEmailDomain`).
-5. **History**: tasks whose entries covered this app and title key in the retained record, today included, 5 minutes or more, top three.
+5. **History**: tasks whose entries covered this app and title key in the retained record, today included, 5 minutes or more, top three. A title that is no document's own (`titleKeyIsSpecific`: not a file name, under three words, as "Inbox" and "zsh") is only to check; confirmed, it is a learned choice, and sure from then on.
 
 A rule or learned choice naming a task that can no longer take time never makes a sure draft: a task that is deleted, archived or invoiced becomes a new task under its client and project, and the draft is `check`; a task this device does not hold is skipped, and the next rule or tier decides.
 

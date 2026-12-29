@@ -345,6 +345,11 @@ final Map<PrefKey<Object>, _Probe> _probes = {
     (s) => s.devicePrefs.write(DevicePrefKeys.assistantInstallConsent, '1'),
     (s) => s.devicePrefs.read(DevicePrefKeys.assistantInstallConsent) == null,
   ),
+  // What one user was told about their voice says nothing to the next.
+  DevicePrefKeys.dictationToldOnDevice: _Probe(
+    (s) => s.devicePrefs.write(DevicePrefKeys.dictationToldOnDevice, true),
+    (s) => s.devicePrefs.read(DevicePrefKeys.dictationToldOnDevice) == null,
+  ),
   // Turned on for one server's features: the next sign-in may be to another.
   DevicePrefKeys.trialAssistant: _Probe(
     (s) => s.trials.assistant.set(true),

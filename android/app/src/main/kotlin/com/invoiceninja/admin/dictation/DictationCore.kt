@@ -36,6 +36,15 @@ object DictationCore {
         else -> "failed"
       }
 
+  /**
+   * Whether Android will not ask again. It wants an explanation
+   * (`shouldShowRequestPermissionRationale`) after the first refusal and stops
+   * wanting one at the last; a prompt closed with Back, and an "Only this
+   * time" that ran out, never made it want one.
+   */
+  fun refusedForGood(granted: Boolean, rationaleBefore: Boolean, rationaleAfter: Boolean): Boolean =
+      !granted && rationaleBefore && !rationaleAfter
+
   /** The service has no such language: worth one more try in its own. */
   fun isLanguageError(error: Int): Boolean = error == LANGUAGE_NOT_SUPPORTED || error == LANGUAGE_UNAVAILABLE
 

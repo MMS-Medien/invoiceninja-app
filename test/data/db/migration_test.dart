@@ -298,6 +298,7 @@ void main() {
       // Keys added after v12 have no `nav_state` column to carry from — they
       // start unset, which is what their defaults are for.
       const addedAfterV12 = {
+        'dictation_told_on_device',
         'menu_bar_timer',
         'menu_bar_timer_used_on',
         'menu_bar_animations',

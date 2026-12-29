@@ -1617,13 +1617,17 @@ class ExpenseEditViewModel extends GenericEditViewModel<Expense> {
   /// (docs/invoice-task-lines.md): it is [clientId]'s and will be invoiced, whatever the
   /// company's default or the client's history says. A default, not an edit,
   /// so the form stays clean and a receipt still fills it. Call it after
-  /// [seedCompanyDefaults].
+  /// [seedCompanyDefaults]. An invoice with no client yet leaves the one a
+  /// mileage trip gave.
   void seedForInvoice({required String clientId}) {
     _userTouchedBillable = true;
     _billableRequest++;
     _billablePrediction = null;
     seedCreateDefault(
-      (d) => d.copyWith(clientId: clientId, shouldBeInvoiced: true),
+      (d) => d.copyWith(
+        clientId: clientId.isEmpty ? d.clientId : clientId,
+        shouldBeInvoiced: true,
+      ),
     );
   }
 

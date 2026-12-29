@@ -126,11 +126,15 @@ class AssistantDictation extends ChangeNotifier {
   /// Asks the system, after the app's own explanation; true once it may
   /// listen.
   Future<bool> request() async {
-    await dictation.request();
+    final answer = await dictation.request();
     if (_disposed) return false;
     await load(_locale);
     if (_disposed) return false;
-    if (_status.access == DictationAccess.denied) showDenied();
+    // Refused this once, though Android may ask again: say so all the same.
+    if (answer == DictationAccess.denied ||
+        _status.access == DictationAccess.denied) {
+      showDenied();
+    }
     return _status.access == DictationAccess.granted;
   }
 

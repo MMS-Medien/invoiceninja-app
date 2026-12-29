@@ -183,6 +183,13 @@ class AssistantController extends ChangeNotifier {
   /// one, every turn is polled.
   final AssistantTurnSocket? _turnSocket;
   final DevicePrefsStore _prefs;
+
+  /// Whether the dictation notice this user agreed to said that speech stays
+  /// on the device.
+  bool get dictationToldOnDevice =>
+      _prefs.read(DevicePrefKeys.dictationToldOnDevice) ?? false;
+  set dictationToldOnDevice(bool value) =>
+      _prefs.write(DevicePrefKeys.dictationToldOnDevice, value);
   final ApiClient _api;
   final Future<Map<String, AssistantClientInfo>> Function(String, Set<String>)
   _loadClients;

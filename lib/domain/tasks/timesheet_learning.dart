@@ -120,6 +120,15 @@ String activityTitleKey(String? title) {
   return t.length > 80 ? t.substring(0, 80) : t;
 }
 
+/// Whether [key] (an [activityTitleKey]) reads as one document's or subject's
+/// own: a file name, or three words. "inbox (3)", "zsh", "new tab" and
+/// "document1" are every client's.
+bool titleKeyIsSpecific(String key) {
+  final t = key.replaceAll(RegExp(r'\([^)]*\)'), ' ').trim();
+  return RegExp(r'[^\s.]\.[a-z][a-z0-9]{0,5}$').hasMatch(t) ||
+      t.split(' ').where((w) => w.isNotEmpty).length >= 3;
+}
+
 /// A rule the user set ("Next time…" ticked): an app, a phrase in the title
 /// or meeting, or both, always going to [destination] — or never drafted
 /// when [notWork].

@@ -15,6 +15,20 @@ void main() {
         'main.dart',
       );
       expect(activityTitleKey('Inbox | Acme'), 'inbox');
+      for (final (title, specific) in [
+        ('logo_v3.ai', true),
+        ('Billing portal v2', true),
+        ('Inbox (12 messages, 3 unread)', false),
+        ('zsh', false),
+        ('New Tab', false),
+        ('Document1', false),
+      ]) {
+        expect(
+          titleKeyIsSpecific(activityTitleKey(title)),
+          specific,
+          reason: title,
+        );
+      }
       expect(activityTitleKey(null), '');
       expect(activityTitleKey('   '), '');
     });

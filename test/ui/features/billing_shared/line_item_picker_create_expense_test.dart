@@ -52,6 +52,7 @@ void main() {
     Size size = const Size(1200, 900),
     http.Client? client,
     bool seedOne = false,
+    String clientId = 'c1',
   }) async {
     final fixture = await buildFixture(
       companies: [
@@ -95,7 +96,7 @@ void main() {
                       width: narrow ? size.width : 720,
                       child: LineItemPickerBody(
                         companyId: 'co1',
-                        clientId: 'c1',
+                        clientId: clientId,
                         showTasksAndExpenses: true,
                         invoiceInclusive: false,
                         excludedTaskIds: const {},
@@ -209,6 +210,54 @@ void main() {
     await tester.tap(find.text('Add'));
     await _settle(tester);
     expect((await opened.result)!.lineItems.single.expenseId, 'real1');
+    await _disposeTree(tester);
+  });
+
+  // The draft names its new client by the id it had before it was sent, and the
+  // server's answer by the real one: the same client, not another's.
+  testWidgets('the new expense is the document\'s client\'s, by its id there', (
+    tester,
+  ) async {
+    final opened = await open(
+      tester,
+      client: _server([]),
+      clientId: 'tmp_client',
+    );
+    await tester.tap(newExpense);
+    await _settle(tester);
+    await fill(tester, '20', 'Sealant');
+    await tester.tap(find.text('Save'));
+    await _settle(tester, times: 40);
+    await tester.tap(find.text('Add'));
+    await _settle(tester);
+    final result = (await opened.result)!;
+    expect(result.pickedExpenseClientIds.values.toSet(), {'tmp_client'});
+    await _disposeTree(tester);
+  });
+
+  testWidgets('one made offline stays ticked once it is sent', (tester) async {
+    final opened = await open(tester);
+    await tester.tap(newExpense);
+    await _settle(tester);
+    await fill(tester, '45.50', 'Kitchen tap');
+    await tester.tap(find.text('Save'));
+    await _settle(tester);
+    final db = opened.fixture.db;
+    final made = (await db.select(db.expenses).get()).single;
+    await db.idRemapDao.remember(
+      tempId: made.id,
+      realId: 'e1',
+      entityType: 'expense',
+      now: 1,
+    );
+    await db.delete(db.expenses).go();
+    await _flight(opened.fixture);
+
+    await tester.tap(find.text('Retry'));
+    await _settle(tester);
+    await tester.tap(find.text('Add'));
+    await _settle(tester);
+    expect((await opened.result)!.lineItems.single.expenseId, 'e1');
     await _disposeTree(tester);
   });
 

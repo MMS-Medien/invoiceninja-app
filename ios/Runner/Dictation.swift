@@ -120,18 +120,23 @@ enum Dictation {
   }
 }
 
-/// One dictation, from the tap to its end. Everything runs on [queue]: opening
-/// the microphone can take a moment.
+/// One dictation, from the tap to its end. Everything runs on [queue], one for
+/// all of them: opening the microphone can take a moment, and the last one must
+/// have given the audio session back before the next takes it.
 private final class DictationSession {
   private let recognizer: SFSpeechRecognizer
   private let send: ([String: Any]) -> Void
-  private let queue = DispatchQueue(label: "invoice_ninja.dictation")
+  private static let queue = DispatchQueue(label: "invoice_ninja.dictation")
+  private let queue = DictationSession.queue
   private let engine = AVAudioEngine()
-  private let request = SFSpeechAudioBufferRecognitionRequest()
+  private var request = SFSpeechAudioBufferRecognitionRequest()
   private var task: SFSpeechRecognitionTask?
   private var heard = false
   private var ended = false
   private var tapped = false
+  private var stopping = false
+  private var opened = Date.distantPast
+  private var reopened = false
   private var observers: [NSObjectProtocol] = []
   #if os(iOS)
     private var before: (AVAudioSession.Category, AVAudioSession.Mode, AVAudioSession.CategoryOptions)?
@@ -154,11 +159,29 @@ private final class DictationSession {
 
   /// No more sound; what was said is finished, then `ended` comes.
   func stop() {
+    queue.async { [self] in finish() }
+  }
+
+  private func finish() {
+    if ended || stopping { return }
+    stopping = true
+    closeMicrophone()
+    request.endAudio()
+    task?.finish()
+  }
+
+  /// Another microphone, or this one changing under us. macOS also says so a
+  /// moment after the engine's own start, which with a headset switching to its
+  /// microphone does stop the engine: that once, it opens again.
+  private func microphoneChanged() {
     queue.async { [self] in
-      if ended { return }
+      if ended || stopping || engine.isRunning { return }
+      guard !heard, !reopened, Date().timeIntervalSince(opened) < 2 else { return finish() }
+      reopened = true
       closeMicrophone()
       request.endAudio()
-      task?.finish()
+      task?.cancel()
+      do { try listen() } catch { end("failed") }
     }
   }
 
@@ -172,20 +195,26 @@ private final class DictationSession {
   }
 
   private func open() throws {
-    request.shouldReportPartialResults = true
-    request.taskHint = .dictation
-    if recognizer.supportsOnDeviceRecognition { request.requiresOnDeviceRecognition = true }
-    if #available(iOS 16.0, macOS 13.0, *) { request.addsPunctuation = true }
-
     #if os(iOS)
       let audio = AVAudioSession.sharedInstance()
       before = (audio.category, audio.mode, audio.categoryOptions)
       try audio.setCategory(.record, mode: .measurement, options: .duckOthers)
       try audio.setActive(true, options: .notifyOthersOnDeactivation)
-      observe(AVAudioSession.interruptionNotification, of: audio)
+      observe(AVAudioSession.interruptionNotification, of: audio) { $0.stop() }
     #endif
-    // Another microphone plugged in or taken away stops the engine.
-    observe(.AVAudioEngineConfigurationChange, of: engine)
+    observe(.AVAudioEngineConfigurationChange, of: engine) { $0.microphoneChanged() }
+    opened = Date()
+    try listen()
+  }
+
+  /// Opens the microphone, as it is now, for a request of its own.
+  private func listen() throws {
+    let request = SFSpeechAudioBufferRecognitionRequest()
+    request.shouldReportPartialResults = true
+    request.taskHint = .dictation
+    if recognizer.supportsOnDeviceRecognition { request.requiresOnDeviceRecognition = true }
+    if #available(iOS 16.0, macOS 13.0, *) { request.addsPunctuation = true }
+    self.request = request
 
     let input = engine.inputNode
     let format = input.outputFormat(forBus: 0)
@@ -194,7 +223,7 @@ private final class DictationSession {
     var last = Date.distantPast
     input.installTap(onBus: 0, bufferSize: 1024, format: format) { [weak self] buffer, _ in
       guard let self else { return }
-      self.request.append(buffer)
+      request.append(buffer)
       let now = Date()
       guard now.timeIntervalSince(last) >= 0.08, let samples = buffer.floatChannelData?[0] else {
         return
@@ -208,7 +237,9 @@ private final class DictationSession {
     engine.prepare()
     try engine.start()
     task = recognizer.recognitionTask(with: request) { [weak self] result, error in
-      self?.recognized(result, error)
+      // The one a headset's switch cut short has nothing more to say.
+      guard let self, self.request === request else { return }
+      self.recognized(result, error)
     }
   }
 
@@ -232,10 +263,12 @@ private final class DictationSession {
     }
   }
 
-  private func observe(_ name: Notification.Name, of object: AnyObject) {
+  private func observe(
+    _ name: Notification.Name, of object: AnyObject, then: @escaping (DictationSession) -> Void
+  ) {
     observers.append(
       NotificationCenter.default.addObserver(forName: name, object: object, queue: nil) {
-        [weak self] _ in self?.stop()
+        [weak self] _ in if let self { then(self) }
       })
   }
 

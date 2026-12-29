@@ -886,12 +886,19 @@ ones there are ask for permission just to say whether they can listen, and need 
 - **On the device wherever it can be, and then only there** (`requiresOnDeviceRecognition`). Where
   Apple has no model for the language on that device it uses its servers, and Android's speech service
   may. The app says which of the three it is before the system first asks, on a screen with one way on
-  (Apple allows no Cancel or "Allow" ahead of its own question); dismissing it asks nothing.
+  (Apple allows no Cancel or "Allow" ahead of its own question); dismissing it asks nothing. Told that it
+  stays on the device, a user whose app language later has no model there is told again first
+  (`DevicePrefKeys.dictationToldOnDevice`).
 - **The language is the app's, as the device has it**: English is Australian on an Australian phone, a
   region the app names (pt_BR) stays, and a language nobody listens in falls to the device's own.
 - **Two permissions on Apple**, the microphone and speech recognition, and dictation needs both. A
   refusal is never asked about again: the line over the box opens the settings page of the one that is
-  off. `kLSRErrorDomain` 201 is the system's own Dictation switch, which has a line of its own.
+  off. Android may ask again, so there only its last refusal counts (`DictationCore.refusedForGood`): an
+  "Only this time" that ran out, or a prompt closed with Back, is asked again. `kLSRErrorDomain` 201 is the system's own Dictation switch, which has a line of its own.
+- **A change of microphone is only the end once the engine has stopped.** macOS says "configuration
+  changed" a moment after the engine's own start too. A headset switching to its microphone does stop it
+  then, so within two seconds, with nothing heard, it opens once more, with the format read afresh.
+- **The app's own lock stops it** (`main.dart`, `softLocked`): the composer stays up beneath.
 - **Where there is none** (Windows, Linux, web, an Android phone without a speech service) there is no
   microphone, and off the web the box doesn't mention dictating.
 - **The sandboxed Mac app needs `com.apple.security.device.audio-input`**, in both entitlements files;

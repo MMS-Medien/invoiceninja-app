@@ -1643,6 +1643,16 @@ void main() {
       expect(vm.isDirty, isFalse);
     });
 
+    test('with no client on the invoice yet, a trip\'s own is kept', () {
+      final vm = createVm()
+        ..seedForInvoice(clientId: '')
+        ..setClientId('c2')
+        ..seedForInvoice(clientId: '');
+      addTearDown(vm.dispose);
+      expect(vm.draft.clientId, 'c2');
+      expect(vm.draft.shouldBeInvoiced, isTrue);
+    });
+
     test('it converts into the currency the invoice bills in', () {
       final vm = seeded()
         ..setAmount('100')

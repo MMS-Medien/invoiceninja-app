@@ -540,6 +540,31 @@ void main() {
       ).drafts.single;
       expect(d.destination, const ExistingTaskDestination('logo'));
       expect(d.reason, const DraftReason(MatchTier.history, 'logo_v3.ai'));
+      expect(d.confidence, DraftConfidence.sure);
+    });
+
+    test('history: a title that is every client\'s is only to check', () {
+      final d = draft(
+        [rec('com.apple.mail', 'Inbox (3 messages)', at(16), at(17))],
+        tasks: [
+          task(
+            'logo',
+            description: 'Logo variations',
+            clientId: 'initech',
+            log: [entry(at(9, 0, monday), at(10, 0, monday))],
+          ),
+        ],
+        history: [
+          rec(
+            'com.apple.mail',
+            'Inbox (3 messages)',
+            at(9, 0, monday),
+            at(9, 50, monday),
+          ),
+        ],
+      ).drafts.single;
+      expect(d.destination, const ExistingTaskDestination('logo'));
+      expect(d.confidence, DraftConfidence.check);
     });
   });
 

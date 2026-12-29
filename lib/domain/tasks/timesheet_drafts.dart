@@ -842,6 +842,12 @@ class _Match {
     if (top == MatchTier.rule || top == MatchTier.learned) {
       return DraftConfidence.sure;
     }
+    // A title worked under before says little when it is every client's
+    // ("Inbox", "zsh"). Confirmed once, it is a learned choice.
+    if (top == MatchTier.history &&
+        !titleKeyIsSpecific(candidates.first.reason.matched)) {
+      return DraftConfidence.check;
+    }
     final keys = {for (final c in candidates) c.destination.key};
     return keys.length == 1 ? DraftConfidence.sure : DraftConfidence.check;
   }

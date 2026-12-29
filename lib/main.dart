@@ -31,6 +31,7 @@ import 'package:admin/data/services/barcode_scanner.dart';
 import 'package:admin/data/services/cloudflare/cloudflare_clearance.dart';
 import 'package:admin/data/repositories/gallery_repository.dart';
 import 'package:admin/data/repositories/docuninja/docuninja_session.dart';
+import 'package:admin/data/services/dictation.dart';
 import 'package:admin/data/services/docuninja/docuninja_api.dart';
 import 'package:admin/data/services/docuninja/docuninja_login_api.dart';
 import 'package:admin/ui/features/tasks/widgets/task_actions.dart';
@@ -1077,6 +1078,13 @@ class _InvoiceNinjaAppState extends State<InvoiceNinjaApp> {
     canAuthenticate: widget.services.biometric.canAuthenticateOwner,
   );
 
+  /// The assistant's composer stays up under the lock: its microphone doesn't.
+  void _onSoftLocked() {
+    if (widget.services.auth.softLocked.value) {
+      unawaited(ChannelDictation.shared.stop());
+    }
+  }
+
   @override
   void initState() {
     super.initState();
@@ -1199,6 +1207,7 @@ class _InvoiceNinjaAppState extends State<InvoiceNinjaApp> {
     WidgetsBinding.instance.addObserver(_syncObserver);
     WidgetsBinding.instance.addObserver(_idleTimeout);
     WidgetsBinding.instance.addObserver(_softLock);
+    widget.services.auth.softLocked.addListener(_onSoftLocked);
     WidgetsBinding.instance.addObserver(_memoryPressureObserver);
     WidgetsBinding.instance.addObserver(_terminalObserver);
     WidgetsBinding.instance.addObserver(_assistantObserver);
@@ -1255,6 +1264,7 @@ class _InvoiceNinjaAppState extends State<InvoiceNinjaApp> {
     WidgetsBinding.instance.removeObserver(_assistantObserver);
     WidgetsBinding.instance.removeObserver(_memoryPressureObserver);
     WidgetsBinding.instance.removeObserver(_softLock);
+    widget.services.auth.softLocked.removeListener(_onSoftLocked);
     WidgetsBinding.instance.removeObserver(_idleTimeout);
     WidgetsBinding.instance.removeObserver(_syncObserver);
     WidgetsBinding.instance.removeObserver(_passwordCacheObserver);

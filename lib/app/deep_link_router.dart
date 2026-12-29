@@ -40,11 +40,15 @@ class DeepLinkRouter {
     required ValueListenable<bool> requiresBiometricUnlock,
     required EntityRegistry registry,
     required ToastController toasts,
+    // A new account names its company first: a link followed before that was
+    // sent on to the setup, and lost.
+    bool Function(AuthSession? session)? isSetupRequired,
   }) : _session = session,
        _gate = ArrivalGate(
          session: session,
          credentials: credentials,
          requiresBiometricUnlock: requiresBiometricUnlock,
+         isSetupRequired: isSetupRequired,
        ),
        _registry = registry,
        _toasts = toasts;

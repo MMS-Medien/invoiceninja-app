@@ -64,6 +64,14 @@ class _FakeDictation implements Dictation {
   Future<void> cancel() async => calls.add('cancel');
 }
 
+/// Android's prompt closed with Back.
+class _RefusedOnce extends _FakeDictation {
+  _RefusedOnce() : super(DictationAccess.notAsked);
+
+  @override
+  Future<DictationAccess> request() async => DictationAccess.denied;
+}
+
 AssistantController _controller(List<String> sent) => AssistantController(
   session: ValueNotifier(
     const AuthSession(
@@ -444,6 +452,64 @@ void main() {
     }
     d.end(DictationEnd.nothing);
     await tester.pumpAndSettle();
+  });
+
+  testWidgets('told it stays on the device, the user is told when it stops', (
+    tester,
+  ) async {
+    final d = _FakeDictation(DictationAccess.notAsked);
+    await _pump(tester, d);
+    await tester.tap(_mic);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Continue'));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.tap(_mic);
+    d.end(DictationEnd.nothing);
+    await tester.pumpAndSettle();
+
+    // The app went to a language the device has no model for.
+    d.onDevice = false;
+    for (final s in [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ]) {
+      tester.binding.handleAppLifecycleStateChanged(s);
+    }
+    await tester.pumpAndSettle();
+    d.calls.clear();
+    await tester.tap(_mic);
+    await tester.pumpAndSettle();
+    expect(d.calls, isEmpty);
+    await tester.tap(find.text('Continue'));
+    await tester.pump(const Duration(seconds: 1));
+    expect(d.calls.single, startsWith('listen'));
+    d.end(DictationEnd.nothing);
+    await tester.pumpAndSettle();
+
+    // Once.
+    d.calls.clear();
+    await tester.tap(_mic);
+    await tester.pump(const Duration(seconds: 1));
+    expect(d.calls.single, startsWith('listen'));
+    d.end(DictationEnd.nothing);
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('a prompt refused this once says so, and may be asked again', (
+    tester,
+  ) async {
+    final d = _RefusedOnce();
+    await _pump(tester, d);
+    await tester.tap(_mic);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining("isn't allowed"), findsOneWidget);
+    await tester.tap(_mic);
+    await tester.pumpAndSettle();
+    expect(find.text('Continue'), findsOneWidget);
   });
 
   testWidgets('no microphone where the device has no speech recognition', (
