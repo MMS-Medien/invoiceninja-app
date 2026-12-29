@@ -216,10 +216,8 @@ class MoneyBriefViewModel extends ChangeNotifier {
       return null;
     }
 
-    final waiting = find(b.waiting);
-    final still = find(b.remind.rows);
-    if (waiting?.waiting == BriefWaitReason.queued ||
-        still?.send == BriefSend.queued) {
+    final now = find(b.waiting) ?? find(b.remind.rows);
+    if (now?.send == BriefSend.queued) {
       _since ??= DateTime.now();
       final left = sendWait - DateTime.now().difference(_since!);
       if (left > Duration.zero) {
@@ -234,16 +232,14 @@ class MoneyBriefViewModel extends ChangeNotifier {
       _finish(row, queued: true);
       return;
     }
-    // Reminded: they wait, or another of their invoices comes next. One that
-    // was queued and is gone from the Outbox went too, noted yet or not.
-    final sentNow =
-        (_since != null && still?.send != BriefSend.notSent) ||
-        waiting != null ||
-        (still != null &&
-            still.send == BriefSend.none &&
-            still.toRemind.id != row.toRemind.id);
-    if (sentNow) return _finish(row, queued: false);
-    if (still?.send != BriefSend.notSent && !_askedTwice) {
+    // Only a send that was seen counts: one that was queued and is gone from
+    // the Outbox, noted yet or not, or a reminder there wasn't when the user
+    // left. Waiting says nothing: they may have been waiting before.
+    final failed = now?.send == BriefSend.notSent;
+    if (!failed && (_since != null || _remindedSince(row, now))) {
+      return _finish(row, queued: false);
+    }
+    if (!failed && !_askedTwice) {
       _holding ??= Timer(notedWait, () {
         _holding = null;
         _askedTwice = true;
@@ -256,6 +252,18 @@ class MoneyBriefViewModel extends ChangeNotifier {
     _handover = null;
     _rows = keepBriefOrder([for (final r in _rows) r.clientId], b.remind.rows);
     notifyListeners();
+  }
+
+  /// Whether one of the invoices late in [before] was reminded since.
+  static bool _remindedSince(BriefClientRow before, BriefClientRow? now) {
+    final then = {for (final i in before.invoices) i.id: i.remindedOn};
+    return now != null &&
+        now.invoices.any(
+          (i) =>
+              i.remindedOn != null &&
+              then.containsKey(i.id) &&
+              i.remindedOn != then[i.id],
+        );
   }
 
   void _finish(BriefClientRow row, {required bool queued}) {

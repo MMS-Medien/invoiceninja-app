@@ -522,7 +522,7 @@ class _MoneyBriefScreenState extends State<MoneyBriefScreen> {
               header: true,
               headingLevel: 1,
               child: Text(
-                words.toRemind(_vm.left),
+                words.headline(b, _vm.left),
                 style: TextStyle(
                   fontSize: wide ? 28 : 22,
                   height: 1.22,
@@ -874,7 +874,7 @@ class _MoneyBriefScreenState extends State<MoneyBriefScreen> {
                 ? ''
                 : words.money(r.money!.amount, r.money!.currencyId),
             detail: TextSpan(text: words.ready(r)),
-            onTap: () => _acts.openReady(r),
+            onTap: _acts.openReady(r),
             onMenu: (open) => _vm.touch(down: open),
             menu: [?_clientItem(words, r.clientId)],
           ),
@@ -1023,7 +1023,11 @@ class _MoneyBriefScreenState extends State<MoneyBriefScreen> {
   /// "Get this in the morning?", until answered.
   Widget? _offer(BuildContext context) {
     final c = _services.moneyBrief;
-    if (!MoneyBriefScheduler.offered || c.prefs.on || c.offerHidden.value) {
+    if (!MoneyBriefScheduler.offered ||
+        c.prefs.on ||
+        c.offerHidden.value ||
+        // Nothing would ever come: it asks for reminders they can't send.
+        !(_vm.brief?.mayRemind ?? false)) {
       return null;
     }
     final tokens = context.inTheme;

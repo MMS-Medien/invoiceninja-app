@@ -16,7 +16,8 @@ typedef BriefMessageWords = ({String title, String body});
 
 /// Keeps the morning messages planned (docs/money-brief.md § The morning
 /// message): every change to the choices, the session or the records replaces
-/// all of them, and a session's end takes them away.
+/// those still to come, and a session's end takes them all away, one on screen
+/// too.
 ///
 /// A gate of its own, not the reminders' `kRemindersShipped`: it has no
 /// buttons, which are what that one waits for.
@@ -52,8 +53,21 @@ class MoneyBriefScheduler {
   final Duration settle;
   final DateTime Function() _now;
 
-  /// One id for each day planned.
-  static const ids = [7111, 7112, 7113];
+  /// Every id a message may have, one for each day ([idFor]).
+  static final ids = List<int>.generate(_idCount, (i) => _firstId + i);
+  static const _firstId = 7111;
+
+  /// More than the days three chosen ones may span (two weeks), so no two of a
+  /// plan share an id, and none takes that of a message shown lately.
+  static const _idCount = 15;
+
+  /// The id of the message of the day [at] is on: its own, so that it never
+  /// takes the place of the day before's, still on screen.
+  static int idFor(DateTime at) =>
+      _firstId +
+      DateTime.utc(at.year, at.month, at.day).millisecondsSinceEpoch ~/
+          Duration.millisecondsPerDay %
+          _idCount;
   static const payloadPrefix = 'money_brief:';
 
   /// Every platform a notification needs no user's gesture on.
@@ -149,31 +163,36 @@ class MoneyBriefScheduler {
     await start();
     if (turn != _turn) return;
     _wasOn = true;
-    for (var i = 0; i < ids.length; i++) {
-      if (i >= plan.length) {
-        await notifications.cancel(ids[i]);
-        continue;
-      }
-      final message = plan[i];
-      final words = await wordsOf(message);
-      if (turn != _turn) return;
-      await notifications.schedule(
-        id: ids[i],
-        at: message.at,
-        title: words.title,
-        body: words.body,
-        payload: '$payloadPrefix${message.brief.companyId}',
-        channel: LocalNotificationChannel.moneyBrief,
-      );
-      // Signed out meanwhile: what was just handed over goes with the rest.
-      if (turn != _turn) return;
+    // What an earlier plan handed over, in this run or before it, and this one
+    // has not. Those whose time has come are out of `pending` by now, and stay
+    // on screen until read.
+    final kept = {for (final m in plan) idFor(m.at)};
+    for (final m in log.pending?.messages ?? const <BriefTold>[]) {
+      if (!kept.contains(idFor(m.at))) await notifications.cancel(idFor(m.at));
     }
+    if (turn != _turn) return;
+    // Written before they are handed over: a plan stopped halfway is one the
+    // next has to know of to take away.
     if (inputs != null) log = log.planned(inputs.companyId, plan);
     _writing = true;
     try {
       await controller.messages.set(log.encode());
     } finally {
       _writing = false;
+    }
+    for (final message in plan) {
+      final words = await wordsOf(message);
+      // Signed out meanwhile, or changed: what was already handed over goes
+      // with the rest, or with the next plan.
+      if (turn != _turn) return;
+      await notifications.schedule(
+        id: idFor(message.at),
+        at: message.at,
+        title: words.title,
+        body: words.body,
+        payload: '$payloadPrefix${message.brief.companyId}',
+        channel: LocalNotificationChannel.moneyBrief,
+      );
     }
   }
 

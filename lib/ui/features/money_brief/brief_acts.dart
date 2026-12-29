@@ -112,7 +112,7 @@ class BriefActs {
     candidates: phones(r),
     partyName: r.clientName,
     clientId: r.clientId,
-    onViewParty: () => viewClient(r.clientId),
+    onViewParty: mayViewClients ? () => viewClient(r.clientId) : null,
     logTarget: r.clientId.isEmpty
         ? null
         : (type: EntityType.client, id: r.clientId, subject: r.clientName),
@@ -124,15 +124,20 @@ class BriefActs {
   void viewQuote(String id) => context.go('/quotes/$id?view=full');
   void viewPayment(String id) => context.go('/payments/$id?view=full');
 
-  /// The client where several are late, their one invoice otherwise.
-  void open(BriefClientRow r) => r.invoices.length > 1 && r.clientId.isNotEmpty
+  /// The client where several are late and the user may see clients, their
+  /// oldest invoice otherwise.
+  void open(BriefClientRow r) =>
+      r.invoices.length > 1 && r.clientId.isNotEmpty && mayViewClients
       ? viewClient(r.clientId)
       : viewInvoice(r.oldest.id);
 
-  void openReady(BriefReadyRow r) =>
+  /// What a tap on [r] opens; null where that is a client the user may not see.
+  VoidCallback? openReady(BriefReadyRow r) =>
       r.quoteIds.length == 1 && r.hours == null && r.expenseIds.isEmpty
-      ? viewQuote(r.quoteIds.single)
-      : viewClient(r.clientId);
+      ? () => viewQuote(r.quoteIds.single)
+      : mayViewClients && r.clientId.isNotEmpty
+      ? () => viewClient(r.clientId)
+      : null;
 
   void outbox() => context.go('/sync/outbox');
 

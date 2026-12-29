@@ -56,9 +56,12 @@ class BranchCompanyGate {
 /// was left. The Outbox is: the page it was left on can be another company's
 /// queue (`/sync/outbox?company=`, where the sign-out review's View goes),
 /// which a later tap on Outbox reopened — beside a badge counting this
-/// company's changes.
+/// company's changes. So is the Dashboard: the money brief shares its branch
+/// and has no row of its own, so Dashboard reopened the brief after a visit.
 bool entersAtInitialLocation(BranchSpec? branch) =>
-    branch is FixedBranch && branch.kind == FixedBranchKind.outbox;
+    branch is FixedBranch &&
+    (branch.kind == FixedBranchKind.outbox ||
+        branch.kind == FixedBranchKind.dashboard);
 
 /// Tells the list in [branch], when it is an entity's, that the user opened
 /// it from the side menu (a sidebar or drawer row, a `G`-leader jump). A scope

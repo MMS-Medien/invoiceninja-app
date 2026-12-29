@@ -12,6 +12,7 @@ import 'package:provider/provider.dart';
 
 import 'package:admin/app/design_tokens.dart';
 import 'package:admin/app/money_brief_controller.dart';
+import 'package:admin/app/money_brief_scheduler.dart';
 import 'package:admin/app/nav_history_controller.dart';
 import 'package:admin/app/router.dart';
 import 'package:admin/app/services.dart';
@@ -19,6 +20,7 @@ import 'package:admin/app/theme.dart';
 import 'package:admin/data/services/local_notifications.dart';
 import 'package:admin/ui/features/money_brief/views/money_brief_screen.dart';
 import 'package:admin/ui/features/shell/widgets/command_palette.dart';
+import 'package:admin/ui/features/shell/widgets/in_sidebar.dart';
 
 import '../../../_localization_helper.dart';
 import '../../../_support/record_screen_harness.dart';
@@ -241,7 +243,12 @@ void main() {
                   .lastWhere(
                     (c) =>
                         c.method == 'schedule' &&
-                        (c.arguments as Map)['id'] == 7111,
+                        MoneyBriefScheduler.ids.contains(
+                          (c.arguments as Map)['id'],
+                        ) &&
+                        // Not a later day's, which has no numbers.
+                        (c.arguments as Map)['title'] !=
+                            'Some invoices may be late',
                   )
                   .arguments
               as Map;
@@ -268,6 +275,35 @@ void main() {
     seed: (s) => s.moneyBrief.setPrefs(
       s.moneyBrief.prefs.copyWith(on: true, days: {1, 2, 3, 4, 5, 6, 7}),
     ),
+  );
+
+  app(
+    'after a visit, Dashboard in the side menu is the dashboard, and Clients '
+    'is where it was left',
+    (app) async {
+      Future<void> pick(String label) async {
+        await app.tester.tap(
+          find
+              .descendant(
+                of: find.byType(InSidebar),
+                matching: find.text(label),
+              )
+              .first,
+        );
+        await app.settle();
+      }
+
+      app.router.go('/clients/harbor?view=full');
+      await app.settle();
+      app.router.go('/brief');
+      await app.until(() => app.has('3 clients to remind'), 'the brief');
+      await pick('Clients');
+      expect(app.at, startsWith('/clients/harbor'));
+      await pick('Dashboard');
+      expect(app.at, '/dashboard');
+    },
+    at: '/clients',
+    size: const Size(1400, 1400),
   );
 
   app('the command palette finds it by name', (app) async {

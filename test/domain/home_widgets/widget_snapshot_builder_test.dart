@@ -181,7 +181,9 @@ BriefClientRow _late(
 MoneyBrief _brief({
   BriefSection<BriefClientRow>? remind,
   BriefKnown others = BriefKnown.complete,
+  bool mayRemind = true,
 }) => MoneyBrief(
+  mayRemind: mayRemind,
   companyId: 'co1',
   day: _today,
   asOf: _fetched,
@@ -749,6 +751,10 @@ void main() {
       for (final known in [BriefKnown.partial, BriefKnown.unknown]) {
         expect(block(_brief(remind: BriefSection(known: known))), isNull);
       }
+    });
+
+    test('who may not send emails keeps the invoices', () {
+      expect(block(_brief(mayRemind: false)), isNull);
     });
 
     test('a list that is not whole says at least, with no total', () {

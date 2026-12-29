@@ -8,6 +8,10 @@ import android.content.Context
 import android.content.Intent
 import androidx.core.app.NotificationCompat
 import androidx.test.core.app.ApplicationProvider
+import io.flutter.plugin.common.BinaryMessenger
+import io.flutter.plugin.common.MethodCall
+import io.flutter.plugin.common.StandardMethodCodec
+import java.nio.ByteBuffer
 import java.util.Calendar
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -47,7 +51,7 @@ class MoneyBriefMessagesTest {
 
   @Before
   fun clean() {
-    for (id in 7111..7113) MoneyBriefMessages.cancel(context, id)
+    for (id in 7111..7125) MoneyBriefMessages.cancel(context, id)
   }
 
   @Test
@@ -117,6 +121,48 @@ class MoneyBriefMessagesTest {
     MoneyBriefMessages.schedule(context, 7111, message(noon - 4 * hour))
     MoneyBriefMessages.restore(context, now = noon)
     assertNotNull(shown())
+  }
+
+  /** On a drain's engine too, which has no activity (AppEngine). */
+  @Test
+  fun theChannelNeedsNoActivity() {
+    val messenger = FakeMessenger()
+    MoneyBriefChannel(context, messenger)
+    messenger.call("schedule", mapOf("id" to 7111, "at" to noon + hour, "title" to "3 clients to remind"))
+    assertEquals(noon + hour, alarms.scheduledAlarms.single().triggerAtMs)
+    MoneyBriefMessages.schedule(context, 7112, message(noon))
+    send(MoneyBriefReceiver.ACTION_SHOW, 7112)
+    assertNotNull(shown())
+    // The session ended: what is planned and what is on screen.
+    messenger.call("cancel", mapOf("id" to 7111))
+    messenger.call("cancel", mapOf("id" to 7112))
+    assertTrue(alarms.scheduledAlarms.isEmpty())
+    assertTrue(MoneyBriefMessages.kept(context).isEmpty())
+    assertNull(shown())
+  }
+
+  private class FakeMessenger : BinaryMessenger {
+    private var handler: BinaryMessenger.BinaryMessageHandler? = null
+
+    override fun send(channel: String, message: ByteBuffer?) {}
+
+    override fun send(channel: String, message: ByteBuffer?, callback: BinaryMessenger.BinaryReply?) {}
+
+    override fun setMessageHandler(channel: String, handler: BinaryMessenger.BinaryMessageHandler?) {
+      if (channel == MoneyBriefChannel.CHANNEL) this.handler = handler
+    }
+
+    fun call(method: String, arguments: Map<String, Any>) {
+      val message = StandardMethodCodec.INSTANCE.encodeMethodCall(MethodCall(method, arguments))
+      message.flip()
+      var answered = false
+      handler!!.onMessage(message) { reply ->
+        reply!!.flip()
+        StandardMethodCodec.INSTANCE.decodeEnvelope(reply)
+        answered = true
+      }
+      assertTrue(answered)
+    }
   }
 
   @Test

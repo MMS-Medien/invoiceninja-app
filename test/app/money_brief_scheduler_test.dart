@@ -56,6 +56,20 @@ void main() {
   late int starts;
   late DateTime now;
 
+  MoneyBriefScheduler make() => MoneyBriefScheduler(
+    controller: services.moneyBrief,
+    notifications: notifications,
+    session: services.auth.session,
+    alsoOn: ValueNotifier(0),
+    wordsOf: (m) async => (
+      title: m.hasNumbers ? '${m.brief.remind.count} to remind' : 'later',
+      body: '',
+    ),
+    start: () async => starts++,
+    dataChanges: const Stream.empty(),
+    now: () => now,
+  );
+
   setUp(() async {
     server = designMorning();
     fixture = await buildFixture(
@@ -72,19 +86,7 @@ void main() {
     final today = Date.today();
     // Before the time of today's message, whatever the clock says.
     now = DateTime(today.year, today.month, today.day, 6);
-    scheduler = MoneyBriefScheduler(
-      controller: services.moneyBrief,
-      notifications: notifications,
-      session: services.auth.session,
-      alsoOn: ValueNotifier(0),
-      wordsOf: (m) async => (
-        title: m.hasNumbers ? '${m.brief.remind.count} to remind' : 'later',
-        body: '',
-      ),
-      start: () async => starts++,
-      dataChanges: const Stream.empty(),
-      now: () => now,
-    );
+    scheduler = make();
     services.moneyBriefScheduler = scheduler;
     await services.moneyBrief.refresh();
   });
@@ -114,7 +116,7 @@ void main() {
       'channel, with the numbers of now', () async {
     scheduler.attach();
     await on();
-    final first = notifications.planned[MoneyBriefScheduler.ids.first]!;
+    final first = notifications.planned[MoneyBriefScheduler.idFor(now)]!;
     expect(first.at, DateTime(now.year, now.month, now.day, 8));
     expect(first.title, '3 to remind');
     expect(first.payload, 'money_brief:co1');
@@ -126,7 +128,8 @@ void main() {
     scheduler.attach();
     await on();
     // Birchwood is 2 days late today, so 3 days late tomorrow.
-    final second = notifications.planned[MoneyBriefScheduler.ids[1]]!;
+    final second = notifications
+        .planned[MoneyBriefScheduler.idFor(now.add(const Duration(days: 1)))]!;
     expect(second.at, DateTime(now.year, now.month, now.day + 1, 8));
     expect(second.title, 'later');
   });
@@ -155,6 +158,70 @@ void main() {
     );
     await scheduler.idle;
     expect(notifications.planned, isEmpty);
+  });
+
+  test('a message already shown stays until read, and the next takes an id of '
+      'its own; the session takes both', () async {
+    scheduler.attach();
+    await on();
+    final shown = MoneyBriefScheduler.idFor(now);
+    expect(notifications.planned.keys, contains(shown));
+    notifications.cancelled.clear();
+    // Eight has passed and the app is opened.
+    now = DateTime(now.year, now.month, now.day, 9);
+    await scheduler.replan();
+    expect(notifications.cancelled, isNot(contains(shown)));
+    expect(notifications.planned[shown]!.at.hour, 8);
+    expect(notifications.planned.length, greaterThan(1));
+    // With no more to say, only what was still to come goes.
+    server
+      ..late = []
+      ..upcoming = []
+      ..quotes = [];
+    await services.moneyBrief.refresh();
+    await scheduler.replan();
+    expect(notifications.planned.keys, [shown]);
+    await services.auth.logout(data: LocalDataPolicy.keep);
+    await scheduler.idle;
+    expect(notifications.planned, isEmpty);
+  });
+
+  test('turning it off takes one already shown too', () async {
+    scheduler.attach();
+    await on();
+    now = DateTime(now.year, now.month, now.day, 9);
+    await scheduler.replan();
+    await services.moneyBrief.setPrefs(
+      services.moneyBrief.prefs.copyWith(on: false),
+    );
+    await scheduler.idle;
+    expect(notifications.planned, isEmpty);
+  });
+
+  test('a plan of an earlier run goes when there is nothing to say any '
+      'more', () async {
+    scheduler.attach();
+    await on();
+    scheduler.dispose();
+    server
+      ..late = []
+      ..upcoming = []
+      ..quotes = [];
+    await services.moneyBrief.refresh();
+    scheduler = make();
+    await scheduler.replan();
+    expect(notifications.planned, isEmpty);
+  });
+
+  test('no two of the days one plan may hold share an id', () {
+    for (var start = 0; start < 30; start++) {
+      final ids = {
+        for (var ahead = 0; ahead <= 14; ahead++)
+          MoneyBriefScheduler.idFor(DateTime(2026, 12, 20 + start + ahead)),
+      };
+      expect(ids, hasLength(15));
+      expect(MoneyBriefScheduler.ids, containsAll(ids));
+    }
   });
 
   test('everything paid: the plan goes', () async {
@@ -283,7 +350,7 @@ void main() {
     final log = BriefMessageLog.decode(services.moneyBrief.messages.value);
     expect(log.told['co1']!.keys, isNotEmpty);
     expect(
-      notifications.planned.values.first.at.day,
+      notifications.planned.values.firstWhere((p) => p.at.isAfter(now)).at.day,
       now.add(const Duration(days: 1)).day,
     );
   });

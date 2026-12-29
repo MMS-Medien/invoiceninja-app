@@ -256,7 +256,14 @@ void main() {
       await screen.quiet();
       expect(find.text('Review reminder'), findsNothing);
       expect(find.byIcon(Icons.mail_outline), findsNothing);
+      // Nor is it asked for: how much is late, and no message to turn on.
+      expect(find.textContaining('to remind'), findsNothing);
+      expect(find.text('Get this in the morning?'), findsNothing);
+      await tester.tap(find.text('Lakeside Dental').first);
+      await tester.pumpAndSettle();
+      expect(screen.location, startsWith('/clients/lakeside'));
     },
+    ready: () => find.text('5 past due'),
     company: const FakeCompany(
       id: 'co1',
       name: 'Acme',
@@ -266,6 +273,23 @@ void main() {
       settings: briefSettings,
     ),
     size: _wide,
+  );
+
+  _brief(
+    'who may not see clients is taken to the invoice',
+    (tester, screen) async {
+      await tester.tap(find.text('Lakeside Dental').first);
+      await tester.pumpAndSettle();
+      expect(screen.location, startsWith('/invoices/i0151'));
+    },
+    company: const FakeCompany(
+      id: 'co1',
+      name: 'Acme',
+      isOwner: false,
+      isAdmin: false,
+      permissions: 'view_invoice,edit_invoice',
+      settings: briefSettings,
+    ),
   );
 
   _brief(

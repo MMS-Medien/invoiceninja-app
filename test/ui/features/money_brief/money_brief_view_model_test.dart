@@ -4,7 +4,9 @@
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:admin/app/services.dart';
+import 'package:admin/data/models/value/date.dart';
 import 'package:admin/data/services/api_exception.dart';
+import 'package:admin/domain/money_brief/money_brief.dart';
 import 'package:admin/domain/money_brief/money_brief_memory.dart';
 import 'package:admin/ui/features/money_brief/view_models/money_brief_view_model.dart';
 
@@ -61,8 +63,11 @@ void main() {
   );
 
   /// Off to the email, [meanwhile], and back.
-  Future<void> away(Future<void> Function() meanwhile) async {
-    vm.startReminding(vm.lead!);
+  Future<void> away(
+    Future<void> Function() meanwhile, {
+    BriefClientRow? about,
+  }) async {
+    vm.startReminding(about ?? vm.lead!);
     vm.onStage(false);
     await meanwhile();
     vm.onStage(true);
@@ -112,6 +117,61 @@ void main() {
     await away(() async {});
     expect(vm.handover, isNull);
     expect(vm.done, isNull);
+    expect(vm.lead!.clientId, 'harbor');
+  });
+
+  /// Someone waiting already, for each of the reasons to.
+  Future<void> closedWithout(BriefClientRow row) async {
+    expect(row.waiting, isNotNull);
+    final said = <BriefHandover?>{};
+    void listen() => said.add(vm.handover);
+    vm.addListener(listen);
+    await away(() async {}, about: row);
+    // Past the second look, and past the hold.
+    await Future<void>.delayed(
+      vm.notedWait + const Duration(milliseconds: 300),
+    );
+    vm.removeListener(listen);
+    expect(said, {null});
+    expect(vm.done, isNull);
+    expect(vm.remindedToday, 0);
+    expect(vm.lead!.clientId, 'harbor');
+    expect(vm.rows.map((r) => r.clientId), isNot(contains(row.clientId)));
+  }
+
+  test('the email of someone waiting closed without sending: nothing happened '
+      'either', () async {
+    // Only just late.
+    expect(vm.brief!.waiting.first.clientId, 'birch');
+    await closedWithout(vm.brief!.waiting.first);
+  });
+
+  test('nor of someone snoozed, or reminded days ago', () async {
+    await services.moneyBrief.snooze('pine', Date.today().addDays(3));
+    server.late.add(
+      invoiceJson(
+        '0171',
+        oak,
+        amount: 90,
+        due: -20,
+        more: {'reminder_last_sent': day(-2)},
+      ),
+    );
+    await vm.refresh();
+    BriefClientRow of(String id) =>
+        vm.brief!.waiting.firstWhere((r) => r.clientId == id);
+    expect(of('pine').waiting, BriefWaitReason.snoozed);
+    await closedWithout(of('pine'));
+    expect(of('oak').waiting, BriefWaitReason.reminded);
+    await closedWithout(of('oak'));
+  });
+
+  test('someone waiting is reminded when a reminder did go', () async {
+    final birchwood = vm.brief!.waiting.first;
+    await away(() => sent('i0163'), about: birchwood);
+    expect(vm.handover, BriefHandover.reminded);
+    await until(() => vm.done != null, 'the end of it');
+    expect(vm.done, (name: 'Birchwood Homes', queued: false));
     expect(vm.lead!.clientId, 'harbor');
   });
 

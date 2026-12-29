@@ -555,12 +555,14 @@ WidgetFigures? _figures(
 }
 
 /// [brief] for a widget, or null while it can't say whether there is anyone
-/// to remind.
+/// to remind, or for a user who can't send the reminders: those keep the past
+/// due invoices.
 WidgetBrief? _brief(
   MoneyBrief brief,
   WidgetMoney Function(Decimal amount, String? currencyId) money,
 ) {
   final remind = brief.remind;
+  if (!brief.mayRemind) return null;
   if (remind.rows.isEmpty && !remind.isKnownEmpty) return null;
   WidgetMoney? of(BriefMoney? m) => m == null
       ? null

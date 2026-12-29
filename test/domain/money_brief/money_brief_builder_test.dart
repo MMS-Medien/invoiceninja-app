@@ -265,32 +265,43 @@ void main() {
       expect(row.fact, BriefFact.notReminded);
     });
 
-    test('rests only when every late invoice was reminded', () {
-      final reminded = invoice(
-        '1',
-        due: ago(20),
-        more: {'reminder_last_sent': ago(2).toIso()},
-      );
-      final brief = briefOf(
+    test('a reminder of one invoice rests the client, whatever else of theirs '
+        'is late', () {
+      MoneyBrief at(Date day, {BriefSend? second}) => briefOf(
         invoices: [
-          reminded,
+          invoice(
+            '1',
+            due: ago(20),
+            more: {'reminder_last_sent': ago(2).toIso()},
+          ),
           invoice('2', due: ago(9)),
         ],
+        change: (i) => i.having(invoiceSends: {'2': ?second}),
+        day: day,
       );
-      expect(brief.lead!.oldest.id, '1');
-      expect(brief.lead!.toRemind.id, '2');
-      // One only just late does not keep them from resting.
-      final resting = briefOf(
-        invoices: [
-          reminded,
-          invoice('2', due: ago(1)),
-        ],
+      final row = at(monday).waiting.single;
+      expect(at(monday).remind.rows, isEmpty);
+      expect(row.waiting, BriefWaitReason.reminded);
+      expect(row.remindedOn, ago(2));
+      expect(row.backOn, ahead(5));
+      expect(row.amount, d('200'));
+      expect(at(ahead(4)).remind.rows, isEmpty);
+      // Back when the rest is over: that is the news, not the day the second
+      // one became late enough.
+      final back = at(ahead(5)).lead!;
+      expect(back.remindableSince, ahead(5));
+
+      // A queued one rests them too, and one that failed ends any rest.
+      expect(
+        at(monday, second: BriefSend.queued).waiting.single.waiting,
+        BriefWaitReason.queued,
       );
-      expect(resting.waiting.single.waiting, BriefWaitReason.reminded);
-      expect(resting.waiting.single.amount, d('200'));
+      final failed = at(monday, second: BriefSend.notSent).lead!;
+      expect(failed.send, BriefSend.notSent);
+      expect(failed.toRemind.id, '2');
     });
 
-    test('they are back when the first of them needs another', () {
+    test('they rest until seven days after the last reminder', () {
       final row = briefOf(
         invoices: [
           for (final (id, days) in [('1', 5), ('2', 1)])
@@ -301,7 +312,61 @@ void main() {
             ),
         ],
       ).waiting.single;
-      expect(row.backOn, ahead(2));
+      expect(row.backOn, ahead(6));
+    });
+
+    test('one only just late, or left to an automatic reminder, hides no other '
+        'that is late', () {
+      final late = invoice('2', due: ago(9));
+      final justLate = briefOf(
+        invoices: [
+          late,
+          invoice('1', due: ago(1)),
+        ],
+      ).lead!;
+      expect(justLate.toRemind.id, '2');
+      final automatic = briefOf(
+        invoices: [
+          late,
+          invoice(
+            '1',
+            due: ago(20),
+            more: {'next_send_date': ahead(1).toIso()},
+          ),
+        ],
+        change: (i) => i.having(remindersOn: true),
+      ).lead!;
+      expect(automatic.oldest.id, '1');
+      expect(automatic.toRemind.id, '2');
+    });
+
+    test('a reminder is never from a day still to come: the server keeps the '
+        "UTC one, in the Americas' evening already tomorrow", () {
+      for (final field in ['last_sent_date', 'reminder_last_sent']) {
+        final row = briefOf(
+          invoices: [
+            invoice('1', due: ago(20), more: {field: ahead(1).toIso()}),
+          ],
+        ).waiting.single;
+        expect(row.remindedOn, monday, reason: field);
+        expect(row.backOn, ahead(7), reason: field);
+      }
+    });
+
+    test('the day of a send of this device is its own, not the UTC one the '
+        'server gives the same one', () {
+      // Tells the two apart west of Greenwich only.
+      final sent = SentReminder(
+        template: 'reminder1',
+        at: DateTime.utc(2026, 12, 26, 2),
+      );
+      final row = briefOf(
+        invoices: [
+          invoice('1', due: ago(20), more: {'last_sent_date': '2026-12-26'}),
+        ],
+        change: (i) => i.having(sends: {'invoice:1': sent}),
+      ).waiting.single;
+      expect(row.remindedOn, sent.day);
     });
 
     test('an automatic reminder within three days is left to go out', () {

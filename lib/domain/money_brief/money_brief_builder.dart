@@ -54,7 +54,7 @@ class MoneyBriefRules {
   /// payment sent on the due date takes that long to arrive.
   final int graceDays;
 
-  /// How long an invoice is left alone after a reminder.
+  /// How long a client is left alone after a reminder, of whichever invoice.
   final int restDays;
 
   /// How near the server's own reminder has to be for a client to be left
@@ -184,12 +184,16 @@ typedef _Cover = ({BriefWaitReason reason, Date? until, Date? on});
 
 class _Builder {
   _Builder(this.inputs, this.day, this.rules)
-    : asOfDay = _dayOf(inputs.asOf ?? inputs.now);
+    : asOfDay = _dayOf(inputs.asOf ?? inputs.now),
+      _today = _dayOf(inputs.now);
 
   final MoneyBriefInputs inputs;
   final Date day;
   final MoneyBriefRules rules;
   final Date asOfDay;
+
+  /// The device's own day, which [day] may be days after.
+  final Date _today;
 
   late final Map<String, List<Invoice>> _openByClient = () {
     final out = <String, List<Invoice>>{};
@@ -320,8 +324,8 @@ class _Builder {
     for (final (:invoice, :since) in late) {
       final reminded = _remindedOn(invoice, since);
       final cover = _coverOf(invoice, since, reminded, client);
-      // One only just late neither keeps a client from resting nor makes them
-      // one to remind; it speaks for them only when there is nothing else.
+      // One only just late does not make a client one to remind, nor hides
+      // another that is; it speaks for them only when there is nothing else.
       if (cover == null) {
         // Since when it has needed a reminder.
         uncovered.add(
@@ -356,9 +360,27 @@ class _Builder {
     }
 
     final snoozedUntil = inputs.snoozes[clientId];
+    // The client rests, not the invoice: a reminder of any of them, sent or
+    // queued, covers them all, unless one did not get through.
+    final failed = late.any(
+      (l) => inputs.invoiceSends[l.invoice.id] == BriefSend.notSent,
+    );
+    final queued = covers.any((c) => c.reason == BriefWaitReason.queued);
+    final rests = [
+      for (final c in covers)
+        if (c.reason == BriefWaitReason.reminded) c,
+    ];
+    final lastReminder = _latest(invoices.map((i) => i.remindedOn));
     final _Cover? wait;
     if (snoozedUntil != null && day.compareTo(snoozedUntil) < 0) {
       wait = (reason: BriefWaitReason.snoozed, until: snoozedUntil, on: null);
+    } else if (failed) {
+      wait = null;
+    } else if (queued) {
+      wait = (reason: BriefWaitReason.queued, until: null, on: null);
+    } else if (rests.isNotEmpty) {
+      // Until the last one is over.
+      wait = rests.reduce((a, b) => b.until!.compareTo(a.until!) > 0 ? b : a);
     } else if (uncovered.isNotEmpty) {
       wait = null;
     } else if (covers.isEmpty) {
@@ -368,11 +390,8 @@ class _Builder {
         on: null,
       );
     } else {
-      // A queued one says so; else the first to need another says when.
-      wait = covers.reduce((a, b) {
-        if (a.until == null || b.until == null) return a.until == null ? a : b;
-        return b.until!.compareTo(a.until!) < 0 ? b : a;
-      });
+      // Automatic ones, all of them: the first to need another says when.
+      wait = covers.reduce((a, b) => b.until!.compareTo(a.until!) < 0 ? b : a);
     }
 
     Date? viewed;
@@ -381,7 +400,7 @@ class _Builder {
         viewed = _latest([viewed, localDayOf(i.viewedDate)]);
       }
     }
-    var reminded = _latest(invoices.map((i) => i.remindedOn));
+    var reminded = lastReminder;
     if (wait?.reason == BriefWaitReason.reminded) {
       // An automatic one that went out after the data was fetched included.
       reminded = _latest([reminded, wait!.on]);
@@ -436,6 +455,8 @@ class _Builder {
           ? null
           : _latest([
               uncovered.reduce((a, b) => b.compareTo(a) < 0 ? b : a),
+              // One that failed left them to remind, whatever went before it.
+              if (!failed) lastReminder?.addDays(rules.restDays),
               snoozedUntil,
             ]),
       callFirst:
@@ -459,12 +480,25 @@ class _Builder {
   /// automatic one (all that stamps `reminder_last_sent`), or an email sent by
   /// hand anywhere, which only moves `last_sent_date`.
   Date? _remindedOn(Invoice i, Date since) {
+    final own = inputs.sends['invoice:${i.id}'];
     final last = _latest([
-      inputs.sends['invoice:${i.id}']?.day,
-      i.reminderLastSent,
-      i.lastSentDate,
+      own?.day,
+      _sentOn(i.reminderLastSent, own),
+      _sentOn(i.lastSentDate, own),
     ]);
     return last != null && last.compareTo(since) > 0 ? last : null;
+  }
+
+  /// [server]'s day of an email as a day here. It keeps the UTC one, which in
+  /// the Americas is already tomorrow in the evening: that of this device's
+  /// [own] send is known, and no other is ever after today.
+  Date? _sentOn(Date? server, SentReminder? own) {
+    if (server == null) return null;
+    if (own != null) {
+      final utc = own.at.toUtc();
+      if (server == Date(utc.year, utc.month, utc.day)) return own.day;
+    }
+    return server.compareTo(_today) > 0 ? _today : server;
   }
 
   _Cover? _coverOf(Invoice i, Date since, Date? reminded, Client? client) {

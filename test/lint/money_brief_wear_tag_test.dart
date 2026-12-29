@@ -23,6 +23,14 @@ void main() {
     );
   });
 
+  // A session can end in the timer notification's drain, which has an engine and
+  // no activity: with the channel on the activity, the message stayed planned.
+  test('its channel comes with the engine, not with the activity', () {
+    String read(String name) => File('$phone/$name.kt').readAsStringSync();
+    expect(read('AppEngine'), contains('    MoneyBriefChannel(context, '));
+    expect(read('MainActivity'), isNot(contains('MoneyBriefChannel(this')));
+  });
+
   test('nothing else on the phone sets a bridge tag', () {
     final tagged = [
       for (final f in Directory(

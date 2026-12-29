@@ -84,7 +84,7 @@ rules:
   capped list, a fourth timer could never be mentioned.
 - **`brief` is who to remind today** (`docs/money-brief.md`): a count, their sum, two clients, and
   the counts due in 7 days and of quotes about to expire. It is written only while a Needs attention
-  widget is placed and only for a user who may open the brief; a widget without it draws
+  widget is placed and only for a user who may open the brief and send emails; without it a widget draws
   `attention`. It is left out while the late list isn't loaded, `exact: false` means "at least"
   (`3+`), and a count that isn't known is absent. No version bump. The watch projection has none
   of it.

@@ -24,8 +24,11 @@ class BriefWords {
       context.tr(key, params);
 
   /// `Zero` words nothing: a count is only said when there is one.
-  String count(String key, int n) =>
-      tr(n == 1 ? '${key}_one' : '${key}_many', {'count': '$n'});
+  /// With [more], there may be some the device doesn't have: `3+`.
+  String count(String key, int n, {bool more = false}) => tr(
+    n == 1 && !more ? '${key}_one' : '${key}_many',
+    {'count': more ? '$n+' : '$n'},
+  );
 
   /// Empty where the currency isn't known: never an amount in the wrong one.
   String money(Decimal amount, String? currencyId) => currencyId == null
@@ -74,6 +77,16 @@ class BriefWords {
 
   String toRemind(int n) =>
       n == 0 ? tr('brief_no_one') : count('brief_to_remind', n);
+
+  /// Over the list of [left] clients: who can't send a reminder is not asked
+  /// to, and reads how many invoices are late.
+  String headline(MoneyBrief b, int left) => b.mayRemind
+      ? toRemind(left)
+      : tr('past_due_count_label', {
+          'count': b.remind.known == BriefKnown.complete
+              ? '${b.lateInvoices}'
+              : '${b.lateInvoices}+',
+        });
 
   String late(int days) => lateText(context, days);
 
@@ -164,8 +177,11 @@ class BriefWords {
   String? quotesSoon(MoneyBrief b) {
     final soon = b.quotesSoon;
     if (soon.isEmpty) return null;
+    final more = b.quotes.known != BriefKnown.complete;
     if (soon.length > 1) {
-      return tr('brief_quotes_expire', {'count': '${soon.length}'});
+      return tr('brief_quotes_expire', {
+        'count': more ? '${soon.length}+' : '${soon.length}',
+      });
     }
     return tr('brief_quote_expires', {
       'when': day(soon.single.validUntil, bare: false),
@@ -179,17 +195,25 @@ class BriefWords {
     required bool names,
     String company = '',
   }) {
-    if (!m.hasNumbers) {
+    final b = m.brief;
+    final n = b.remind.count;
+    // With a quote alone there is no invoice to speak of; its own words say how
+    // old they are.
+    if (!m.hasNumbers && n > 0) {
       return (
         title: tr('brief_maybe_late'),
         body: tr('brief_open_for_numbers'),
       );
     }
-    final b = m.brief;
-    final n = b.remind.count;
     final quotes = quotesSoon(b);
     final lead = b.lead;
-    final title = n > 0 ? count('brief_to_remind', n) : quotes ?? '';
+    final title = n > 0
+        ? count(
+            'brief_to_remind',
+            n,
+            more: b.remind.known != BriefKnown.complete,
+          )
+        : quotes ?? '';
     final asOf = m.asOf;
     final body = [
       if (names && lead != null)

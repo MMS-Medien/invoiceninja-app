@@ -4,6 +4,7 @@ import android.content.Context
 import android.os.Looper
 import android.util.Log
 import com.invoiceninja.admin.homewidgets.HomeWidgetsChannel
+import com.invoiceninja.admin.moneybrief.MoneyBriefChannel
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.embedding.engine.dart.DartExecutor
 
@@ -84,6 +85,9 @@ object AppEngine {
     // Engine-scoped, not activity-scoped: a drain launch has no activity,
     // and both the snapshot's writes and the drain go through it.
     channel = HomeWidgetsChannel(context, e.dartExecutor.binaryMessenger)
+    // So is the money brief's morning message: a session can end in a drain,
+    // and has to take what is planned with it (docs/money-brief.md).
+    MoneyBriefChannel(context, e.dartExecutor.binaryMessenger)
     e.addEngineLifecycleListener(
         object : FlutterEngine.EngineLifecycleListener {
           override fun onPreEngineRestart() {}

@@ -19,9 +19,20 @@ void main() {
       );
     });
 
+    test('so is the Dashboard: the money brief is a page of its branch with no '
+        'row of its own, and Dashboard reopened it', () {
+      expect(
+        entersAtInitialLocation(const FixedBranch(FixedBranchKind.dashboard)),
+        isTrue,
+      );
+    });
+
     test('every other branch comes back where it was left', () {
       for (final kind in FixedBranchKind.values) {
-        if (kind == FixedBranchKind.outbox) continue;
+        if (kind == FixedBranchKind.outbox ||
+            kind == FixedBranchKind.dashboard) {
+          continue;
+        }
         expect(entersAtInitialLocation(FixedBranch(kind)), isFalse);
       }
       expect(

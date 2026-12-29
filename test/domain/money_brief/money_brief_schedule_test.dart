@@ -3,6 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:admin/data/models/domain/invoice.dart';
 import 'package:admin/data/models/domain/quote.dart';
 import 'package:admin/data/models/value/date.dart';
+import 'package:admin/domain/money_brief/money_brief.dart';
+import 'package:admin/domain/money_brief/money_brief_builder.dart';
 import 'package:admin/domain/money_brief/money_brief_memory.dart';
 import 'package:admin/domain/money_brief/money_brief_schedule.dart';
 
@@ -51,6 +53,30 @@ void main() {
   test('nothing to act on, nothing said: falling due is not', () {
     expect(plan(invoices: [invoice('1', due: ahead(1))]), hasLength(0));
     expect(plan(quotes: [quote('1', until: ahead(9))]), isEmpty);
+  });
+
+  test('a user who may not send emails is told nothing', () {
+    MoneyBrief at(Date day, {required bool mayRemind}) => buildMoneyBrief(
+      MoneyBriefInputs(
+        companyId: 'co',
+        asOf: noon,
+        now: noon,
+        invoices: BriefSource([invoice('1', due: ago(9))]),
+        quotes: BriefSource([quote('q', until: ahead(1))]),
+        mayRemind: mayRemind,
+      ),
+      day: day,
+      recordedFrom: day,
+    );
+    for (final may in [true, false]) {
+      final messages = planMoneyBrief(
+        prefs: on,
+        told: null,
+        now: monday7,
+        briefFor: (day) => at(day, mayRemind: may),
+      );
+      expect(messages.isNotEmpty, may);
+    }
   });
 
   test('later days speak only of what is new on them, without numbers', () {

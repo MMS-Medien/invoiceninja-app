@@ -505,8 +505,14 @@ class MoneyBrief {
       if (q.daysLeft <= quotesSoonDays) q,
   ];
 
-  /// Whether the morning message has anything to say.
-  bool get needsAction => remind.rows.isNotEmpty || quotesSoon.isNotEmpty;
+  /// Whether the morning message has anything to say: never to a user who
+  /// can't send the reminders it asks for.
+  bool get needsAction =>
+      mayRemind && (remind.rows.isNotEmpty || quotesSoon.isNotEmpty);
+
+  /// How many invoices are late, [waiting] clients' included.
+  int get lateInvoices =>
+      [...remind.rows, ...waiting].fold(0, (n, r) => n + r.invoices.length);
 
   /// What the morning message would be about, one key each: a client from the
   /// day they became one to remind, and a quote about to expire. A key already
