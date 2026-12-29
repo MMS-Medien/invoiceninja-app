@@ -4985,5 +4985,6 @@
   "expense_split_pending": "Ihre Aufteilung ist noch nicht erstellt. Speichern erstellt eine einzige Ausgabe.",
   "expense_split_vendor_emails": "Der Lieferant erhält für jede Ausgabe eine eigene E-Mail.",
   "project_has_no_open_tasks": "Keine offenen Aufgaben mehr in :project",
-  "outbox_email_quota": "Sie haben das heutige E-Mail-Limit erreicht. Versuchen Sie es erneut, sobald es zurückgesetzt wurde."
+  "outbox_email_quota": "Sie haben das heutige E-Mail-Limit erreicht. Versuchen Sie es erneut, sobald es zurückgesetzt wurde.",
+  "webhook_signing_key": "Webhook-Signaturschlüssel"
 }

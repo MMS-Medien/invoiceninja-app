@@ -4934,5 +4934,6 @@
   "expense_split_pending": "A felosztás még nem készült el. A mentés egyetlen kiadást hoz létre.",
   "expense_split_vendor_emails": "A beszállító minden kiadásról külön e-mailt kap.",
   "project_has_no_open_tasks": "Nincs több nyitott feladat itt: :project",
-  "outbox_email_quota": "Elérte a mai e-mail-korlátot. Próbálja újra, miután a korlát visszaállt."
+  "outbox_email_quota": "Elérte a mai e-mail-korlátot. Próbálja újra, miután a korlát visszaállt.",
+  "webhook_signing_key": "Webhook aláírókulcsa"
 }

@@ -4991,5 +4991,6 @@
   "expense_split_pending": "Your split is not created yet. Save makes one expense.",
   "expense_split_vendor_emails": "The vendor will be emailed once for each expense.",
   "project_has_no_open_tasks": "No open tasks left in :project",
-  "outbox_email_quota": "You've reached today's email limit. Try again after it resets."
+  "outbox_email_quota": "You've reached today's email limit. Try again after it resets.",
+  "webhook_signing_key": "Webhook Signing Key"
 }

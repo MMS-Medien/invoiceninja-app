@@ -737,6 +737,9 @@ bool _peppolStatusShown(SettingsSearchScope? scope) =>
 bool _documentsPublicByDefaultShown(SettingsSearchScope? scope) =>
     scope?.supportsDocumentsPublicByDefault ?? true;
 
+bool _mailWebhooksShown(SettingsSearchScope? scope) =>
+    scope?.supportsMailWebhooks ?? true;
+
 bool _optionalQuoteItemsShown(SettingsSearchScope? scope) =>
     scope?.supportsOptionalQuoteItems ?? true;
 
@@ -1374,7 +1377,13 @@ const kSettingsSearchCatalog = <String, List<SettingsSearchTab>>{
     ),
   ],
   'e_invoice': [SettingsSearchTab('', kEInvoiceSearchKeys)],
-  'email_settings': [SettingsSearchTab('', kEmailSettingsSearchKeys)],
+  'email_settings': [
+    SettingsSearchTab(
+      '',
+      kEmailSettingsSearchKeys,
+      keyGates: {'webhook_signing_key': _mailWebhooksShown},
+    ),
+  ],
   'templates_and_reminders': [
     SettingsSearchTab('', kTemplatesRemindersSearchKeys),
   ],
@@ -1540,6 +1549,7 @@ class SettingsSearchScope {
     this.showsChromeExtension = true,
     this.supportsDocumentsPublicByDefault = true,
     this.supportsOptionalQuoteItems = true,
+    this.supportsMailWebhooks = true,
     this.supportsDefaultTaskDescriptionOverride = true,
     this.supportsFileNamePatterns = true,
     this.activeGatewayCount,
@@ -1582,6 +1592,11 @@ class SettingsSearchScope {
       supportsDocumentsPublicByDefault: documentsPublicByDefaultSupportedOn(
         serverVersion,
         isHosted: session?.isHosted ?? false,
+      ),
+      // As Email Settings shows the fields.
+      supportsMailWebhooks: ServerFeatures.supportsReleased(
+        serverVersion,
+        ServerFeatures.mailWebhooks,
       ),
       // As Workflow Settings → Quotes shows the switch.
       supportsOptionalQuoteItems: optionalQuoteItemsSettingSupported(
@@ -1690,6 +1705,10 @@ class SettingsSearchScope {
   /// Whether Workflow Settings → Quotes shows "Optional items on quotes"
   /// (`optionalQuoteItemsSettingSupported`).
   final bool supportsOptionalQuoteItems;
+
+  /// Email Settings shows the Webhook Signing Key fields
+  /// ([ServerFeatures.mailWebhooks]).
+  final bool supportsMailWebhooks;
 
   /// Whether the server keeps a client's or a group's
   /// `default_task_description`, the one case Task Settings shows the field

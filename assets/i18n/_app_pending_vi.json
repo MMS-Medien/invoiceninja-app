@@ -4858,5 +4858,6 @@
   "expense_split_pending": "Phần chia chưa được tạo. Lưu sẽ tạo một chi phí duy nhất.",
   "expense_split_vendor_emails": "Nhà cung cấp sẽ nhận một email cho mỗi chi phí.",
   "project_has_no_open_tasks": "Không còn công việc nào đang mở trong :project",
-  "outbox_email_quota": "Bạn đã đạt giới hạn email hôm nay. Hãy thử lại sau khi giới hạn được đặt lại."
+  "outbox_email_quota": "Bạn đã đạt giới hạn email hôm nay. Hãy thử lại sau khi giới hạn được đặt lại.",
+  "webhook_signing_key": "Khóa ký webhook"
 }

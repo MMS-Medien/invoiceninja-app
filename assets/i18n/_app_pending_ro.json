@@ -4969,5 +4969,6 @@
   "expense_split_pending": "Împărțirea nu a fost încă creată. Salvarea creează o singură cheltuială.",
   "expense_split_vendor_emails": "Furnizorul va primi câte un e-mail pentru fiecare cheltuială.",
   "project_has_no_open_tasks": "Nu mai există sarcini deschise în :project",
-  "outbox_email_quota": "Ați atins limita de e-mailuri de azi. Încercați din nou după ce se resetează."
+  "outbox_email_quota": "Ați atins limita de e-mailuri de azi. Încercați din nou după ce se resetează.",
+  "webhook_signing_key": "Cheie de semnare webhook"
 }

@@ -4896,5 +4896,6 @@
   "expense_split_pending": "Jaotus ei ole veel loodud. Salvestamine loob ühe kulu.",
   "expense_split_vendor_emails": "Tarnija saab iga kulu kohta eraldi e-kirja.",
   "project_has_no_open_tasks": "Projektis :project pole enam avatud ülesandeid",
-  "outbox_email_quota": "Olete jõudnud tänase e-kirjade limiidini. Proovige uuesti pärast selle lähtestumist."
+  "outbox_email_quota": "Olete jõudnud tänase e-kirjade limiidini. Proovige uuesti pärast selle lähtestumist.",
+  "webhook_signing_key": "Webhooki allkirjastamisvõti"
 }

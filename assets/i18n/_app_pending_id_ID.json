@@ -4908,5 +4908,6 @@
   "expense_split_pending": "Pembagian belum dibuat. Simpan membuat satu pengeluaran.",
   "expense_split_vendor_emails": "Vendor akan menerima satu email untuk setiap pengeluaran.",
   "project_has_no_open_tasks": "Tidak ada tugas terbuka yang tersisa di :project",
-  "outbox_email_quota": "Anda telah mencapai batas email hari ini. Coba lagi setelah batas ini direset."
+  "outbox_email_quota": "Anda telah mencapai batas email hari ini. Coba lagi setelah batas ini direset.",
+  "webhook_signing_key": "Kunci Penandatanganan Webhook"
 }

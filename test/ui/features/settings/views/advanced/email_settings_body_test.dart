@@ -15,6 +15,7 @@ import 'package:admin/ui/features/settings/state/settings_level_controller.dart'
 import 'package:admin/ui/features/settings/view_models/settings_draft_view_model.dart';
 import 'package:admin/ui/features/settings/views/advanced/email_settings/email_settings_body.dart';
 import 'package:admin/ui/features/settings/views/advanced/email_settings/widgets/smtp_mail_driver_card.dart';
+import 'package:admin/ui/features/settings/widgets/overridable_text_field.dart';
 
 import '../../../../../_localization_helper.dart';
 
@@ -83,8 +84,11 @@ class _FakeAuth implements AuthRepository {
 }
 
 class _FakeServices implements Services {
-  _FakeServices({required this.auth, UserRepository? user})
-    : user = user ?? _FakeUserRepo();
+  _FakeServices({required this.auth, UserRepository? user, String? version})
+    : user = user ?? _FakeUserRepo(),
+      serverVersion = ValueNotifier(version);
+  @override
+  final ValueNotifier<String?> serverVersion;
   @override
   final AuthRepository auth;
   @override
@@ -175,6 +179,8 @@ void main() {
       Company company = const Company(id: 'co-A'),
       Size viewport = const Size(900, 2600),
       CompanySettings? settings,
+      String? serverVersion,
+      String? mailWebhooksFrom,
     }) async {
       tester.view.physicalSize = viewport;
       tester.view.devicePixelRatio = 1.0;
@@ -194,14 +200,17 @@ void main() {
             body: MultiProvider(
               providers: [
                 Provider<Services>.value(
-                  value: _FakeServices(auth: _FakeAuth(ValueNotifier(session))),
+                  value: _FakeServices(
+                    auth: _FakeAuth(ValueNotifier(session)),
+                    version: serverVersion,
+                  ),
                 ),
                 ChangeNotifierProvider<SettingsLevelController>.value(
                   value: SettingsLevelController(),
                 ),
                 ChangeNotifierProvider<SettingsDraftHost>.value(value: host),
               ],
-              child: const EmailSettingsBody(),
+              child: EmailSettingsBody(mailWebhooksFrom: mailWebhooksFrom),
             ),
           ),
         ),
@@ -267,6 +276,72 @@ void main() {
       expect(find.text('Microsoft'), findsOneWidget);
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pump();
+    });
+
+    // The company's own Postmark or Mailgun reports deliveries and bounces
+    // back only to a server that takes the company's key in the URL.
+    for (final provider in const ['postmark', 'mailgun']) {
+      testWidgets('$provider takes a webhook URL and signing key once the '
+          'server has them', (tester) async {
+        final apiKey = '${provider}_webhook_signing_key';
+        final field = find.byWidgetPredicate(
+          (w) => w is OverridableTextField && w.apiKey == apiKey,
+        );
+        Future<_FakeHost> pump({String? version, String? from}) async {
+          await tester.pumpWidget(const SizedBox.shrink());
+          await tester.pump();
+          return pumpBody(
+            tester,
+            session: _session(isHosted: false),
+            method: 'client_$provider',
+            serverVersion: version,
+            mailWebhooksFrom: from,
+            company: const Company(id: 'co-A', companyKey: 'key-1'),
+          );
+        }
+
+        // No release yet, then one before it.
+        await pump(version: '5.99.0');
+        expect(field, findsNothing);
+        expect(find.text('Webhook URL'), findsNothing);
+        await pump(version: '5.14.2', from: '5.14.3');
+        expect(field, findsNothing);
+
+        final host = await pump(version: '5.14.3', from: '5.14.3');
+        expect(
+          find.text('https://example.test/api/v1/${provider}_webhook/key-1'),
+          findsOneWidget,
+        );
+        expect(field, findsOneWidget);
+        await tester.enterText(
+          find.descendant(of: field, matching: find.byType(TextField)),
+          'sign-1',
+        );
+        await tester.pump();
+        expect(host.settings.toJson()[apiKey], 'sign-1');
+        expect(tester.takeException(), isNull);
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pump();
+      });
+    }
+
+    test('the webhook URL waits for the company key', () {
+      expect(
+        mailWebhookUrl(
+          provider: 'mailgun',
+          baseUrl: 'https://in.example/api/v1/',
+          companyKey: 'k',
+        ),
+        'https://in.example/api/v1/mailgun_webhook/k',
+      );
+      expect(
+        mailWebhookUrl(
+          provider: 'mailgun',
+          baseUrl: 'https://in.example',
+          companyKey: '',
+        ),
+        isNull,
+      );
     });
 
     // The $body chip and the (gallery) share link share one row; the chip

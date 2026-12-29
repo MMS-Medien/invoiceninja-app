@@ -192,6 +192,18 @@ class ServerFeatures {
   /// reported version reaches this release.
   static const String fileNamePatterns = '5.14.2';
 
+  /// `settings.postmark_webhook_signing_key` / `mailgun_webhook_signing_key`
+  /// and the company's own webhook URL, so its own Postmark or Mailgun can
+  /// report deliveries and bounces back.
+  ///
+  /// Null until the release is known: 5.14.2 stores the two settings
+  /// (`65946db5e9`), but its webhook routes take no company key and read
+  /// neither, so there a key does nothing and the URL is a 404. Set it to the
+  /// first release with `mailgun_webhook/{company_key?}` in `routes/api.php`.
+  ///
+  /// **Not exempt on hosted**, like [defaultTaskDescriptionOverride].
+  static const String? mailWebhooks = null;
+
   /// `POST /charts/project_analytics/{id}` and `/charts/project_burnup/{id}`
   /// (`0f649ea6dc`). Before it, the project's Analytics tab has nothing to ask.
   static const String projectAnalytics = '5.13.27';

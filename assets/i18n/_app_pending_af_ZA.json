@@ -4908,5 +4908,6 @@
   "expense_split_pending": "Jou verdeling is nog nie geskep nie. Stoor maak een uitgawe.",
   "expense_split_vendor_emails": "Die verskaffer sal een e-pos vir elke uitgawe kry.",
   "project_has_no_open_tasks": "Geen oop take oor in :project nie",
-  "outbox_email_quota": "Jy het vandag se e-poslimiet bereik. Probeer weer nadat dit herstel is."
+  "outbox_email_quota": "Jy het vandag se e-poslimiet bereik. Probeer weer nadat dit herstel is.",
+  "webhook_signing_key": "Webhook-ondertekeningsleutel"
 }

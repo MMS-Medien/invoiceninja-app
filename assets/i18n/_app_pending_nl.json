@@ -4984,5 +4984,6 @@
   "expense_split_pending": "Uw splitsing is nog niet aangemaakt. Opslaan maakt één uitgave.",
   "expense_split_vendor_emails": "De leverancier krijgt voor elke uitgave een aparte e-mail.",
   "project_has_no_open_tasks": "Geen openstaande taken meer in :project",
-  "outbox_email_quota": "U heeft de e-maillimiet van vandaag bereikt. Probeer het opnieuw nadat deze is gereset."
+  "outbox_email_quota": "U heeft de e-maillimiet van vandaag bereikt. Probeer het opnieuw nadat deze is gereset.",
+  "webhook_signing_key": "Ondertekeningssleutel voor webhook"
 }

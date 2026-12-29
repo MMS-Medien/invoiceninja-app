@@ -4991,5 +4991,6 @@
   "expense_split_pending": "Ndarja nuk është krijuar ende. Ruajtja krijon një shpenzim të vetëm.",
   "expense_split_vendor_emails": "Kompania do të marrë një email për çdo shpenzim.",
   "project_has_no_open_tasks": "Nuk ka më detyra të hapura në :project",
-  "outbox_email_quota": "Ke arritur kufirin e sotëm të emaileve. Provoni përsëri pasi të rivendoset."
+  "outbox_email_quota": "Ke arritur kufirin e sotëm të emaileve. Provoni përsëri pasi të rivendoset.",
+  "webhook_signing_key": "Çelësi i nënshkrimit të webhook-ut"
 }

@@ -4862,5 +4862,6 @@
   "expense_split_pending": "La répartition n'est pas encore créée. Enregistrer crée une seule dépense.",
   "expense_split_vendor_emails": "Le fournisseur recevra un courriel pour chaque dépense.",
   "project_has_no_open_tasks": "Plus aucune tâche ouverte dans :project",
-  "outbox_email_quota": "Vous avez atteint la limite de courriels du jour. Réessayez une fois qu'elle aura été réinitialisée."
+  "outbox_email_quota": "Vous avez atteint la limite de courriels du jour. Réessayez une fois qu'elle aura été réinitialisée.",
+  "webhook_signing_key": "Clé de signature du webhook"
 }

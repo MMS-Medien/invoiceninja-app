@@ -4896,5 +4896,6 @@
   "expense_split_pending": "Rozdelenie ešte nie je vytvorené. Uložením vznikne jeden výdavok.",
   "expense_split_vendor_emails": "Dodávateľ dostane e-mail za každý výdavok zvlášť.",
   "project_has_no_open_tasks": "V projekte :project nezostali žiadne otvorené úlohy",
-  "outbox_email_quota": "Dosiahli ste dnešný limit e-mailov. Skúste to znova, keď sa obnoví."
+  "outbox_email_quota": "Dosiahli ste dnešný limit e-mailov. Skúste to znova, keď sa obnoví.",
+  "webhook_signing_key": "Podpisový kľúč webhooku"
 }

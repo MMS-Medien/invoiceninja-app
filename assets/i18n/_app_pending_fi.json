@@ -4899,5 +4899,6 @@
   "expense_split_pending": "Jakoa ei ole vielä luotu. Tallennus luo yhden kulun.",
   "expense_split_vendor_emails": "Kauppias saa sähköpostin jokaisesta kulusta erikseen.",
   "project_has_no_open_tasks": "Projektissa :project ei ole enää avoimia tehtäviä",
-  "outbox_email_quota": "Olet saavuttanut tämän päivän sähköpostirajan. Yritä uudelleen, kun raja on nollautunut."
+  "outbox_email_quota": "Olet saavuttanut tämän päivän sähköpostirajan. Yritä uudelleen, kun raja on nollautunut.",
+  "webhook_signing_key": "Webhookin allekirjoitusavain"
 }

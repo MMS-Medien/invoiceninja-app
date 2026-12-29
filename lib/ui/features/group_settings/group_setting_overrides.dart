@@ -686,8 +686,18 @@ const Map<String, SettingOverrideSpec> kSettingOverrideSpecs = {
     'email_settings',
     OverrideValueKind.secret,
   ),
+  'postmark_webhook_signing_key': SettingOverrideSpec(
+    'webhook_signing_key',
+    'email_settings',
+    OverrideValueKind.secret,
+  ),
   'mailgun_secret': SettingOverrideSpec(
     'api_key',
+    'email_settings',
+    OverrideValueKind.secret,
+  ),
+  'mailgun_webhook_signing_key': SettingOverrideSpec(
+    'webhook_signing_key',
     'email_settings',
     OverrideValueKind.secret,
   ),

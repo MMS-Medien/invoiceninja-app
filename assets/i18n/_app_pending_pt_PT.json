@@ -4897,5 +4897,6 @@
   "expense_split_pending": "A divisão ainda não foi criada. Guardar cria uma única despesa.",
   "expense_split_vendor_emails": "O fornecedor receberá um e-mail por cada despesa.",
   "project_has_no_open_tasks": "Não restam tarefas abertas em :project",
-  "outbox_email_quota": "Atingiu o limite de e-mails de hoje. Tente novamente depois de este ser reposto."
+  "outbox_email_quota": "Atingiu o limite de e-mails de hoje. Tente novamente depois de este ser reposto.",
+  "webhook_signing_key": "Chave de assinatura do webhook"
 }

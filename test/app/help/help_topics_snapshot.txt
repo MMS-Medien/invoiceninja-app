@@ -696,6 +696,7 @@ settings.email_settings.show_email_footer
 settings.email_settings.topic_arn
 settings.email_settings.username
 settings.email_settings.verify_peer
+settings.email_settings.webhook_signing_key
 settings.expense_categories
 settings.expense_categories.edit
 settings.expense_categories.new

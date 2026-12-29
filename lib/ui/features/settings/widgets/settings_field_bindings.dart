@@ -890,9 +890,17 @@ final Map<String, SettingsBinding> _bindings = <String, SettingsBinding>{
     read: (s) => s.postmarkSecret,
     write: (s, v) => s.copyWith(postmarkSecret: v),
   ),
+  'postmark_webhook_signing_key': (
+    read: (s) => s.postmarkWebhookSigningKey,
+    write: (s, v) => s.copyWith(postmarkWebhookSigningKey: v),
+  ),
   'mailgun_secret': (
     read: (s) => s.mailgunSecret,
     write: (s, v) => s.copyWith(mailgunSecret: v),
+  ),
+  'mailgun_webhook_signing_key': (
+    read: (s) => s.mailgunWebhookSigningKey,
+    write: (s, v) => s.copyWith(mailgunWebhookSigningKey: v),
   ),
   'mailgun_domain': (
     read: (s) => s.mailgunDomain,

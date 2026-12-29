@@ -4937,5 +4937,6 @@
   "expense_split_pending": "Padalijimas dar nesukurtas. Įrašius bus sukurtos vienos išlaidos.",
   "expense_split_vendor_emails": "Tiekėjas gaus po vieną el. laišką dėl kiekvienų išlaidų.",
   "project_has_no_open_tasks": "Projekte :project neliko atvirų užduočių",
-  "outbox_email_quota": "Pasiekėte šiandienos el. laiškų limitą. Bandykite dar kartą, kai jis bus atnaujintas."
+  "outbox_email_quota": "Pasiekėte šiandienos el. laiškų limitą. Bandykite dar kartą, kai jis bus atnaujintas.",
+  "webhook_signing_key": "„Webhook“ pasirašymo raktas"
 }

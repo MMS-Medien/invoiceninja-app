@@ -4967,5 +4967,6 @@
   "expense_split_pending": "Uppdelningen är inte skapad ännu. Spara skapar en enda utgift.",
   "expense_split_vendor_emails": "Leverantören får ett mejl för varje utgift.",
   "project_has_no_open_tasks": "Inga öppna uppgifter kvar i :project",
-  "outbox_email_quota": "Du har nått dagens e-postgräns. Försök igen när den har återställts."
+  "outbox_email_quota": "Du har nått dagens e-postgräns. Försök igen när den har återställts.",
+  "webhook_signing_key": "Signeringsnyckel för webhook"
 }

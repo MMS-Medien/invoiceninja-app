@@ -173,7 +173,11 @@ abstract class CompanySettingsApi with _$CompanySettingsApi {
 
     // Mail service secrets
     @JsonKey(name: 'postmark_secret') String? postmarkSecret,
+    @JsonKey(name: 'postmark_webhook_signing_key')
+    String? postmarkWebhookSigningKey,
     @JsonKey(name: 'mailgun_secret') String? mailgunSecret,
+    @JsonKey(name: 'mailgun_webhook_signing_key')
+    String? mailgunWebhookSigningKey,
     @JsonKey(name: 'mailgun_domain') String? mailgunDomain,
     @JsonKey(name: 'mailgun_endpoint') String? mailgunEndpoint,
     @JsonKey(name: 'brevo_secret') String? brevoSecret,

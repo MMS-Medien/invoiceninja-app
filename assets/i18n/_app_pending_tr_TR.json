@@ -4992,5 +4992,6 @@
   "expense_split_pending": "Bölme henüz oluşturulmadı. Kaydet tek bir gider oluşturur.",
   "expense_split_vendor_emails": "Tedarikçi her gider için ayrı bir e-posta alacak.",
   "project_has_no_open_tasks": ":project içinde açık görev kalmadı",
-  "outbox_email_quota": "Bugünkü e-posta sınırına ulaştınız. Sınır sıfırlandıktan sonra yeniden deneyin."
+  "outbox_email_quota": "Bugünkü e-posta sınırına ulaştınız. Sınır sıfırlandıktan sonra yeniden deneyin.",
+  "webhook_signing_key": "Webhook İmzalama Anahtarı"
 }

@@ -4,9 +4,11 @@ import 'package:provider/provider.dart';
 import 'package:admin/app/design_tokens.dart';
 import 'package:admin/app/env.dart';
 import 'package:admin/app/services.dart';
+import 'package:admin/app/version.dart';
 import 'package:admin/domain/gallery/gallery_share.dart';
 import 'package:admin/domain/gallery/gallery_links.dart';
 import 'package:admin/l10n/localization.dart';
+import 'package:admin/ui/core/widgets/copy_value_row.dart';
 import 'package:admin/ui/features/gallery/widgets/gallery_links.dart';
 import 'package:admin/ui/features/settings/state/settings_level_controller.dart';
 import 'package:admin/ui/features/settings/view_models/settings_draft_view_model.dart';
@@ -22,6 +24,7 @@ import 'package:admin/ui/features/settings/widgets/overridable_switch_field.dart
 import 'package:admin/ui/features/settings/widgets/overridable_text_field.dart';
 import 'package:admin/ui/features/settings/widgets/segmented_choice_field.dart';
 import 'package:admin/ui/features/settings/widgets/settings_form_shell.dart';
+import 'package:admin/utils/formatting.dart';
 
 /// Field labels exposed by the in-app settings search for the Email Settings
 /// page. Keep in sync with `kSettingsSearchCatalog['email_settings']` —
@@ -36,6 +39,7 @@ const kEmailSettingsSearchKeys = <String>[
   'secret',
   'domain',
   'endpoint',
+  'webhook_signing_key',
   'secret_key',
   'access_key',
   'region',
@@ -65,6 +69,18 @@ const kEmailSettingsSearchKeys = <String>[
   'attach_ubl',
 ];
 
+/// Where the company's own Mailgun or Postmark ([provider]) posts its
+/// deliveries and bounces: `{server}/api/v1/{provider}_webhook/{company_key}`.
+/// Null until the company's key is known.
+@visibleForTesting
+String? mailWebhookUrl({
+  required String provider,
+  required String baseUrl,
+  required String companyKey,
+}) => baseUrl.isEmpty || companyKey.isEmpty
+    ? null
+    : '${cleanApiUrl(baseUrl)}/api/v1/${provider}_webhook/$companyKey';
+
 /// Body for Settings → Email Settings. Mounted by [EmailSettingsScreen]
 /// inside [CascadeSettingsScaffold] — the scaffold owns the cascade VM and
 /// provides it via Provider.
@@ -81,7 +97,13 @@ const kEmailSettingsSearchKeys = <String>[
 ///     style is `custom`.
 ///   * Section 5 — Attachments: three overridable switches.
 class EmailSettingsBody extends StatelessWidget {
-  const EmailSettingsBody({super.key});
+  const EmailSettingsBody({
+    super.key,
+    @visibleForTesting this.mailWebhooksFrom = ServerFeatures.mailWebhooks,
+  });
+
+  /// The server release the webhook fields show from; null hides them.
+  final String? mailWebhooksFrom;
 
   @override
   Widget build(BuildContext context) {
@@ -384,7 +406,53 @@ class EmailSettingsBody extends StatelessWidget {
 
   // ── Conditional provider config sections ───────────────────────────────
 
-  static List<Widget> _providerConfigSections(
+  /// What the company's own Mailgun or Postmark needs to report deliveries
+  /// and bounces back: the address to give it, and the key that proves a call
+  /// is its own. Nothing on a server without them ([mailWebhooksFrom]).
+  List<Widget> _webhookFields(
+    BuildContext context, {
+    required String provider,
+  }) {
+    final services = context.read<Services>();
+    if (!ServerFeatures.supportsReleased(
+      services.serverVersion.value,
+      mailWebhooksFrom,
+    )) {
+      return const [];
+    }
+    final url = mailWebhookUrl(
+      provider: provider,
+      baseUrl: services.auth.session.value?.baseUrl ?? '',
+      companyKey:
+          context.watch<SettingsDraftHost>().companyContext?.companyKey ?? '',
+    );
+    return [
+      if (url != null)
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              context.tr('webhook_url'),
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color: context.inTheme.ink2,
+              ),
+            ),
+            CopyValueRow(value: url),
+          ],
+        ),
+      OverridableTextField(
+        label: context.tr('webhook_signing_key'),
+        apiKey: '${provider}_webhook_signing_key',
+        obscureToggle: true,
+        // Stored service credential, like the key above.
+        keyboardType: TextInputType.visiblePassword,
+      ),
+    ];
+  }
+
+  List<Widget> _providerConfigSections(
     BuildContext context, {
     required String method,
     required bool isCompanyScope,
@@ -438,6 +506,7 @@ class EmailSettingsBody extends StatelessWidget {
               // keyboard hardened, autofillHints deliberately unset.
               keyboardType: TextInputType.visiblePassword,
             ),
+            ..._webhookFields(context, provider: 'postmark'),
             ...checkTail,
           ],
         ),
@@ -480,6 +549,7 @@ class EmailSettingsBody extends StatelessWidget {
               onChanged: (v) =>
                   host.updateSettings((s) => s.copyWith(mailgunEndpoint: v)),
             ),
+            ..._webhookFields(context, provider: 'mailgun'),
             ...checkTail,
           ],
         ),
