@@ -8,7 +8,7 @@ import 'package:http/http.dart' as http;
 import 'package:admin/app/services.dart';
 import 'package:admin/domain/money_brief/money_brief.dart';
 
-import '../../_support/record_screen_harness.dart' show seedUsd;
+import '../../_support/record_screen_harness.dart' show jsonOk, seedUsd;
 import '../../ui/features/money_brief/_brief_server.dart';
 import '../../ui/features/shell/_shell_test_helpers.dart';
 
@@ -194,5 +194,58 @@ void main() {
     final b = await brief(refresh: false);
     expect(b.remind.rows.first.clientId, 'harbor');
     expect(b.remind.rows.first.send, BriefSend.notSent);
+  });
+
+  test('a reminder one person sent rests the client on another\'s device too, '
+      'once last_sent_date is there: nothing of it is shared but the '
+      'invoice', () async {
+    // EmailController: an email sent by hand moves `last_sent_date` alone.
+    server.answer = (r) {
+      if (!r.url.path.endsWith('/emails')) return null;
+      final now = DateTime.now().toUtc();
+      final sent = {
+        ...server.late.first,
+        'last_sent_date': now.toIso8601String().substring(0, 19),
+        'updated_at': now.millisecondsSinceEpoch ~/ 1000,
+      };
+      server.late[0] = sent;
+      return jsonOk({'data': sent});
+    };
+    await open();
+    await cache(['i0142']);
+    expect((await brief()).lead!.clientId, 'harbor');
+
+    final other = await buildFixture(
+      companies: [
+        const FakeCompany(id: 'co1', name: 'Acme', settings: briefSettings),
+      ],
+      httpClient: server.client,
+    );
+    addTearDown(other.dispose);
+    final them = other.services;
+    await them.invoices.refreshByIds(companyId: 'co1', ids: ['i0142']);
+    await them.invoices.email(
+      companyId: 'co1',
+      id: 'i0142',
+      template: 'reminder1',
+    );
+    await them.sync.flushNow(companyId: 'co1');
+    expect(server.late.first['reminder_last_sent'], isNull);
+
+    // Not fetched again yet: this device can't know.
+    expect((await brief(refresh: false)).lead!.clientId, 'harbor');
+
+    void rests(MoneyBrief b) {
+      expect(services.moneyBrief.sent.value, isEmpty);
+      expect(b.remind.rows.map((r) => r.clientId), isNot(contains('harbor')));
+      final row = b.waiting.firstWhere((r) => r.clientId == 'harbor');
+      expect(row.waiting, BriefWaitReason.reminded);
+      expect(row.send, BriefSend.none);
+    }
+
+    // The invoice alone, as a `/refresh` brings it, then the list as well.
+    await cache(['i0142']);
+    rests(await brief(refresh: false));
+    rests(await brief());
   });
 }
