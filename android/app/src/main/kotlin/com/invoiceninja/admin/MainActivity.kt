@@ -161,6 +161,8 @@ class MainActivity : FlutterFragmentActivity() {
     // live on the engine itself (AppEngine), since a drain has no activity.
     // The timer notification's permission and settings need this activity.
     timerNotificationChannel = TimerNotificationChannel(this, messenger)
+    // The daily money brief's morning message (docs/money-brief.md).
+    com.invoiceninja.admin.moneybrief.MoneyBriefChannel(this, messenger)
     // Meetings to log, from the device's calendar (docs/device-meetings.md):
     // its permission prompt needs this activity.
     deviceCalendarChannel = com.invoiceninja.admin.calendar.DeviceCalendarChannel(this, messenger)

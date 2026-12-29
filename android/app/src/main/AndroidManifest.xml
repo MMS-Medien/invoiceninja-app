@@ -357,6 +357,16 @@
         <service
             android:name="com.google.android.gms.metadata.ModuleDependencies"
             tools:node="remove" />
+        <!-- The daily money brief's morning message (docs/money-brief.md): its
+             alarm, and setting it again after a reboot or an update. -->
+        <receiver
+            android:exported="false"
+            android:name=".moneybrief.MoneyBriefReceiver">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
         <!-- flutter_local_notifications: shows a scheduled reminder, puts the
              schedule back after a reboot or an update, and carries a
              notification's action buttons. -->

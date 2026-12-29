@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/timezone.dart' as tz;
 
@@ -46,6 +47,19 @@ class LocalNotifications {
     : _plugin = plugin ?? FlutterLocalNotificationsPlugin();
 
   final FlutterLocalNotificationsPlugin _plugin;
+
+  /// The money brief's message on Android (`MoneyBriefMessages`): the plugin
+  /// can't tag it for the watch, and the Wear OS app lets only that one of the
+  /// phone's notifications through (docs/watch-apps.md). Its tap is a link to
+  /// the brief, not a [responses] entry.
+  @visibleForTesting
+  static const briefChannel = MethodChannel('invoice_ninja/money_brief');
+
+  static bool _nativeBrief(LocalNotificationChannel channel) =>
+      channel == LocalNotificationChannel.moneyBrief && _isAndroid;
+
+  static bool get _isAndroid =>
+      !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
   final _responses = StreamController<LocalNotificationResponse>.broadcast();
   final Map<int, Timer> _held = {};
   bool _ready = false;
@@ -293,6 +307,21 @@ class LocalNotifications {
   }) async {
     await cancel(id);
     if (!_ready) return;
+    if (_nativeBrief(channel)) {
+      try {
+        await briefChannel.invokeMethod<void>('schedule', {
+          'id': id,
+          'at': at.millisecondsSinceEpoch,
+          'title': title,
+          'body': body,
+          'company': payload.substring(payload.indexOf(':') + 1),
+          'channelName': _briefChannelName,
+        });
+      } catch (e) {
+        debugPrint('Notification not scheduled: $e');
+      }
+      return;
+    }
     if (!schedulesWhileClosed) {
       _held.remove(id)?.cancel();
       final wait = at.difference(DateTime.now());
@@ -328,6 +357,13 @@ class LocalNotifications {
 
   Future<void> cancel(int id) async {
     _held.remove(id)?.cancel();
+    if (_isAndroid) {
+      try {
+        await briefChannel.invokeMethod<void>('cancel', {'id': id});
+      } catch (_) {
+        // No native side (a test).
+      }
+    }
     // Before the start as well: what an earlier run scheduled is still there.
     try {
       await _plugin.cancel(id: id);

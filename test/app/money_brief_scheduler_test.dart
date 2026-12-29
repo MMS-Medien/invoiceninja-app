@@ -47,6 +47,7 @@ class _Notifications extends Fake implements LocalNotifications {
 }
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   late BriefServer server;
   late ShellFixture fixture;
   late Services services;
@@ -189,6 +190,36 @@ void main() {
     await scheduler.idle;
     expect(notifications.planned, isEmpty);
   });
+
+  // A refused token at launch ends the session before the shell is up.
+  for (final data in LocalDataPolicy.values) {
+    test('a session that ends with no shell up takes away what an earlier run '
+        'planned ($data)', () async {
+      await services.moneyBrief.setPrefs(
+        services.moneyBrief.prefs.copyWith(on: true),
+      );
+      services.moneyBriefScheduler = null;
+      final cancelled = <Object?>[];
+      final messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(LocalNotifications.briefChannel, (
+        call,
+      ) async {
+        if (call.method == 'cancel') {
+          cancelled.add((call.arguments as Map)['id']);
+        }
+        return null;
+      });
+      addTearDown(
+        () => messenger.setMockMethodCallHandler(
+          LocalNotifications.briefChannel,
+          null,
+        ),
+      );
+      await services.auth.logout(data: data);
+      expect(cancelled, MoneyBriefScheduler.ids);
+    });
+  }
 
   test('a reminder this device sent is noted when it lands; another email '
       'is not', () async {

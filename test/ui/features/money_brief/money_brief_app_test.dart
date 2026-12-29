@@ -16,6 +16,7 @@ import 'package:admin/app/nav_history_controller.dart';
 import 'package:admin/app/router.dart';
 import 'package:admin/app/services.dart';
 import 'package:admin/app/theme.dart';
+import 'package:admin/data/services/local_notifications.dart';
 import 'package:admin/ui/features/money_brief/views/money_brief_screen.dart';
 import 'package:admin/ui/features/shell/widgets/command_palette.dart';
 
@@ -75,23 +76,19 @@ void main() {
     addTearDown(tester.view.reset);
     platform = [];
     AndroidFlutterLocalNotificationsPlugin.registerWith();
-    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (
-      call,
-    ) async {
-      platform.add(call);
-      return switch (call.method) {
-        'initialize' ||
-        'areNotificationsEnabled' ||
-        'requestNotificationsPermission' => true,
-        _ => null,
-      };
-    });
-    addTearDown(
-      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-        channel,
-        null,
-      ),
-    );
+    for (final c in [channel, LocalNotifications.briefChannel]) {
+      final messenger = tester.binding.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(c, (call) async {
+        platform.add(call);
+        return switch (call.method) {
+          'initialize' ||
+          'areNotificationsEnabled' ||
+          'requestNotificationsPermission' => true,
+          _ => null,
+        };
+      });
+      addTearDown(() => messenger.setMockMethodCallHandler(c, null));
+    }
     late ShellFixture fixture;
     await tester.runAsync(() async {
       fixture = await buildFixture(
@@ -238,11 +235,12 @@ void main() {
         await app.settle();
       }
 
+      // The test's platform is Android, which posts it itself.
       Map<Object?, Object?> first() =>
           platform
                   .lastWhere(
                     (c) =>
-                        c.method == 'zonedSchedule' &&
+                        c.method == 'schedule' &&
                         (c.arguments as Map)['id'] == 7111,
                   )
                   .arguments
@@ -250,9 +248,8 @@ void main() {
       await replan();
       // 3 before eight in the morning, 4 for tomorrow's after it.
       expect(first()['title'], matches(r'^[34] clients to remind$'));
-      expect(first()['payload'], 'money_brief:co1');
+      expect(first()['company'], 'co1');
       expect('${first()['body']}', isNot(contains('Harbor')));
-      expect((first()['platformSpecifics'] as Map)['channelId'], 'money_brief');
 
       await app.services.moneyBrief.setPrefs(
         app.services.moneyBrief.prefs.copyWith(showDetails: true),

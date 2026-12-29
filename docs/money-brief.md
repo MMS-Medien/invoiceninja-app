@@ -61,6 +61,8 @@ The dashboard's needs-attention band counts an invoice whose deposit date has pa
 - It covers the company opened last. Its tap opens `/brief` through the guarded switch, after an unlock. On Android the tap's payload reaches the app only because `ReminderIntentExtras` lets it: `MainActivity` drops every other extra, and with it dropped the tap only opened the app.
 - Every session end cancels it, a 401 that keeps the data too.
 
+**On Android the app posts it itself (`MoneyBriefMessages`), not through the notifications plugin.** The Wear OS app turns off every notification of the phone's but the one tagged `money_brief` (`WearApp`), and `flutter_local_notifications` 22 and 23 can't set that tag. `LocalNotifications` sends this one channel's messages to `invoice_ninja/money_brief`; the alarm, the reboot and the tap (a link to `/brief`) are native, with no Flutter started. One missed while the phone was off shows only on its own day. Kept in preferences left out of the backups. On an Apple Watch the iPhone's message is mirrored by the system.
+
 `MoneyBriefScheduler.offered` is its own switch (not on the web); `kRemindersShipped` holds back the tracking reminders and is not read here.
 
 ## The widgets

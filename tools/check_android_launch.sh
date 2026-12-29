@@ -14,7 +14,8 @@
 #      drain service it starts, each into a cold process with no UI.
 #   3b. The reminders' boot receiver (flutter_local_notifications), as after
 #      an update, into a cold process: with nothing scheduled and with one
-#      reminder planted, whose alarm must come back.
+#      reminder planted, whose alarm must come back. Then the money brief's
+#      (docs/money-brief.md) the same way.
 #   3c. The Wear OS relay: its receiver given a junk and a signed-out command
 #      in a cold process, and the store build's Data Layer listener started
 #      (docs/watch-apps.md).
@@ -486,6 +487,34 @@ else
   fi
   sh_ am force-stop "$pkg" >/dev/null
   sh_ rm -f "$scheduled_prefs" >/dev/null
+
+  # The money brief's own message (MoneyBriefMessages, docs/money-brief.md):
+  # the same broadcast, its receiver, and one planned far ahead.
+  if ! has MoneyBriefReceiver; then
+    note "skipped the money brief's boot receiver: this build has none"
+  else
+    boot_receiver="$pkg/.moneybrief.MoneyBriefReceiver"
+    brief_prefs="$prefs_dir/money_brief_messages.xml"
+    sh_ rm -f "$brief_prefs" >/dev/null
+    boot_reschedule "money brief's boot receiver, nothing planned"
+    tmp_prefs="$(mktemp)"
+    printf '%s\n' \
+      "<?xml version='1.0' encoding='utf-8' standalone='yes' ?>" \
+      '<map>' \
+      '    <string name="7111">{&quot;at&quot;:4070908800000,&quot;title&quot;:&quot;1 client to remind&quot;}</string>' \
+      '</map>' >"$tmp_prefs"
+    adb push "$tmp_prefs" /data/local/tmp/money_brief_messages.xml >/dev/null
+    rm -f "$tmp_prefs"
+    sh_ "cp /data/local/tmp/money_brief_messages.xml $brief_prefs && chown $owner $brief_prefs && chmod 660 $brief_prefs && restorecon -R $prefs_dir" >/dev/null
+    boot_reschedule "money brief's boot receiver, a message planned"
+    if sh_ dumpsys alarm | grep -F -- 'moneybrief.SHOW' >/dev/null; then
+      ok "the money brief's alarm was set again"
+    else
+      fail "money brief's boot receiver: the planned message's alarm was not set again"
+    fi
+    sh_ am force-stop "$pkg" >/dev/null
+    sh_ rm -f "$brief_prefs" >/dev/null
+  fi
 fi
 
 # --- 3c. the Wear OS relay, into a cold process ------------------------------
