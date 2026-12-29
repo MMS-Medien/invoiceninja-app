@@ -5,6 +5,7 @@ import 'package:admin/app/design_tokens.dart';
 import 'package:admin/data/models/domain/recurring_invoice.dart';
 import 'package:admin/domain/columns/column_definition.dart';
 import 'package:admin/ui/core/list/cell_slot.dart';
+import 'package:admin/ui/core/list/documents_mark.dart';
 import 'package:admin/ui/core/list/entity_actions_popup_button.dart';
 import 'package:admin/ui/core/list/entity_list_constants.dart';
 import 'package:admin/ui/core/list/selectable_list_row.dart';
@@ -163,9 +164,12 @@ class _RecurringInvoiceListTileState extends State<RecurringInvoiceListTile> {
               },
             ),
             const SizedBox(height: 4),
-            RecurringInvoiceStatusPill(
-              statusId: w.recurringInvoice.calculatedStatusId,
-              hasBounce: w.recurringInvoice.hasBouncedInvitation,
+            DocumentsMark.before(
+              count: w.recurringInvoice.documents.length,
+              child: RecurringInvoiceStatusPill(
+                statusId: w.recurringInvoice.calculatedStatusId,
+                hasBounce: w.recurringInvoice.hasBouncedInvitation,
+              ),
             ),
           ],
         ),

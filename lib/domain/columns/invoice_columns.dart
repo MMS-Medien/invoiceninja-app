@@ -8,6 +8,7 @@ import 'package:admin/data/models/value/date.dart';
 import 'package:admin/domain/columns/column_cells.dart';
 import 'package:admin/domain/columns/column_factories.dart';
 import 'package:admin/domain/columns/column_definition.dart';
+import 'package:admin/ui/core/list/documents_mark.dart';
 import 'package:admin/ui/core/widgets/vendor_name_label.dart';
 import 'package:admin/domain/columns/custom_field_columns.dart';
 import 'package:admin/l10n/localization.dart';
@@ -69,11 +70,14 @@ final List<InvoiceColumn> kAllInvoiceColumns = <InvoiceColumn>[
     id: InvoiceFieldIds.number,
     labelKey: 'number',
     width: 130,
-    cellBuilder: (i, ctx) => cellLink(
-      ctx,
-      i.number,
-      bold: true,
-      onTap: () => goEntityFullDetail(ctx, '/invoices', i.id),
+    cellBuilder: (i, ctx) => DocumentsMark.after(
+      count: i.documents.length,
+      child: cellLink(
+        ctx,
+        i.number,
+        bold: true,
+        onTap: () => goEntityFullDetail(ctx, '/invoices', i.id),
+      ),
     ),
     valueBuilder: (i) => cellNonZeroString(i.number),
   ),

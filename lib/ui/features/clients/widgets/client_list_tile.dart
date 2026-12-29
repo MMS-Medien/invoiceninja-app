@@ -10,6 +10,7 @@ import 'package:admin/domain/entity_type.dart';
 import 'package:admin/domain/phone/phone_candidates.dart';
 import 'package:admin/l10n/localization.dart';
 import 'package:admin/ui/core/list/cell_slot.dart';
+import 'package:admin/ui/core/list/documents_mark.dart';
 import 'package:admin/ui/core/list/entity_actions_popup_button.dart';
 import 'package:admin/ui/core/list/entity_list_constants.dart';
 import 'package:admin/ui/core/list/selectable_list_row.dart';
@@ -426,21 +427,24 @@ class _ClientListTileState extends State<ClientListTile> {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(
-          displayName,
-          // Two lines, as a task's title takes: the name shares the row
-          // with the avatar, two money lines and up to two 44 px controls,
-          // and at 360 px one line left it ~64 px. A short name still takes
-          // one line; a long one makes its row taller than its neighbours,
-          // as a task's does — the row is `minHeight`-based, never fixed,
-          // and the one height estimate (`_ensureRowVisible`, arrow keys)
-          // already treats every tall row as approximate.
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-            color: tokens.ink,
-            fontWeight: FontWeight.w600,
-            height: 1.2,
+        DocumentsMark.after(
+          count: widget.client.documents.length,
+          child: Text(
+            displayName,
+            // Two lines, as a task's title takes: the name shares the row
+            // with the avatar, two money lines and up to two 44 px controls,
+            // and at 360 px one line left it ~64 px. A short name still takes
+            // one line; a long one makes its row taller than its neighbours,
+            // as a task's does — the row is `minHeight`-based, never fixed,
+            // and the one height estimate (`_ensureRowVisible`, arrow keys)
+            // already treats every tall row as approximate.
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+              color: tokens.ink,
+              fontWeight: FontWeight.w600,
+              height: 1.2,
+            ),
           ),
         ),
         const SizedBox(height: 2),

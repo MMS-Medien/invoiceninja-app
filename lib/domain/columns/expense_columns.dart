@@ -9,6 +9,7 @@ import 'package:admin/domain/columns/column_factories.dart';
 import 'package:admin/domain/columns/column_definition.dart';
 import 'package:admin/domain/columns/custom_field_columns.dart';
 import 'package:admin/l10n/localization.dart';
+import 'package:admin/ui/core/list/documents_mark.dart';
 import 'package:admin/ui/core/widgets/category_name_label.dart';
 import 'package:admin/ui/core/widgets/client_name_label.dart';
 import 'package:admin/ui/core/widgets/invoice_name_label.dart';
@@ -47,11 +48,14 @@ final List<ExpenseColumn> kAllExpenseColumns = <ExpenseColumn>[
     id: ExpenseFieldIds.number,
     labelKey: 'number',
     width: 120,
-    cellBuilder: (e, ctx) => cellLink(
-      ctx,
-      e.number,
-      bold: true,
-      onTap: () => goEntityFullDetail(ctx, '/expenses', e.id),
+    cellBuilder: (e, ctx) => DocumentsMark.after(
+      count: e.documents.length,
+      child: cellLink(
+        ctx,
+        e.number,
+        bold: true,
+        onTap: () => goEntityFullDetail(ctx, '/expenses', e.id),
+      ),
     ),
     valueBuilder: (e) => cellNonZeroString(e.number),
   ),

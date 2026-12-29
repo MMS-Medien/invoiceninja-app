@@ -7,6 +7,7 @@ import 'package:admin/domain/columns/column_definition.dart';
 import 'package:admin/domain/columns/custom_field_columns.dart';
 import 'package:admin/domain/columns/ids/vendor_column_ids.dart';
 import 'package:admin/l10n/localization.dart';
+import 'package:admin/ui/core/list/documents_mark.dart';
 import 'package:admin/utils/notes_html.dart';
 
 // Re-export the shared min width so vendor-screen code keeps the same
@@ -52,8 +53,13 @@ final List<VendorColumn> kAllVendorColumns = <VendorColumn>[
   VendorColumn(
     id: VendorFieldIds.name,
     labelKey: 'name',
-    cellBuilder: (v, _) =>
-        cellText(v.name.isNotEmpty ? v.name : _fallbackName(v), bold: true),
+    cellBuilder: (v, _) => DocumentsMark.after(
+      count: v.documents.length,
+      child: cellText(
+        v.name.isNotEmpty ? v.name : _fallbackName(v),
+        bold: true,
+      ),
+    ),
     valueBuilder: (v) =>
         cellNonZeroString(v.name.isNotEmpty ? v.name : _fallbackName(v)),
   ),

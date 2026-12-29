@@ -5,6 +5,7 @@ import 'package:admin/app/router.dart';
 import 'package:admin/data/db/dao/task_dao.dart';
 import 'package:admin/data/models/domain/task.dart';
 import 'package:admin/domain/columns/column_cells.dart';
+import 'package:admin/ui/core/list/documents_mark.dart';
 import 'package:admin/ui/core/widgets/party_money_cell.dart';
 import 'package:admin/domain/columns/column_factories.dart';
 import 'package:admin/domain/columns/column_definition.dart';
@@ -38,11 +39,14 @@ final List<TaskColumn> kAllTaskColumns = <TaskColumn>[
     id: TaskFieldIds.number,
     labelKey: 'number',
     width: 120,
-    cellBuilder: (t, ctx) => cellLink(
-      ctx,
-      t.number,
-      bold: true,
-      onTap: () => goEntityFullDetail(ctx, '/tasks', t.id),
+    cellBuilder: (t, ctx) => DocumentsMark.after(
+      count: t.documents.length,
+      child: cellLink(
+        ctx,
+        t.number,
+        bold: true,
+        onTap: () => goEntityFullDetail(ctx, '/tasks', t.id),
+      ),
     ),
     valueBuilder: (t) => cellNonZeroString(t.number),
   ),

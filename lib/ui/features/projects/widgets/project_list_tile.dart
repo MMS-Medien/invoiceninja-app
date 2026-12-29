@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:admin/ui/core/list/documents_mark.dart';
 import 'package:admin/ui/features/projects/widgets/detail/project_hours_format.dart';
 
 import 'package:admin/app/design_tokens.dart';
@@ -169,11 +170,14 @@ class _ProjectListTileState extends State<ProjectListTile> {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(
-          p.name.isEmpty ? '—' : p.name,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: const TextStyle(fontWeight: FontWeight.w600),
+        DocumentsMark.after(
+          count: widget.project.documents.length,
+          child: Text(
+            p.name.isEmpty ? '—' : p.name,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(fontWeight: FontWeight.w600),
+          ),
         ),
         if (p.number.isNotEmpty) ...[
           const SizedBox(height: 2),

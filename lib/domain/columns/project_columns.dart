@@ -5,6 +5,7 @@ import 'package:admin/app/router.dart';
 import 'package:admin/data/db/dao/project_dao.dart';
 import 'package:admin/data/models/domain/project.dart';
 import 'package:admin/domain/columns/column_cells.dart';
+import 'package:admin/ui/core/list/documents_mark.dart';
 import 'package:admin/ui/core/widgets/party_money_cell.dart';
 import 'package:admin/domain/columns/column_factories.dart';
 import 'package:admin/domain/columns/column_definition.dart';
@@ -30,7 +31,10 @@ final List<ProjectColumn> kAllProjectColumns = <ProjectColumn>[
   ProjectColumn(
     id: ProjectFieldIds.name,
     labelKey: 'name',
-    cellBuilder: (p, _) => cellText(p.name, bold: true),
+    cellBuilder: (p, _) => DocumentsMark.after(
+      count: p.documents.length,
+      child: cellText(p.name, bold: true),
+    ),
     valueBuilder: (p) => cellNonZeroString(p.name),
   ),
   ProjectColumn(

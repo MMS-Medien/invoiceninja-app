@@ -305,6 +305,7 @@ the honest default.
 | Invoice — payment schedule view | ✅ | ✅ | ✅ | ✅ | |
 | Invoice — unapplied payments view | ✅ | ✅ | ✅ | ✅ | |
 | Invoice — documents / attachments | ✅ | ✅ | ✅ | ✅ | |
+| Lists — a paperclip on a record that has documents (invoices and every other list with documents, the task board's cards), without turning on a column | ❌ | ✅ | ✅ | | |
 | Invoice — e-invoice (UBL / Factur-X) | ✅ | ❌ | ✅ | ✅ | |
 | Invoice — download e-invoice (the XML, from the record and the list row; e-invoicing on) | ✅ | ❌ | ✅ | | Needs an invitation key, so not on a record that never synced |
 | Invoice / credit — validate e-invoice (reads the server's 422 report; credits too) | ✅ | — | ✅ | | |

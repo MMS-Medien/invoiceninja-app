@@ -6,6 +6,7 @@ import 'package:admin/data/models/domain/invoice.dart';
 import 'package:admin/data/models/value/date.dart';
 import 'package:admin/domain/columns/column_definition.dart';
 import 'package:admin/ui/core/list/cell_slot.dart';
+import 'package:admin/ui/core/list/documents_mark.dart';
 import 'package:admin/ui/core/list/entity_actions_popup_button.dart';
 import 'package:admin/ui/core/list/entity_list_constants.dart';
 import 'package:admin/ui/core/list/selectable_list_row.dart';
@@ -191,6 +192,10 @@ class _InvoiceListTileState extends State<InvoiceListTile> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 // Ahead of the pill, so the pill keeps its right edge.
+                DocumentsMark(
+                  count: w.invoice.documents.length,
+                  padding: const EdgeInsetsDirectional.only(end: 6),
+                ),
                 PeppolStatusIcon(
                   clientId: w.invoice.clientId,
                   backup: w.invoice.backup,

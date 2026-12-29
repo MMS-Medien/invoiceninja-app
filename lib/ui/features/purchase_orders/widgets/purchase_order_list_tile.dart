@@ -5,6 +5,7 @@ import 'package:admin/app/design_tokens.dart';
 import 'package:admin/data/models/domain/purchase_order.dart';
 import 'package:admin/domain/columns/column_definition.dart';
 import 'package:admin/ui/core/list/cell_slot.dart';
+import 'package:admin/ui/core/list/documents_mark.dart';
 import 'package:admin/ui/core/list/entity_actions_popup_button.dart';
 import 'package:admin/ui/core/list/entity_list_constants.dart';
 import 'package:admin/ui/core/list/selectable_list_row.dart';
@@ -161,9 +162,12 @@ class _PurchaseOrderListTileState extends State<PurchaseOrderListTile> {
               },
             ),
             const SizedBox(height: 4),
-            PurchaseOrderStatusPill(
-              statusId: w.purchaseOrder.calculatedStatusId,
-              hasBounce: w.purchaseOrder.hasBouncedInvitation,
+            DocumentsMark.before(
+              count: w.purchaseOrder.documents.length,
+              child: PurchaseOrderStatusPill(
+                statusId: w.purchaseOrder.calculatedStatusId,
+                hasBounce: w.purchaseOrder.hasBouncedInvitation,
+              ),
             ),
           ],
         ),

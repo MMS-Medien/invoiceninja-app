@@ -12,6 +12,7 @@ import 'package:admin/domain/columns/custom_field_columns.dart';
 import 'package:admin/domain/date_placeholders.dart';
 import 'package:admin/domain/product_tax_categories.dart';
 import 'package:admin/l10n/localization.dart';
+import 'package:admin/ui/core/list/documents_mark.dart';
 import 'package:admin/ui/core/widgets/formatter_scope.dart';
 import 'package:admin/ui/features/products/widgets/inventory_scope.dart';
 
@@ -30,11 +31,14 @@ final List<ProductColumn> kAllProductColumns = <ProductColumn>[
   ProductColumn(
     id: ProductFieldIds.productKey,
     labelKey: 'product',
-    cellBuilder: (p, ctx) => cellLink(
-      ctx,
-      p.productKey,
-      bold: true,
-      onTap: () => goEntityFullDetail(ctx, '/products', p.id),
+    cellBuilder: (p, ctx) => DocumentsMark.after(
+      count: p.documents.length,
+      child: cellLink(
+        ctx,
+        p.productKey,
+        bold: true,
+        onTap: () => goEntityFullDetail(ctx, '/products', p.id),
+      ),
     ),
     valueBuilder: (p) => cellNonZeroString(p.productKey),
   ),

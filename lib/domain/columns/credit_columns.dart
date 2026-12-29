@@ -7,6 +7,7 @@ import 'package:admin/data/models/domain/credit.dart';
 import 'package:admin/domain/columns/column_cells.dart';
 import 'package:admin/domain/columns/column_factories.dart';
 import 'package:admin/domain/columns/column_definition.dart';
+import 'package:admin/ui/core/list/documents_mark.dart';
 import 'package:admin/ui/features/projects/widgets/project_name_label.dart';
 import 'package:admin/ui/core/widgets/vendor_name_label.dart';
 import 'package:admin/domain/columns/custom_field_columns.dart';
@@ -58,11 +59,14 @@ final List<CreditColumn> kAllCreditColumns = <CreditColumn>[
     id: CreditFieldIds.number,
     labelKey: 'number',
     width: 130,
-    cellBuilder: (c, ctx) => cellLink(
-      ctx,
-      c.number,
-      bold: true,
-      onTap: () => goEntityFullDetail(ctx, '/credits', c.id),
+    cellBuilder: (c, ctx) => DocumentsMark.after(
+      count: c.documents.length,
+      child: cellLink(
+        ctx,
+        c.number,
+        bold: true,
+        onTap: () => goEntityFullDetail(ctx, '/credits', c.id),
+      ),
     ),
     valueBuilder: (c) => cellNonZeroString(c.number),
   ),

@@ -6,6 +6,7 @@ import 'package:admin/domain/columns/column_factories.dart';
 import 'package:admin/domain/columns/column_definition.dart';
 import 'package:admin/domain/columns/custom_field_columns.dart';
 import 'package:admin/domain/columns/payment_invoice_numbers_cell.dart';
+import 'package:admin/ui/core/list/documents_mark.dart';
 import 'package:admin/ui/core/widgets/client_name_label.dart';
 import 'package:admin/ui/core/widgets/company_gateway_name_label.dart';
 import 'package:admin/ui/core/widgets/vendor_name_label.dart';
@@ -42,11 +43,14 @@ final List<PaymentColumn> kAllPaymentColumns = <PaymentColumn>[
     id: PaymentFieldIds.number,
     labelKey: 'number',
     width: 120,
-    cellBuilder: (p, ctx) => cellLink(
-      ctx,
-      p.number,
-      bold: true,
-      onTap: () => goEntityFullDetail(ctx, '/payments', p.id),
+    cellBuilder: (p, ctx) => DocumentsMark.after(
+      count: p.documents.length,
+      child: cellLink(
+        ctx,
+        p.number,
+        bold: true,
+        onTap: () => goEntityFullDetail(ctx, '/payments', p.id),
+      ),
     ),
     valueBuilder: (p) => cellNonZeroString(p.number),
   ),

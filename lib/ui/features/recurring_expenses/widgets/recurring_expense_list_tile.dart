@@ -7,6 +7,7 @@ import 'package:admin/domain/columns/column_definition.dart';
 import 'package:admin/domain/recurring_frequency.dart';
 import 'package:admin/l10n/localization.dart';
 import 'package:admin/ui/core/list/cell_slot.dart';
+import 'package:admin/ui/core/list/documents_mark.dart';
 import 'package:admin/ui/core/list/entity_actions_popup_button.dart';
 import 'package:admin/ui/core/list/entity_list_constants.dart';
 import 'package:admin/ui/core/list/selectable_list_row.dart';
@@ -164,8 +165,11 @@ class _RecurringExpenseListTileState extends State<RecurringExpenseListTile> {
           children: [
             LtrText(amountText, style: moneyTextStyle(color: tokens.ink)),
             const SizedBox(height: 4),
-            RecurringExpenseStatusPill(
-              statusId: w.recurringExpense.calculatedStatusId,
+            DocumentsMark.before(
+              count: w.recurringExpense.documents.length,
+              child: RecurringExpenseStatusPill(
+                statusId: w.recurringExpense.calculatedStatusId,
+              ),
             ),
           ],
         ),

@@ -6,6 +6,7 @@ import 'package:admin/data/models/domain/product.dart';
 import 'package:admin/domain/columns/column_definition.dart';
 import 'package:admin/domain/date_placeholders.dart';
 import 'package:admin/ui/core/list/cell_slot.dart';
+import 'package:admin/ui/core/list/documents_mark.dart';
 import 'package:admin/ui/core/list/entity_actions_popup_button.dart';
 import 'package:admin/ui/core/list/entity_list_constants.dart';
 import 'package:admin/ui/core/list/selectable_list_row.dart';
@@ -218,11 +219,14 @@ class _ProductListTileState extends State<ProductListTile> {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(
-          p.productKey.isEmpty ? '—' : p.productKey,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: const TextStyle(fontWeight: FontWeight.w600),
+        DocumentsMark.after(
+          count: widget.product.documents.length,
+          child: Text(
+            p.productKey.isEmpty ? '—' : p.productKey,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(fontWeight: FontWeight.w600),
+          ),
         ),
         if (p.notes.isNotEmpty) ...[
           const SizedBox(height: 2),

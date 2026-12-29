@@ -13,6 +13,7 @@ import 'package:admin/domain/columns/column_definition.dart';
 import 'package:admin/domain/columns/custom_field_columns.dart';
 import 'package:admin/domain/columns/ids/client_column_ids.dart';
 import 'package:admin/l10n/localization.dart';
+import 'package:admin/ui/core/list/documents_mark.dart';
 import 'package:admin/ui/core/widgets/group_name_label.dart';
 import 'package:admin/ui/features/clients/widgets/overdue_clients_scope.dart';
 import 'package:admin/utils/notes_html.dart';
@@ -67,8 +68,13 @@ final List<ClientColumn> kAllClientColumns = <ClientColumn>[
   ClientColumn(
     id: ClientFieldIds.name,
     labelKey: 'name',
-    cellBuilder: (c, _) =>
-        cellText(c.displayName.isNotEmpty ? c.displayName : c.name, bold: true),
+    cellBuilder: (c, _) => DocumentsMark.after(
+      count: c.documents.length,
+      child: cellText(
+        c.displayName.isNotEmpty ? c.displayName : c.name,
+        bold: true,
+      ),
+    ),
     valueBuilder: (c) =>
         cellNonZeroString(c.displayName.isNotEmpty ? c.displayName : c.name),
   ),

@@ -5,6 +5,7 @@ import 'package:admin/data/models/domain/purchase_order.dart';
 import 'package:admin/domain/columns/column_cells.dart';
 import 'package:admin/domain/columns/column_factories.dart';
 import 'package:admin/domain/columns/column_definition.dart';
+import 'package:admin/ui/core/list/documents_mark.dart';
 import 'package:admin/ui/features/projects/widgets/project_name_label.dart';
 import 'package:admin/domain/columns/custom_field_columns.dart';
 import 'package:admin/ui/core/widgets/design_name_label.dart';
@@ -38,11 +39,14 @@ final kAllPurchaseOrderColumns = <PurchaseOrderColumn>[
     id: PurchaseOrderFieldIds.number,
     labelKey: 'number',
     width: 130,
-    cellBuilder: (p, ctx) => cellLink(
-      ctx,
-      p.number,
-      bold: true,
-      onTap: () => goEntityFullDetail(ctx, '/purchase_orders', p.id),
+    cellBuilder: (p, ctx) => DocumentsMark.after(
+      count: p.documents.length,
+      child: cellLink(
+        ctx,
+        p.number,
+        bold: true,
+        onTap: () => goEntityFullDetail(ctx, '/purchase_orders', p.id),
+      ),
     ),
     valueBuilder: (p) => cellNonZeroString(p.number),
   ),

@@ -4,6 +4,7 @@ import 'package:admin/app/design_tokens.dart';
 import 'package:admin/app/router.dart';
 import 'package:admin/data/models/domain/task.dart';
 import 'package:admin/domain/entity_type.dart';
+import 'package:admin/ui/core/list/documents_mark.dart';
 import 'package:admin/ui/core/utils/show_seconds.dart';
 import 'package:admin/ui/core/widgets/client_name_label.dart';
 import 'package:admin/ui/features/tasks/widgets/inline_timer_toggle_button.dart';
@@ -224,6 +225,13 @@ class KanbanCard extends StatelessWidget {
                         const SizedBox(width: 4),
                         Icon(Icons.attach_money, size: 14, color: tokens.paid),
                       ],
+                      DocumentsMark(
+                        count: task.documents.length,
+                        padding: EdgeInsetsDirectional.only(
+                          start: 4,
+                          top: menu ? (_menuSize - 15) / 2 : 1,
+                        ),
+                      ),
                       if (menu) _CardMenu(card: this, moves: moves),
                     ],
                   ),

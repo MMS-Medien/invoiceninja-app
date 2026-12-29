@@ -55,3 +55,14 @@ A figure that can sit **alone** in an unlabelled slot needs a word, though: with
 ## A wide row's avatar is solid
 
 **On a wide list row the initials avatar is 5.1.30's saturated swatch with white initials (`InitialsAvatar(solid: true)`, `avatarSolidFor`, `InTheme.avatarSolids`); everywhere else — a phone row, record screens, the dashboard, activity, contacts — it is the soft tint (§ Initials avatars go through `InitialsAvatar`).** The Client, Vendor and Task tiles pass `solid: w.wide` (Tasks through `UserAvatar(solid:)`). The solid swatches are the tints' hues in the same seed-index order, so an entity keeps its colour between the table and its record; they are brightness-independent, as in 5.1.30. They do not all clear 4.5:1 (white on amber is ~3.7:1), which is why the soft tint stays the default and `avatar_tint_test` holds only the tints to that bar; the solid look is a deliberate choice for the desktop table, at 13 px semibold. Pinned in `initials_avatar_test.dart`.
+
+## A row whose record has documents shows a paperclip
+
+`DocumentsMark` (`lib/ui/core/list/documents_mark.dart`), on the thirteen document-bearing lists and the task board's cards. The old app had it on all but payments, and a beta user missed it: the optional Documents count column has to be turned on, and a phone row has no columns.
+
+- **Table:** after the number, or after the name where the name is the column people read (clients, vendors, projects, products). A column can be hidden; the default layout carries both.
+- **Phone row:** ahead of the status pill, so the pill keeps its end edge (invoices, quotes, credits, recurring invoices, purchase orders, expenses, recurring expenses, payments); after the name on a row with no status (clients, vendors, products, projects); beside the status on a task's second line.
+- **It is a mark, not a control.** A row has one destination, so its hover text is manual-triggered (it must not take the row's long press) and reads "Documents: 2" to a screen reader.
+- The count is `documents.length`, which every one of these lists already asks for (`include=documents`).
+
+Pinned by `test/ui/core/list/documents_mark_test.dart`, which draws every list both ways, at twice the text size too.

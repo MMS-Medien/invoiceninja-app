@@ -5,6 +5,7 @@ import 'package:admin/data/models/domain/quote.dart';
 import 'package:admin/domain/columns/column_cells.dart';
 import 'package:admin/domain/columns/column_factories.dart';
 import 'package:admin/domain/columns/column_definition.dart';
+import 'package:admin/ui/core/list/documents_mark.dart';
 import 'package:admin/ui/core/widgets/vendor_name_label.dart';
 import 'package:admin/domain/columns/custom_field_columns.dart';
 import 'package:admin/ui/core/widgets/client_name_label.dart';
@@ -42,11 +43,14 @@ final List<QuoteColumn> kAllQuoteColumns = <QuoteColumn>[
     id: QuoteFieldIds.number,
     labelKey: 'number',
     width: 130,
-    cellBuilder: (q, ctx) => cellLink(
-      ctx,
-      q.number,
-      bold: true,
-      onTap: () => goEntityFullDetail(ctx, '/quotes', q.id),
+    cellBuilder: (q, ctx) => DocumentsMark.after(
+      count: q.documents.length,
+      child: cellLink(
+        ctx,
+        q.number,
+        bold: true,
+        onTap: () => goEntityFullDetail(ctx, '/quotes', q.id),
+      ),
     ),
     valueBuilder: (q) => cellNonZeroString(q.number),
   ),

@@ -5,6 +5,7 @@ import 'package:admin/app/design_tokens.dart';
 import 'package:admin/data/models/domain/expense.dart';
 import 'package:admin/domain/columns/column_definition.dart';
 import 'package:admin/ui/core/list/cell_slot.dart';
+import 'package:admin/ui/core/list/documents_mark.dart';
 import 'package:admin/ui/core/list/entity_actions_popup_button.dart';
 import 'package:admin/ui/core/list/entity_list_constants.dart';
 import 'package:admin/ui/core/list/selectable_list_row.dart';
@@ -176,7 +177,10 @@ class _ExpenseListTileState extends State<ExpenseListTile> {
           children: [
             LtrText(amountText, style: moneyTextStyle(color: tokens.ink)),
             const SizedBox(height: 4),
-            ExpenseStatusPill(statusId: w.expense.calculatedStatusId),
+            DocumentsMark.before(
+              count: w.expense.documents.length,
+              child: ExpenseStatusPill(statusId: w.expense.calculatedStatusId),
+            ),
           ],
         ),
         if (w.onAction != null && !w.selecting) ...[
