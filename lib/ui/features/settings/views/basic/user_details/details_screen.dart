@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -13,6 +16,7 @@ import 'package:admin/ui/core/widgets/markdown_text_field.dart';
 import 'package:admin/ui/core/widgets/searchable_dropdown_field.dart';
 import 'package:admin/ui/core/widgets/watch_builder.dart';
 import 'package:admin/ui/features/settings/settings_actions.dart';
+import 'package:admin/ui/features/settings/state/settings_reveal_controller.dart';
 import 'package:admin/ui/features/settings/view_models/user_details_view_model.dart';
 import 'package:admin/ui/features/settings/widgets/form_section.dart';
 import 'package:admin/ui/features/settings/widgets/settings_form_shell.dart';
@@ -48,7 +52,10 @@ class UserDetailsDetailsScreen extends StatelessWidget {
               title: context.tr('profile'),
               children: const [_DetailsForm()],
             ),
-            if (!Env.isDemoBuild) const _SignOutSection(),
+            if (!Env.isDemoBuild) ...const [
+              _SignOutSection(),
+              _DeleteAccountSection(),
+            ],
           ],
         );
       },
@@ -276,6 +283,71 @@ class _SignOutSectionState extends State<_SignOutSection> {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Deleting the account happens in Account Management > Danger Zone, the last
+/// tab of a page people open for their plan, and an App Store reviewer didn't
+/// find it there (App Review 5.1.1(v), 2026-12-29). This is the second way in:
+/// a link, never a second copy of the delete. Owners only, as that tab is.
+class _DeleteAccountSection extends StatelessWidget {
+  const _DeleteAccountSection();
+
+  static const _route = '/settings/account_management/danger_zone';
+
+  Future<void> _open(BuildContext context, {required bool lastCompany}) async {
+    final services = context.read<Services>();
+    // The section's title there, which names what the delete takes.
+    final label = context.tr(lastCompany ? 'delete_account' : 'delete_company');
+    if (!await services.unsavedChangesGuard.confirmIfDirty(context)) return;
+    if (!context.mounted) return;
+    context.read<SettingsRevealController?>()?.reveal(
+      route: _route,
+      label: label,
+    );
+    context.go(_route);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final auth = context.read<Services>().auth;
+    return ValueListenableBuilder(
+      valueListenable: auth.session,
+      builder: (context, session, _) {
+        final company = session?.currentCompany;
+        if (company == null || !company.isOwner) return const SizedBox.shrink();
+        final lastCompany = auth.deletesAccount(company.id);
+        final error = Theme.of(context).colorScheme.error;
+        return FormSection(
+          title: context.tr('delete_account'),
+          children: [
+            Text(
+              context.tr(
+                lastCompany
+                    ? 'cancel_account_message'
+                    : 'delete_last_company_deletes_account',
+              ),
+              style: TextStyle(color: context.inTheme.ink2),
+            ),
+            SizedBox(height: InSpacing.md(context)),
+            Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: OutlinedButton.icon(
+                onPressed: () =>
+                    unawaited(_open(context, lastCompany: lastCompany)),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: error,
+                  side: BorderSide(color: error),
+                  minimumSize: const Size(64, 40),
+                ),
+                icon: const Icon(Icons.delete_forever_outlined),
+                label: Text(context.tr('delete_account')),
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 }
