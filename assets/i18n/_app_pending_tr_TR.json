@@ -5080,5 +5080,10 @@
   "brief_show_details_help": "Kilit ekranınızı gören herkes bunları okuyabilir.",
   "brief_details_locked": "Biometric Authentication açıkken gizlenir.",
   "brief_settings_note": "Son açtığınız şirketi kapsar. Bu cihazın en son indirdiği verileri kullanır: uygulamayı 3 gün açmazsanız, açana kadar mesajlar duraklar.",
-  "brief_notifications_off": "Invoice Ninja için bildirimler kapalı"
+  "brief_notifications_off": "Invoice Ninja için bildirimler kapalı",
+  "widget_to_remind": "Hatırlatılacak",
+  "widget_to_remind_count": ":count hatırlatılacak",
+  "widget_due_week_count": "7 günde vadesi gelen: :count",
+  "widget_quotes_expiring_one": "1 teklifin süresi doluyor",
+  "widget_quotes_expiring_many": ":count teklifin süresi doluyor"
 }

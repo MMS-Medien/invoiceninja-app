@@ -19,6 +19,7 @@ import 'package:admin/data/models/value/datetime_format.dart';
 import 'package:admin/domain/home_widgets/timer_surface.dart';
 import 'package:admin/domain/home_widgets/widget_snapshot.dart';
 import 'package:admin/domain/home_widgets/widget_snapshot_builder.dart';
+import 'package:admin/domain/money_brief/money_brief.dart';
 import 'package:admin/utils/formatting.dart';
 
 /// The widget snapshot builder: what the home-screen widgets will be told.
@@ -132,8 +133,10 @@ WidgetCompanyInput _company({
   List<Task> recent = const [],
   List<Task> workedToday = const [],
   bool invoiceRows = true,
+  MoneyBrief? brief,
 }) => WidgetCompanyInput(
   invoiceRows: invoiceRows,
+  brief: brief,
   id: 'co1',
   name: 'Acme Studio',
   accent: '#2f6fed',
@@ -152,6 +155,77 @@ WidgetCompanyInput _company({
   workedToday: workedToday,
   clientNames: const {'c1': 'Acme'},
   canEditTask: (t) => t.id != 'teammate',
+);
+
+BriefClientRow _late(
+  String client,
+  int amount, {
+  Date since = const Date(2026, 9, 26),
+  String? currencyId = '',
+}) => BriefClientRow(
+  clientId: client,
+  clientName: client,
+  currencyId: currencyId,
+  amount: Decimal.fromInt(amount),
+  invoices: [
+    BriefInvoice(
+      id: 'i$client',
+      number: '1',
+      lateSince: since,
+      daysLate: _today.differenceInDays(since),
+      amount: Decimal.fromInt(amount),
+    ),
+  ],
+);
+
+MoneyBrief _brief({
+  BriefSection<BriefClientRow>? remind,
+  BriefKnown others = BriefKnown.complete,
+}) => MoneyBrief(
+  companyId: 'co1',
+  day: _today,
+  asOf: _fetched,
+  recordedFrom: _today,
+  remind:
+      remind ??
+      BriefSection(
+        rows: [
+          _late('Harbor Coffee', 2400),
+          _late('Lakeside Dental', 1300, since: const Date(2026, 10, 3)),
+          _late('Pine & Co', 480, since: const Date(2026, 10, 5)),
+        ],
+        total: BriefMoney(Decimal.fromInt(4180)),
+      ),
+  due: BriefSection(
+    known: others,
+    rows: [
+      if (others == BriefKnown.complete)
+        for (final id in ['a', 'b'])
+          BriefDueRow(
+            invoiceId: id,
+            number: id,
+            clientId: id,
+            clientName: id,
+            dueOn: const Date(2026, 10, 17),
+            amount: Decimal.one,
+          ),
+    ],
+  ),
+  quotes: BriefSection(
+    known: others,
+    rows: [
+      if (others == BriefKnown.complete)
+        BriefQuoteRow(
+          quoteId: 'q',
+          number: 'q',
+          clientId: 'c',
+          clientName: 'c',
+          validUntil: const Date(2026, 10, 15),
+          daysLeft: 1,
+          amount: Decimal.one,
+        ),
+    ],
+  ),
 );
 
 WidgetSnapshot _build(List<WidgetCompanyInput> companies) =>
@@ -651,6 +725,56 @@ void main() {
     });
   });
 
+  group('the money brief', () {
+    Map<String, Object?>? block(MoneyBrief b) =>
+        _figures(_build([_company(pastDue: const [], brief: b)]))['brief']
+            as Map<String, Object?>?;
+
+    test('who to remind, what they owe, two rows, and two counts', () {
+      final b = block(_brief())!;
+      expect(b['toRemind'], 3);
+      expect(b['exact'], isTrue);
+      expect((b['amount']! as Map)['text'], r'$4,180.00');
+      expect((b['rows']! as List).map((r) => (r as Map)['client']), [
+        'Harbor Coffee',
+        'Lakeside Dental',
+      ]);
+      expect(((b['rows']! as List).first as Map)['lateSince'], '2026-09-26');
+      expect((b['dueSoon'], b['quotes']), (2, 1));
+      expect(b['fetchedAt'], _fetched.millisecondsSinceEpoch);
+    });
+
+    test('no one to remind is said only of a complete list', () {
+      expect(block(_brief(remind: const BriefSection()))!['toRemind'], 0);
+      for (final known in [BriefKnown.partial, BriefKnown.unknown]) {
+        expect(block(_brief(remind: BriefSection(known: known))), isNull);
+      }
+    });
+
+    test('a list that is not whole says at least, with no total', () {
+      final b = block(
+        _brief(
+          remind: BriefSection(
+            known: BriefKnown.partial,
+            rows: [_late('Harbor Coffee', 2400, currencyId: null)],
+          ),
+          others: BriefKnown.unknown,
+        ),
+      )!;
+      expect((b['toRemind'], b['exact']), (1, false));
+      expect(b, isNot(contains('amount')));
+      expect((b['rows']! as List).single, isNot(contains('amount')));
+      // Unknown is not zero.
+      expect(b, isNot(contains('dueSoon')));
+      expect(b, isNot(contains('quotes')));
+    });
+
+    test('without the dashboard permission it is not written', () {
+      final s = _build([_company(canViewDashboard: false, brief: _brief())]);
+      expect(jsonEncode(_json(s)), isNot(contains('Harbor Coffee')));
+    });
+  });
+
   group('payload', () {
     test('comparable() ignores the write time', () {
       final s = _build([_company()]);
@@ -682,6 +806,7 @@ void main() {
         periods: {WidgetPeriod.thisMonth: _thisMonth},
         pastDue: [_inv('1', due: const Date(2026, 10, 2))],
         upcoming: [_inv('3', due: const Date(2026, 10, 17))],
+        brief: _brief(),
         running: [
           _task('t1', [
             TimeEntry(start: DateTime.utc(2026, 10, 14, 10), stop: null),

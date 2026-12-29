@@ -68,6 +68,15 @@ enum SampleSnapshot {
             lateSince: nil, dueOn: iso(3))
         ],
         nextDue: nil),
+      brief: WidgetSnapshot.Brief(
+        toRemind: 2, amount: money("$3,120.00", "$3.1K"),
+        rows: [
+          WidgetSnapshot.BriefRow(
+            client: "Acme Studio", lateSince: iso(-12), amount: money("$1,200.00", "$1.2K")),
+          WidgetSnapshot.BriefRow(
+            client: "Northwind", lateSince: iso(-3), amount: money("$1,920.00", "$1.9K")),
+        ],
+        dueSoon: 1, quotes: 1, fetchedAt: now.addingTimeInterval(-600)),
       inCurrency: "")
     return WidgetSnapshot(
       v: 1, tooNew: false, writtenAt: now, signedIn: true, userId: "", appLock: false, rtl: false,

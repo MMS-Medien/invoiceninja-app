@@ -196,6 +196,36 @@ class WidgetSizesTest {
     assertTrue(rows(204) >= 2)
   }
 
+  /** Low: who to remind, and every tap opens the brief. Tall: the invoices, as before. */
+  @Test
+  fun aLowNeedsAttentionShowsWhoToRemind() {
+    val s = snapshot()
+    fun at(h: Int, lockScreen: Boolean = false) =
+        words(show(AttentionWidgetProvider.draw(context, s, WidgetSettings(), 1, 374, h, lockScreen), 374, h))
+    for (h in listOf(110, 170)) assertTrue(at(h), "Harbor Coffee" in at(h))
+    assertTrue(at(110), "18 days late" in at(110) || "late" in at(110))
+    assertTrue(at(170), "2,400" in at(170))
+    assertFalse(at(320), "Harbor Coffee" in at(320))
+    assertTrue(at(320), "INV-1" in at(320))
+    // Neither a client nor an amount on the lock screen.
+    val locked = at(110, lockScreen = true)
+    assertFalse(locked, "Harbor" in locked || "2,400" in locked || "4,180" in locked)
+  }
+
+  /** Late invoices may be waiting: "Nothing past due" would be untrue. */
+  @Test
+  fun withNoOneToRemindItSaysThat() {
+    val s =
+        snapshot {
+          getJSONObject("strings").put("brief_no_one", "No one to remind today")
+          getJSONArray("companies").getJSONObject(0).getJSONObject("figures").put(
+              "brief", JSONObject().put("toRemind", 0))
+        }
+    val view = show(AttentionWidgetProvider.draw(context, s, WidgetSettings(), 1, 374, 110), 374, 110)
+    assertTrue(words(view), "No one to remind today" in words(view))
+    assertFalse(words(view), "INV-1" in words(view))
+  }
+
   private fun place(provider: Class<*>, options: Bundle): Int {
     val id = 40
     shadowOf(manager)
@@ -274,8 +304,9 @@ class WidgetSizesTest {
     val money =
         listOfNotNull(f.outstanding?.amount, f.outstanding?.pastDueAmount) +
             rows.map { it.amount } +
+            f.brief!!.rows.mapNotNull { it.amount } +
             f.periods.values.flatMap { p -> listOfNotNull(p.payments, p.invoices, p.expenses).map { it.amount } }
-    val names = rows.map { it.client } + c.timers.flatMap { listOf(it.client, it.description) } + c.recentTasks.map { it.description }
+    val names = rows.map { it.client } + f.brief!!.rows.map { it.client } + c.timers.flatMap { listOf(it.client, it.description) } + c.recentTasks.map { it.description }
     return money.flatMap { listOf(it.text, it.compact) }.filter { it.isNotBlank() } to names.filter { it.isNotBlank() }
   }
 
@@ -308,7 +339,9 @@ class WidgetSizesTest {
     val s = snapshot()
     val off = WidgetSettings(hideAmounts = WidgetSettings.HIDE_OFF)
     val said = words(show(AttentionWidgetProvider.draw(context, s, off, 1, 374, 204, lockScreen = true), 374, 204))
-    assertTrue(said, s.companies.first().figures!!.attention!!.pastDue.first().client in said)
+    // This height says the money brief, whose rows are clients.
+    val first = s.companies.first().figures!!.brief!!.rows.first()
+    assertTrue(said, first.client in said && first.amount!!.text in said)
     assertFalse(said, BaseWidgetProvider.MASK in said)
   }
 

@@ -63,6 +63,10 @@ The dashboard's needs-attention band counts an invoice whose deposit date has pa
 
 `MoneyBriefScheduler.offered` is its own switch (not on the web); `kRemindersShipped` holds back the tracking reminders and is not read here.
 
+## The widgets
+
+**The Needs attention widget says the same as the page, from the snapshot's `brief` block** (`docs/home-screen-widgets.md` § The snapshot contract): who to remind, never a client already reminded, snoozed or only just late. Small, medium and the iPhone's lock screen (counts only) draw it and open `/brief`; on Android a widget too low for three rows does. Larger ones keep the invoices. `MoneyBriefController.briefFor` works it out for any company a widget is set to. It is not in the watch projection.
+
 ## What the device remembers
 
 **The log of reminders sent and the snoozes are device preferences that go with the session** (`moneyBriefSends`, `moneyBriefSnoozes`, both `PrefScope.account`): they name the account's records. The log takes a reminder when its Outbox row lands (`LandedMutation.emailTemplate`), so a reminder sent from the invoice counts too. A snooze of a client created offline follows it to its real id. No schema change.

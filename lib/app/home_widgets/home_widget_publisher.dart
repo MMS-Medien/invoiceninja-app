@@ -42,6 +42,7 @@ Set<String> figureParts(List<Map<String, Object?>> companies) => {
       '${c['id']}',
       if (f['outstanding'] != null) '${c['id']}/outstanding',
       if (f['attention'] != null) '${c['id']}/attention',
+      if (f['brief'] != null) '${c['id']}/brief',
       if (f['periods'] case final Map<String, Object?> periods)
         for (final p in periods.keys) '${c['id']}/period/$p',
     ],
@@ -91,6 +92,10 @@ class WatchStateSources {
   final Future<Set<String>> Function()? unsentTaskKeys;
 }
 
+/// What the money brief is worked out from changing: what this device
+/// remembers of it, and its records.
+typedef BriefSignals = ({Listenable remembered, Stream<void> written});
+
 /// Keeps the home-screen widgets' snapshot in step with the app — see
 /// `docs/home-screen-widgets.md`.
 ///
@@ -111,6 +116,7 @@ class HomeWidgetPublisher {
     this.sessionFetchDelay = kWidgetSessionFetchDelay,
     this.timer,
     this.watch,
+    this.brief,
     bool? timerSupported,
     bool? siri,
     DateTime Function()? now,
@@ -142,6 +148,19 @@ class HomeWidgetPublisher {
   /// The watch projection's other sources; null writes none (a test, a
   /// platform with no watch).
   final WatchStateSources? watch;
+
+  /// Told when the money brief may read differently (a reminder sent or
+  /// queued, a client put off, an invoice written); heeded only while a Needs
+  /// attention widget is placed.
+  final BriefSignals Function()? brief;
+  BriefSignals? _brief;
+
+  /// Whether one was at the last rebuild.
+  bool _attentionPlaced = false;
+
+  void _onBrief() {
+    if (_attentionPlaced) schedule();
+  }
 
   /// Whether a watch app was installed at the last rebuild.
   bool _watchInstalled = false;
@@ -274,6 +293,11 @@ class HomeWidgetPublisher {
       l.addListener(schedule);
     }
     watch?.results.addListener(schedule);
+    if (brief?.call() case final b?) {
+      _brief = b;
+      b.remembered.addListener(_onBrief);
+      _subs.add(b.written.listen((_) => _onBrief()));
+    }
     _onSession();
   }
 
@@ -441,6 +465,7 @@ class HomeWidgetPublisher {
         final showTimers = installed.kinds.contains(WidgetKind.timer);
         final wanted = {s.currentCompanyId, ...installed.companyIds};
         final forSiri = _siriFigures(s);
+        _attentionPlaced = installed.kinds.contains(WidgetKind.attention);
         _watchInstalled = watch != null && installed.watch;
         _tileAdded = installed.tile;
         final timerSurface = await _timerSurface(s);
@@ -717,6 +742,7 @@ class HomeWidgetPublisher {
         l.removeListener(schedule);
       }
       watch?.results.removeListener(schedule);
+      _brief?.remembered.removeListener(_onBrief);
     }
     for (final sub in _subs) {
       unawaited(sub.cancel());

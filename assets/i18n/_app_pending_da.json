@@ -4989,5 +4989,10 @@
   "brief_show_details_help": "Alle, der kan se din låseskærm, kan læse dem.",
   "brief_details_locked": "Skjult, mens Biometrisk autentificering er slået til.",
   "brief_settings_note": "Dækker den virksomhed, du åbnede sidst. Bruger det, enheden sidst hentede: hvis du ikke åbner appen i 3 dage, stopper beskederne, indtil du gør det.",
-  "brief_notifications_off": "Notifikationer er slået fra for Invoice Ninja"
+  "brief_notifications_off": "Notifikationer er slået fra for Invoice Ninja",
+  "widget_to_remind": "At påminde",
+  "widget_to_remind_count": ":count at påminde",
+  "widget_due_week_count": ":count forfalder inden 7 dage",
+  "widget_quotes_expiring_one": "1 tilbud udløber snart",
+  "widget_quotes_expiring_many": ":count tilbud udløber snart"
 }

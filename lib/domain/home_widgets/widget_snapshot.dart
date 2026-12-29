@@ -196,6 +196,7 @@ class WidgetToday {
 const int kWidgetMaxTimers = 3;
 const int kWidgetRecentTasks = 2;
 const int kWidgetAttentionRows = 5;
+const int kWidgetBriefRows = 2;
 
 /// A pre-formatted amount: the full form and the compact one (`$12.4K`) for a
 /// small widget or the lock screen — and, for Siri and Shortcuts, the amount
@@ -235,6 +236,7 @@ class WidgetFigures {
     this.outstanding,
     this.periods = const {},
     this.attention,
+    this.brief,
     this.inCurrency = '',
   });
 
@@ -246,6 +248,12 @@ class WidgetFigures {
   final Map<WidgetPeriod, WidgetPeriodFigures> periods;
   final WidgetAttention? attention;
 
+  /// Who to remind today (docs/money-brief.md), only for a placed Needs
+  /// attention widget and a user who may open the brief. Added in v1 without
+  /// a version bump: an older widget ignores it, and a newer one without it
+  /// draws [attention].
+  final WidgetBrief? brief;
+
   /// The currency code the figures were converted into ("in USD"), or empty
   /// when the company has only its own currency.
   final String inCurrency;
@@ -255,6 +263,7 @@ class WidgetFigures {
     if (outstanding != null) 'outstanding': outstanding!.toJson(),
     'periods': {for (final e in periods.entries) e.key.wire: e.value.toJson()},
     if (attention != null) 'attention': attention!.toJson(),
+    if (brief != null) 'brief': brief!.toJson(),
     if (inCurrency.isNotEmpty) 'inCurrency': inCurrency,
   };
 }
@@ -385,6 +394,76 @@ class WidgetAttention {
     'pastDue': [for (final r in pastDue) r.toJson()],
     'dueSoon': [for (final r in dueSoon) r.toJson()],
     if (nextDue != null) 'nextDue': nextDue!.toJson(),
+  };
+}
+
+/// The money brief as a widget says it: the clients to remind, never one
+/// already reminded, only just late or put off.
+class WidgetBrief {
+  const WidgetBrief({
+    required this.toRemind,
+    this.exact = true,
+    this.amount,
+    this.rows = const [],
+    this.dueSoon,
+    this.dueSoonExact = true,
+    this.quotes,
+    this.quotesExact = true,
+    this.fetchedAt,
+  });
+
+  /// How many clients to remind; at least that many while not [exact].
+  final int toRemind;
+  final bool exact;
+
+  /// What they owe late, together. Only when every late invoice is here and
+  /// in one currency.
+  final WidgetMoney? amount;
+
+  /// The first [kWidgetBriefRows] of them, in the brief's own order.
+  final List<WidgetBriefRow> rows;
+
+  /// Invoices due within 7 days, and quotes about to expire: null while not
+  /// known, never a zero.
+  final int? dueSoon;
+  final bool dueSoonExact;
+  final int? quotes;
+  final bool quotesExact;
+
+  /// When the invoices were last fetched.
+  final DateTime? fetchedAt;
+
+  Map<String, Object?> toJson() => {
+    'toRemind': toRemind,
+    'exact': exact,
+    if (amount != null) 'amount': amount!.toJson(),
+    'rows': [for (final r in rows) r.toJson()],
+    if (dueSoon != null) ...{'dueSoon': dueSoon, 'dueSoonExact': dueSoonExact},
+    if (quotes != null) ...{'quotes': quotes, 'quotesExact': quotesExact},
+    if (fetchedAt != null) 'fetchedAt': fetchedAt!.millisecondsSinceEpoch,
+  };
+}
+
+/// One client to remind.
+class WidgetBriefRow {
+  const WidgetBriefRow({
+    required this.client,
+    required this.lateSince,
+    this.amount,
+  });
+
+  final String client;
+
+  /// `yyyy-MM-dd`, as [WidgetInvoiceRow.lateSince].
+  final String lateSince;
+
+  /// Null where the client's currency isn't known.
+  final WidgetMoney? amount;
+
+  Map<String, Object?> toJson() => {
+    'client': client,
+    'lateSince': lateSince,
+    if (amount != null) 'amount': amount!.toJson(),
   };
 }
 

@@ -30,6 +30,7 @@ import 'package:admin/data/services/home_widget_bridge.dart';
 import 'package:admin/data/services/password_cache.dart';
 import 'package:admin/data/services/tasks_api.dart';
 import 'package:admin/domain/home_widgets/widget_snapshot.dart';
+import 'package:admin/domain/money_brief/money_brief.dart';
 import 'package:admin/domain/tasks/pinned_timers.dart';
 import 'package:admin/utils/formatting.dart';
 
@@ -238,6 +239,52 @@ void main() {
     expect(input.canViewDashboard, isFalse);
     expect(input.formatter, isNull);
     expect(input.outstanding, isNull);
+  });
+
+  test('the money brief, which names clients, is read only for a placed '
+      'Needs attention widget', () async {
+    var reads = 0;
+    Future<MoneyBrief?> Function(AuthSession, AuthCompany) answer =
+        (_, c) async => MoneyBrief(
+          companyId: c.id,
+          day: _today,
+          asOf: null,
+          recordedFrom: _today,
+        );
+    final reader = HomeWidgetReader(
+      dashboard: DashboardRepository(db: db, api: DashboardApi(_dummyClient)),
+      tasks: tasks,
+      clients: ClientRepository(db: db, api: _NoClientsApi()),
+      navFilters: () async => null,
+      formatterFor: (_) async => _formatter(),
+      brief: (s, c) {
+        reads++;
+        return answer(s, c);
+      },
+    );
+    final company = _company(admin: true);
+    Future<MoneyBrief?> read(Set<WidgetKind> kinds, {bool rows = true}) async =>
+        (await reader.read(
+          _session(company),
+          company,
+          installed: InstalledWidgets(kinds: kinds),
+          figures: true,
+          invoiceRows: rows,
+          timers: false,
+          localeTag: 'en',
+          today: _today,
+        )).brief;
+
+    expect(await read({WidgetKind.snapshot}), isNull);
+    // Read for Siri alone.
+    expect(await read({WidgetKind.attention}, rows: false), isNull);
+    expect(reads, 0);
+    expect((await read({WidgetKind.attention}))?.companyId, 'co');
+
+    // One that can't be read leaves the rest of the snapshot alone.
+    answer = (_, _) async => throw StateError('no');
+    expect(await read({WidgetKind.attention}), isNull);
+    expect(reads, 2);
   });
 
   test(

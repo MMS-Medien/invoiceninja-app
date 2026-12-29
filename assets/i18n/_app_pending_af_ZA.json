@@ -4996,5 +4996,10 @@
   "brief_show_details_help": "Enigiemand wat jou sluitskerm kan sien, kan dit lees.",
   "brief_details_locked": "Versteek terwyl Biometric Authentication aan is.",
   "brief_settings_note": "Dek die maatskappy wat jy laaste oopgemaak het. Gebruik wat hierdie toestel laaste afgelaai het: as jy die toep 3 dae lank nie oopmaak nie, stop die boodskappe totdat jy dit doen.",
-  "brief_notifications_off": "Kennisgewings is af vir Invoice Ninja"
+  "brief_notifications_off": "Kennisgewings is af vir Invoice Ninja",
+  "widget_to_remind": "Te herinner",
+  "widget_to_remind_count": ":count te herinner",
+  "widget_due_week_count": ":count betaalbaar binne 7 dae",
+  "widget_quotes_expiring_one": "1 kwotasie verval binnekort",
+  "widget_quotes_expiring_many": ":count kwotasies verval binnekort"
 }

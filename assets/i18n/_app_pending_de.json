@@ -5073,5 +5073,10 @@
   "brief_show_details_help": "Jeder, der Ihren Sperrbildschirm sieht, kann sie lesen.",
   "brief_details_locked": "Ausgeblendet, solange Biometrische Authentifizierung aktiviert ist.",
   "brief_settings_note": "Gilt für das zuletzt geöffnete Unternehmen. Verwendet, was dieses Gerät zuletzt geladen hat: Wenn Sie die App 3 Tage nicht öffnen, pausieren die Mitteilungen, bis Sie es tun.",
-  "brief_notifications_off": "Mitteilungen sind für Invoice Ninja deaktiviert"
+  "brief_notifications_off": "Mitteilungen sind für Invoice Ninja deaktiviert",
+  "widget_to_remind": "Zu erinnern",
+  "widget_to_remind_count": ":count zu erinnern",
+  "widget_due_week_count": ":count fällig in 7 Tagen",
+  "widget_quotes_expiring_one": "1 Angebot läuft ab",
+  "widget_quotes_expiring_many": ":count Angebote laufen ab"
 }

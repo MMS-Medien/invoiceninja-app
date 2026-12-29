@@ -5078,5 +5078,10 @@
   "brief_show_details_help": "Може да ги прочита секој што го гледа вашиот заклучен екран.",
   "brief_details_locked": "Скриено додека е вклучено: Biometric Authentication.",
   "brief_settings_note": "Ја опфаќа фирмата што последна сте ја отвориле. Го користи она што овој уред последно го презел: ако не ја отворите апликацијата 3 дена, пораките запираат додека не ја отворите.",
-  "brief_notifications_off": "Известувањата за Invoice Ninja се исклучени"
+  "brief_notifications_off": "Известувањата за Invoice Ninja се исклучени",
+  "widget_to_remind": "За потсетување",
+  "widget_to_remind_count": ":count за потсетување",
+  "widget_due_week_count": ":count доспеваат за 7 дена",
+  "widget_quotes_expiring_one": "1 понуда истекува",
+  "widget_quotes_expiring_many": ":count понуди истекуваат"
 }

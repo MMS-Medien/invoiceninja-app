@@ -5072,5 +5072,10 @@
   "brief_show_details_help": "Chi vede la schermata di blocco può leggerli.",
   "brief_details_locked": "Nascosti mentre Autenticazione biometrica è attivo.",
   "brief_settings_note": "Riguarda l'ultima azienda aperta. Usa gli ultimi dati scaricati su questo dispositivo: se non apri l'app per 3 giorni, i messaggi si fermano finché non lo fai.",
-  "brief_notifications_off": "Le notifiche sono disattivate per Invoice Ninja"
+  "brief_notifications_off": "Le notifiche sono disattivate per Invoice Ninja",
+  "widget_to_remind": "Da sollecitare",
+  "widget_to_remind_count": ":count da sollecitare",
+  "widget_due_week_count": ":count in scadenza in 7 giorni",
+  "widget_quotes_expiring_one": "1 preventivo in scadenza",
+  "widget_quotes_expiring_many": ":count preventivi in scadenza"
 }

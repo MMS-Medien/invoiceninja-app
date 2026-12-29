@@ -5079,5 +5079,10 @@
   "brief_show_details_help": "Anyone who can see your lock screen can read them.",
   "brief_details_locked": "Hidden while Biometric Authentication is on.",
   "brief_settings_note": "Covers the company you opened last. Uses what this device last downloaded: if you do not open the app for 3 days, messages pause until you do.",
-  "brief_notifications_off": "Notifications are off for Invoice Ninja"
+  "brief_notifications_off": "Notifications are off for Invoice Ninja",
+  "widget_to_remind": "To remind",
+  "widget_to_remind_count": ":count to remind",
+  "widget_due_week_count": ":count due in 7 days",
+  "widget_quotes_expiring_one": "1 quote expiring",
+  "widget_quotes_expiring_many": ":count quotes expiring"
 }

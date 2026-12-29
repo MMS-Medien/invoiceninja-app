@@ -4993,5 +4993,10 @@
   "brief_show_details_help": "Qualsevol que vegi la pantalla de bloqueig els pot llegir.",
   "brief_details_locked": "Amagats mentre Biometric Authentication estigui activat.",
   "brief_settings_note": "Cobreix l'última empresa que heu obert. Utilitza l'últim que ha baixat aquest dispositiu: si no obriu l'aplicació durant 3 dies, els missatges s'aturen fins que ho feu.",
-  "brief_notifications_off": "Les notificacions estan desactivades per a Invoice Ninja"
+  "brief_notifications_off": "Les notificacions estan desactivades per a Invoice Ninja",
+  "widget_to_remind": "Per recordar",
+  "widget_to_remind_count": ":count per recordar",
+  "widget_due_week_count": ":count vencen en 7 dies",
+  "widget_quotes_expiring_one": "1 pressupost a punt de vèncer",
+  "widget_quotes_expiring_many": ":count pressupostos a punt de vèncer"
 }

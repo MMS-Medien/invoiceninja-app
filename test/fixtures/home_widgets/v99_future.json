@@ -20,6 +20,13 @@
     "widget_due_today": "T:widget_due_today",
     "widget_due_soon": "T:widget_due_soon",
     "widget_nothing_past_due": "T:widget_nothing_past_due",
+    "needs_your_attention": "T:needs_your_attention",
+    "brief_no_one": "T:brief_no_one",
+    "widget_to_remind": "T:widget_to_remind",
+    "widget_to_remind_count": "T:widget_to_remind_count",
+    "widget_due_week_count": "T:widget_due_week_count",
+    "widget_quotes_expiring_one": "T:widget_quotes_expiring_one",
+    "widget_quotes_expiring_many": "T:widget_quotes_expiring_many",
     "next_due": "T:next_due",
     "updated": "T:updated",
     "widget_tap_to_refresh": "T:widget_tap_to_refresh",
@@ -237,6 +244,43 @@
             },
             "dueOn": "2026-10-17"
           }
+        },
+        "brief": {
+          "toRemind": 3,
+          "exact": true,
+          "amount": {
+            "text": "$4,180.00",
+            "compact": "$4.2K",
+            "value": "4180",
+            "currency": "USD"
+          },
+          "rows": [
+            {
+              "client": "Harbor Coffee",
+              "lateSince": "2026-09-26",
+              "amount": {
+                "text": "$2,400.00",
+                "compact": "$2.4K",
+                "value": "2400",
+                "currency": "USD"
+              }
+            },
+            {
+              "client": "Lakeside Dental",
+              "lateSince": "2026-10-03",
+              "amount": {
+                "text": "$1,300.00",
+                "compact": "$1.3K",
+                "value": "1300",
+                "currency": "USD"
+              }
+            }
+          ],
+          "dueSoon": 2,
+          "dueSoonExact": true,
+          "quotes": 1,
+          "quotesExact": true,
+          "fetchedAt": 1791977400000
         }
       },
       "timers": [

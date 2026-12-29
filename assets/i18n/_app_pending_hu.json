@@ -5022,5 +5022,10 @@
   "brief_show_details_help": "Bárki elolvashatja, aki látja a zárolási képernyőjét.",
   "brief_details_locked": "Rejtve, amíg ez be van kapcsolva: Biomérikus azonosítás.",
   "brief_settings_note": "Az utoljára megnyitott cégre vonatkozik. Az eszköz által utoljára letöltött adatokat használja: ha 3 napig nem nyitja meg az alkalmazást, az üzenetek szünetelnek, amíg meg nem nyitja.",
-  "brief_notifications_off": "Az Invoice Ninja értesítései ki vannak kapcsolva"
+  "brief_notifications_off": "Az Invoice Ninja értesítései ki vannak kapcsolva",
+  "widget_to_remind": "Emlékeztetendő",
+  "widget_to_remind_count": ":count emlékeztetendő",
+  "widget_due_week_count": ":count esedékes 7 napon belül",
+  "widget_quotes_expiring_one": "1 árajánlat lejár",
+  "widget_quotes_expiring_many": ":count árajánlat lejár"
 }

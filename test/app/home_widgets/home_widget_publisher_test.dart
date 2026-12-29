@@ -260,10 +260,12 @@ class _Rig {
     TimerSurfaceSettings? timer,
     WatchStateSources? watch,
     bool siri = false,
+    BriefSignals Function()? brief,
   }) : session = ValueNotifier(session) {
     publisher = HomeWidgetPublisher(
       timer: timer,
       watch: watch,
+      brief: brief,
       timerSupported: timer != null,
       siri: siri,
       heartbeatEvery: heartbeat,
@@ -322,6 +324,42 @@ class _TimerPrefs {
 }
 
 void main() {
+  testWidgets('a reminder sent, or an invoice written, rebuilds only while a '
+      'Needs attention widget is placed', (tester) async {
+    final remembered = ValueNotifier(0);
+    final written = StreamController<void>.broadcast();
+    addTearDown(written.close);
+    final rig = _Rig(
+      session: _session(),
+      brief: () => (remembered: remembered, written: written.stream),
+    );
+    rig.bridge.installedValue = const InstalledWidgets(
+      kinds: {WidgetKind.snapshot},
+    );
+    rig.start();
+    addTearDown(rig.dispose);
+    await tester.pump(const Duration(seconds: 3));
+    var before = rig.reader.reads.length;
+    remembered.value++;
+    written.add(null);
+    await tester.pump(const Duration(seconds: 3));
+    expect(rig.reader.reads.length, before);
+
+    rig.bridge.installedValue = const InstalledWidgets(
+      kinds: {WidgetKind.attention},
+    );
+    rig.changes.add(null);
+    await tester.pump(const Duration(seconds: 3));
+    before = rig.reader.reads.length;
+    remembered.value++;
+    await tester.pump(const Duration(seconds: 3));
+    expect(rig.reader.reads.length, greaterThan(before));
+    before = rig.reader.reads.length;
+    written.add(null);
+    await tester.pump(const Duration(seconds: 3));
+    expect(rig.reader.reads.length, greaterThan(before));
+  });
+
   group('the watch projection (docs/watch-apps.md)', () {
     testWidgets('with a watch app: the block fills even with the Live Activity '
         'off, the projection goes with the write, and its offers are kept', (

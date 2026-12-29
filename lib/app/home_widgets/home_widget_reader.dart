@@ -19,6 +19,7 @@ import 'package:admin/domain/entity_type.dart';
 import 'package:admin/domain/home_widgets/timer_surface_builder.dart';
 import 'package:admin/domain/home_widgets/widget_snapshot.dart';
 import 'package:admin/domain/menu_bar/menu_bar_state.dart' show isOwnTimer;
+import 'package:admin/domain/money_brief/money_brief.dart';
 import 'package:admin/domain/tasks/pinned_timers.dart';
 import 'package:admin/domain/tasks/timer_panel_rules.dart' show isPanelTimer;
 import 'package:admin/domain/home_widgets/widget_snapshot_builder.dart';
@@ -56,7 +57,14 @@ class HomeWidgetReader {
     this.startedHere,
     this.readPins,
     this.statusColors,
+    this.brief,
   });
+
+  /// A company's money brief, or null when the user may not open it
+  /// (`MoneyBriefController.briefFor`). Read only for a placed Needs
+  /// attention widget: it names clients.
+  final Future<MoneyBrief?> Function(AuthSession session, AuthCompany company)?
+  brief;
 
   /// Each task status's own raw colour by id, for the company: a pin's
   /// launcher shortcut is tinted with it (docs/pinned-timers.md). Read only
@@ -240,7 +248,20 @@ class HomeWidgetReader {
       clientNames: names,
       canEditTask: canEdit,
       invoiceRows: invoiceRows,
+      brief: invoiceRows && installed.kinds.contains(WidgetKind.attention)
+          ? await _brief(session, company)
+          : null,
     );
+  }
+
+  /// Null when it can't be read: the widget then draws the invoices.
+  Future<MoneyBrief?> _brief(AuthSession session, AuthCompany company) async {
+    try {
+      return await brief?.call(session, company);
+    } catch (e, st) {
+      _log.warning('No money brief for the widgets', e, st);
+      return null;
+    }
   }
 
   /// The active company's pins a start may begin: the user's own tasks,
@@ -404,6 +425,12 @@ class HomeWidgetReader {
         ),
         dashboard.refreshPastDue(id, maxAge: kWidgetFetchMaxAge),
         dashboard.refreshUpcomingInvoices(id, maxAge: kWidgetFetchMaxAge),
+        // The brief's quotes about to expire.
+        if (brief != null &&
+            installed.kinds.contains(WidgetKind.attention) &&
+            company.moduleEnabled(EntityType.quote) &&
+            company.mayBrowse(EntityType.quote))
+          dashboard.refreshUpcomingQuotes(id, maxAge: kWidgetFetchMaxAge),
         if (installed.kinds.contains(WidgetKind.snapshot))
           for (final period in _periodsFor(installed))
             dashboard.refreshTotals(

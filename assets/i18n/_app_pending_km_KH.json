@@ -4983,5 +4983,10 @@
   "brief_show_details_help": "អ្នកណាដែលឃើញអេក្រង់ចាក់សោរបស់អ្នកអាចអានវាបាន។",
   "brief_details_locked": "លាក់ខណៈពេល ការផ្ទៀងផ្ទាត់ជីវមាត្រ បើក។",
   "brief_settings_note": "គ្របដណ្តប់ក្រុមហ៊ុនដែលអ្នកបានបើកចុងក្រោយ។ ប្រើអ្វីដែលឧបករណ៍នេះបានទាញយកចុងក្រោយ៖ ប្រសិនបើអ្នកមិនបើកកម្មវិធីរយៈពេល 3 ថ្ងៃ សារនឹងផ្អាករហូតដល់អ្នកបើក។",
-  "brief_notifications_off": "ការជូនដំណឹងសម្រាប់ Invoice Ninja ត្រូវបានបិទ"
+  "brief_notifications_off": "ការជូនដំណឹងសម្រាប់ Invoice Ninja ត្រូវបានបិទ",
+  "widget_to_remind": "ត្រូវរំលឹក",
+  "widget_to_remind_count": ":count ត្រូវរំលឹក",
+  "widget_due_week_count": ":count ដល់កំណត់ក្នុង 7 ថ្ងៃ",
+  "widget_quotes_expiring_one": "សម្រង់តម្លៃ 1 ជិតផុតកំណត់",
+  "widget_quotes_expiring_many": "សម្រង់តម្លៃ :count ជិតផុតកំណត់"
 }

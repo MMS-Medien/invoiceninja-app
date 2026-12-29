@@ -5055,5 +5055,10 @@
   "brief_show_details_help": "Alla som ser din låsskärm kan läsa dem.",
   "brief_details_locked": "Dolda medan Biometrisk autentisering är på.",
   "brief_settings_note": "Gäller företaget du öppnade senast. Använder det som enheten senast hämtade: om du inte öppnar appen på 3 dagar pausas meddelandena tills du gör det.",
-  "brief_notifications_off": "Aviseringar är av för Invoice Ninja"
+  "brief_notifications_off": "Aviseringar är av för Invoice Ninja",
+  "widget_to_remind": "Att påminna",
+  "widget_to_remind_count": ":count att påminna",
+  "widget_due_week_count": ":count förfaller inom 7 dagar",
+  "widget_quotes_expiring_one": "1 offert går ut",
+  "widget_quotes_expiring_many": ":count offerter går ut"
 }

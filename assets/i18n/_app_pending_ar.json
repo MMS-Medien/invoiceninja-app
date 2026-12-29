@@ -4983,5 +4983,10 @@
   "brief_show_details_help": "يمكن لأي شخص يرى شاشة القفل قراءتها.",
   "brief_details_locked": "مخفية طالما هذا مفعّل: المصادقة البيومترية.",
   "brief_settings_note": "يغطي آخر شركة فتحتها. يستخدم آخر ما نزّله هذا الجهاز: إذا لم تفتح التطبيق لمدة 3 أيام، تتوقف الرسائل حتى تفتحه.",
-  "brief_notifications_off": "الإشعارات متوقفة لتطبيق Invoice Ninja"
+  "brief_notifications_off": "الإشعارات متوقفة لتطبيق Invoice Ninja",
+  "widget_to_remind": "للتذكير",
+  "widget_to_remind_count": ":count للتذكير",
+  "widget_due_week_count": ":count مستحقة خلال 7 أيام",
+  "widget_quotes_expiring_one": "عرض سعر واحد ينتهي قريبًا",
+  "widget_quotes_expiring_many": ":count عروض أسعار تنتهي قريبًا"
 }

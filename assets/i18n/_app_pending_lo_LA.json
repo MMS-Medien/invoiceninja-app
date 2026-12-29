@@ -5071,5 +5071,10 @@
   "brief_show_details_help": "ທຸກຄົນທີ່ເຫັນໜ້າຈໍລັອກຂອງທ່ານສາມາດອ່ານໄດ້.",
   "brief_details_locked": "ເຊື່ອງໄວ້ໃນຂະນະທີ່ ການກວດສອບທາງຊີວະມິຕິ ເປີດຢູ່.",
   "brief_settings_note": "ກວມເອົາບໍລິສັດທີ່ທ່ານເປີດຫຼ້າສຸດ. ໃຊ້ຂໍ້ມູນທີ່ອຸປະກອນນີ້ດາວໂຫຼດຫຼ້າສຸດ: ຫາກທ່ານບໍ່ເປີດແອັບເປັນເວລາ 3 ວັນ, ຂໍ້ຄວາມຈະຢຸດຈົນກວ່າທ່ານຈະເປີດ.",
-  "brief_notifications_off": "ການແຈ້ງເຕືອນຂອງ Invoice Ninja ປິດຢູ່"
+  "brief_notifications_off": "ການແຈ້ງເຕືອນຂອງ Invoice Ninja ປິດຢູ່",
+  "widget_to_remind": "ຕ້ອງເຕືອນ",
+  "widget_to_remind_count": ":count ຕ້ອງເຕືອນ",
+  "widget_due_week_count": ":count ຄົບກຳນົດໃນ 7 ມື້",
+  "widget_quotes_expiring_one": "1 ໃບສະເໜີລາຄາໃກ້ໝົດອາຍຸ",
+  "widget_quotes_expiring_many": ":count ໃບສະເໜີລາຄາໃກ້ໝົດອາຍຸ"
 }

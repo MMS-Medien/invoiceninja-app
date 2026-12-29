@@ -55,8 +55,8 @@ func nextWidgetBoundary(_ snapshot: WidgetSnapshot?, now: Date) -> Date {
     ?? now.addingTimeInterval(3600)
   var next = midnight
   for c in snapshot?.companies ?? [] {
-    if let f = c.figures?.fetchedAt?.addingTimeInterval(kWidgetStaleAfter), f > now {
-      next = min(next, f)
+    for at in [c.figures?.fetchedAt, c.figures?.brief?.fetchedAt] {
+      if let f = at?.addingTimeInterval(kWidgetStaleAfter), f > now { next = min(next, f) }
     }
     if !c.timers.isEmpty, let s = snapshot?.writtenAt.addingTimeInterval(kWidgetTimerStaleAfter),
       s > now

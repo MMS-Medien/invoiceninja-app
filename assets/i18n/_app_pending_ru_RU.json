@@ -5071,5 +5071,10 @@
   "brief_show_details_help": "Их сможет прочитать любой, кто видит ваш экран блокировки.",
   "brief_details_locked": "Скрыто, пока включено: Биометрическая аутентификация.",
   "brief_settings_note": "Относится к компании, которую вы открывали последней. Использует данные, загруженные на это устройство последними: если не открывать приложение 3 дня, сообщения приостановятся, пока вы его не откроете.",
-  "brief_notifications_off": "Уведомления для Invoice Ninja отключены"
+  "brief_notifications_off": "Уведомления для Invoice Ninja отключены",
+  "widget_to_remind": "Напомнить",
+  "widget_to_remind_count": "Напомнить: :count",
+  "widget_due_week_count": "К оплате за 7 дней: :count",
+  "widget_quotes_expiring_one": "Истекает 1 предложение",
+  "widget_quotes_expiring_many": "Истекает предложений: :count"
 }

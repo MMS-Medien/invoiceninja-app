@@ -8,7 +8,7 @@
     <string name="widget_snapshot_name">Business snapshot</string>
     <string name="widget_snapshot_description">See what you\'re owed, what\'s past due, and this period\'s payments.</string>
     <string name="widget_attention_name">Needs attention</string>
-    <string name="widget_attention_description">Chase past-due invoices and see what\'s due this week. Tap one to open it.</string>
+    <string name="widget_attention_description">Remind clients about past-due invoices and see what\'s due this week. Tap one to open it.</string>
     <string name="widget_timer_name">Running timer</string>
     <string name="widget_timer_description">A live clock for your running timer. Stop it, or start a recent task, in one tap.</string>
 

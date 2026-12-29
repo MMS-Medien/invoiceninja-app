@@ -10,6 +10,7 @@ import 'package:admin/domain/dashboard/totals_math.dart';
 import 'package:admin/domain/tasks/task_schedule.dart';
 import 'package:admin/domain/home_widgets/timer_surface.dart';
 import 'package:admin/domain/home_widgets/widget_snapshot.dart';
+import 'package:admin/domain/money_brief/money_brief.dart';
 import 'package:admin/utils/formatting.dart';
 import 'package:admin/utils/number_label.dart';
 
@@ -35,6 +36,14 @@ const List<String> kWidgetStringKeys = [
   'widget_due_today',
   'widget_due_soon',
   'widget_nothing_past_due',
+  // The money brief in the Needs attention widget (docs/money-brief.md).
+  'needs_your_attention',
+  'brief_no_one',
+  'widget_to_remind',
+  'widget_to_remind_count',
+  'widget_due_week_count',
+  'widget_quotes_expiring_one',
+  'widget_quotes_expiring_many',
   'next_due',
   'updated',
   'widget_tap_to_refresh',
@@ -189,6 +198,7 @@ class WidgetCompanyInput {
     this.clientNames = const {},
     this.canEditTask,
     this.invoiceRows = true,
+    this.brief,
   });
 
   final String id;
@@ -246,6 +256,10 @@ class WidgetCompanyInput {
   /// totals and never a row: what a widget doesn't draw stays in the
   /// encrypted store. The lists still feed the proven past-due sum.
   final bool invoiceRows;
+
+  /// The company's money brief for today; null where no widget draws it or
+  /// the user may not open it.
+  final MoneyBrief? brief;
 }
 
 class WidgetPeriodInput {
@@ -510,7 +524,11 @@ WidgetFigures? _figures(
     );
   }
 
-  if (outstanding == null && periods.isEmpty && attentionRows == null) {
+  final brief = c.brief == null ? null : _brief(c.brief!, money);
+  if (outstanding == null &&
+      periods.isEmpty &&
+      attentionRows == null &&
+      brief == null) {
     return null;
   }
 
@@ -526,12 +544,47 @@ WidgetFigures? _figures(
     outstanding: outstanding,
     periods: periods,
     attention: attentionRows,
+    brief: brief,
     // The server's "All currencies" bucket carries no code of its own: it is
     // the company's base currency, so the formatter names it.
     inCurrency:
         key == null && hasForeignCurrency(c.outstanding, c.baseCurrencyId)
         ? f.currencies[c.baseCurrencyId]?.code ?? ''
         : '',
+  );
+}
+
+/// [brief] for a widget, or null while it can't say whether there is anyone
+/// to remind.
+WidgetBrief? _brief(
+  MoneyBrief brief,
+  WidgetMoney Function(Decimal amount, String? currencyId) money,
+) {
+  final remind = brief.remind;
+  if (remind.rows.isEmpty && !remind.isKnownEmpty) return null;
+  WidgetMoney? of(BriefMoney? m) => m == null
+      ? null
+      : money(m.amount, m.currencyId.isEmpty ? null : m.currencyId);
+  int? count(BriefSection<Object> s) =>
+      s.rows.isEmpty && !s.isKnownEmpty ? null : s.count;
+  bool exact(BriefSection<Object> s) => s.known == BriefKnown.complete;
+  return WidgetBrief(
+    toRemind: remind.count,
+    exact: exact(remind),
+    amount: of(remind.total),
+    rows: [
+      for (final r in remind.rows.take(kWidgetBriefRows))
+        WidgetBriefRow(
+          client: r.clientName,
+          lateSince: r.lateSince.toIso(),
+          amount: of(r.money),
+        ),
+    ],
+    dueSoon: count(brief.due),
+    dueSoonExact: exact(brief.due),
+    quotes: count(brief.quotes),
+    quotesExact: exact(brief.quotes),
+    fetchedAt: brief.asOf,
   );
 }
 

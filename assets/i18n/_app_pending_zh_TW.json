@@ -4984,5 +4984,10 @@
   "brief_show_details_help": "能看到您鎖定畫面的人都可以讀到。",
   "brief_details_locked": "生物識別驗證 開啟時隱藏。",
   "brief_settings_note": "針對您上次開啟的公司。使用此裝置上次下載的資料：若 3 天未開啟應用程式，訊息會暫停，直到您再次開啟。",
-  "brief_notifications_off": "Invoice Ninja 的通知已關閉"
+  "brief_notifications_off": "Invoice Ninja 的通知已關閉",
+  "widget_to_remind": "待提醒",
+  "widget_to_remind_count": ":count 位待提醒",
+  "widget_due_week_count": ":count 張 7 天內到期",
+  "widget_quotes_expiring_one": "1 份報價即將過期",
+  "widget_quotes_expiring_many": ":count 份報價即將過期"
 }

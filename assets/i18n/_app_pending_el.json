@@ -4984,5 +4984,10 @@
   "brief_show_details_help": "Μπορεί να τα διαβάσει όποιος βλέπει την οθόνη κλειδώματός σας.",
   "brief_details_locked": "Κρυφά όσο είναι ενεργό: Βιομετρικη αυθεντικοποίηση.",
   "brief_settings_note": "Καλύπτει την εταιρεία που ανοίξατε τελευταία. Χρησιμοποιεί ό,τι κατέβασε τελευταία αυτή η συσκευή: αν δεν ανοίξετε την εφαρμογή για 3 ημέρες, τα μηνύματα σταματούν μέχρι να το κάνετε.",
-  "brief_notifications_off": "Οι ειδοποιήσεις είναι απενεργοποιημένες για το Invoice Ninja"
+  "brief_notifications_off": "Οι ειδοποιήσεις είναι απενεργοποιημένες για το Invoice Ninja",
+  "widget_to_remind": "Για υπενθύμιση",
+  "widget_to_remind_count": ":count για υπενθύμιση",
+  "widget_due_week_count": ":count λήγουν σε 7 ημέρες",
+  "widget_quotes_expiring_one": "1 προσφορά λήγει",
+  "widget_quotes_expiring_many": ":count προσφορές λήγουν"
 }

@@ -5080,5 +5080,10 @@
   "brief_show_details_help": "Přečte si je každý, kdo uvidí vaši zamykací obrazovku.",
   "brief_details_locked": "Skryto, dokud je zapnuto: Biometric Authentication.",
   "brief_settings_note": "Týká se naposledy otevřené společnosti. Používá to, co toto zařízení naposledy stáhlo: pokud aplikaci 3 dny neotevřete, zprávy se pozastaví, dokud ji neotevřete.",
-  "brief_notifications_off": "Oznámení pro Invoice Ninja jsou vypnutá"
+  "brief_notifications_off": "Oznámení pro Invoice Ninja jsou vypnutá",
+  "widget_to_remind": "K upomenutí",
+  "widget_to_remind_count": ":count k upomenutí",
+  "widget_due_week_count": ":count splatných do 7 dní",
+  "widget_quotes_expiring_one": "1 nabídka brzy vyprší",
+  "widget_quotes_expiring_many": "Brzy vypršící nabídky: :count"
 }

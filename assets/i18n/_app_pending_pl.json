@@ -4986,5 +4986,10 @@
   "brief_show_details_help": "Każdy, kto widzi Twój ekran blokady, może je przeczytać.",
   "brief_details_locked": "Ukryte, gdy włączone jest: Uwierzytelnienie biometryczne.",
   "brief_settings_note": "Dotyczy ostatnio otwartej firmy. Korzysta z danych ostatnio pobranych na to urządzenie: jeśli nie otworzysz aplikacji przez 3 dni, wiadomości wstrzymają się, aż to zrobisz.",
-  "brief_notifications_off": "Powiadomienia są wyłączone dla Invoice Ninja"
+  "brief_notifications_off": "Powiadomienia są wyłączone dla Invoice Ninja",
+  "widget_to_remind": "Do przypomnienia",
+  "widget_to_remind_count": ":count do przypomnienia",
+  "widget_due_week_count": ":count z terminem w 7 dni",
+  "widget_quotes_expiring_one": "1 oferta wygasa",
+  "widget_quotes_expiring_many": "Wygasające oferty: :count"
 }

@@ -4996,5 +4996,10 @@
   "brief_show_details_help": "Siapa pun yang melihat layar kunci Anda dapat membacanya.",
   "brief_details_locked": "Disembunyikan selama Biometric Authentication aktif.",
   "brief_settings_note": "Mencakup perusahaan yang terakhir Anda buka. Menggunakan data yang terakhir diunduh perangkat ini: jika Anda tidak membuka aplikasi selama 3 hari, pesan berhenti sampai Anda membukanya.",
-  "brief_notifications_off": "Notifikasi untuk Invoice Ninja nonaktif"
+  "brief_notifications_off": "Notifikasi untuk Invoice Ninja nonaktif",
+  "widget_to_remind": "Perlu diingatkan",
+  "widget_to_remind_count": ":count perlu diingatkan",
+  "widget_due_week_count": ":count jatuh tempo dalam 7 hari",
+  "widget_quotes_expiring_one": "1 penawaran segera berakhir",
+  "widget_quotes_expiring_many": ":count penawaran segera berakhir"
 }

@@ -5073,5 +5073,10 @@
   "brief_show_details_help": "Quem vir sua tela de bloqueio poderá lê-los.",
   "brief_details_locked": "Ocultos enquanto Autenticação Biométrica estiver ativado.",
   "brief_settings_note": "Abrange a última empresa que você abriu. Usa o que este dispositivo baixou por último: se você não abrir o aplicativo por 3 dias, as mensagens param até você abrir.",
-  "brief_notifications_off": "As notificações estão desativadas para Invoice Ninja"
+  "brief_notifications_off": "As notificações estão desativadas para Invoice Ninja",
+  "widget_to_remind": "A lembrar",
+  "widget_to_remind_count": ":count a lembrar",
+  "widget_due_week_count": ":count vencem em 7 dias",
+  "widget_quotes_expiring_one": "1 orçamento expirando",
+  "widget_quotes_expiring_many": ":count orçamentos expirando"
 }

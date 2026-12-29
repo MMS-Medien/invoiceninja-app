@@ -4986,5 +4986,10 @@
   "brief_show_details_help": "Može ih pročitati svatko tko vidi vaš zaključani zaslon.",
   "brief_details_locked": "Skriveno dok je uključeno: Biometrijska provjera autentičnosti.",
   "brief_settings_note": "Odnosi se na tvrtku koju ste zadnju otvorili. Koristi ono što je ovaj uređaj zadnje preuzeo: ako aplikaciju ne otvorite 3 dana, poruke se pauziraju dok je ne otvorite.",
-  "brief_notifications_off": "Obavijesti za Invoice Ninja su isključene"
+  "brief_notifications_off": "Obavijesti za Invoice Ninja su isključene",
+  "widget_to_remind": "Za podsjetiti",
+  "widget_to_remind_count": ":count za podsjetiti",
+  "widget_due_week_count": ":count dospijeva u 7 dana",
+  "widget_quotes_expiring_one": "1 ponuda uskoro istječe",
+  "widget_quotes_expiring_many": "Ponude koje uskoro istječu: :count"
 }

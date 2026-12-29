@@ -844,7 +844,7 @@
         }
       }
     },
-    "Chase past-due invoices and see what's due this week. Tap one to open it." : {
+    "Remind clients about past-due invoices and see what's due this week. Tap one to open it." : {
       "extractionState" : "manual",
       "localizations" : {
         "af" : {

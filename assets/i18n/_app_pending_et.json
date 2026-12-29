@@ -4984,5 +4984,10 @@
   "brief_show_details_help": "Neid saab lugeda igaüks, kes näeb su lukustuskuva.",
   "brief_details_locked": "Peidetud, kui Biomeetriline autentimine on sees.",
   "brief_settings_note": "Hõlmab viimati avatud ettevõtet. Kasutab seda, mille seade viimati alla laadis: kui sa rakendust 3 päeva ei ava, peatuvad teated, kuni seda teed.",
-  "brief_notifications_off": "Teavitused on välja lülitatud: Invoice Ninja"
+  "brief_notifications_off": "Teavitused on välja lülitatud: Invoice Ninja",
+  "widget_to_remind": "Meelde tuletada",
+  "widget_to_remind_count": ":count meelde tuletada",
+  "widget_due_week_count": ":count tähtaeg 7 päeva jooksul",
+  "widget_quotes_expiring_one": "1 pakkumine aegub",
+  "widget_quotes_expiring_many": ":count pakkumist aegub"
 }

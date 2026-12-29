@@ -2,9 +2,12 @@ import AppIntents
 import SwiftUI
 import WidgetKit
 
-/// Needs attention: past-due invoices first, then those due within a week —
-/// the in-app band at a glance. "Nothing past due" and the next invoice due
-/// when there is nothing to chase. Each row opens its invoice.
+/// Needs attention. Small, medium and the lock screen say the money brief
+/// (docs/money-brief.md): who to remind today, and a tap opens it. Large is
+/// the in-app band at a glance: past-due invoices first, then those due
+/// within a week, or "Nothing past due" and the next invoice due; each row
+/// opens its invoice. Every size draws the invoices for a user without the
+/// brief.
 @available(iOS 17.0, macOS 14.0, *)
 struct AttentionWidget: Widget {
   var body: some WidgetConfiguration {
@@ -17,8 +20,17 @@ struct AttentionWidget: Widget {
         .tint(WidgetColor.brand)
     }
     .configurationDisplayName("Needs attention")
-    .description("Chase past-due invoices and see what's due this week. Tap one to open it.")
-    .supportedFamilies([.systemMedium, .systemLarge])
+    .description("Remind clients about past-due invoices and see what's due this week. Tap one to open it.")
+    .supportedFamilies(Self.families)
+  }
+
+  /// The lock screen says counts only: no name, no amount.
+  static var families: [WidgetFamily] {
+    #if os(iOS)
+      [.systemSmall, .systemMedium, .systemLarge, .accessoryRectangular]
+    #else
+      [.systemSmall, .systemMedium, .systemLarge]
+    #endif
   }
 }
 
@@ -45,7 +57,8 @@ struct AttentionProvider: AppIntentTimelineProvider {
     let now = Date()
     let s = WidgetSnapshot.load()
     // The rows are a top few; the count is the whole of it.
-    let late = s?.company(config.company?.id ?? "")?.figures?.outstanding?.pastDueCount ?? 0
+    let figures = s?.company(config.company?.id ?? "")?.figures
+    let late = figures?.brief?.toRemind ?? figures?.outstanding?.pastDueCount ?? 0
     let entry = AttentionEntry(
       date: now, snapshot: s, config: config,
       relevance: late > 0 ? TimelineEntryRelevance(score: Float(min(late, 10))) : nil)
@@ -66,22 +79,225 @@ struct AttentionWidgetView: View {
     if let message = widgetStateMessage(entry.snapshot, companyId: companyId, needsFigures: true) {
       WidgetMessageView(text: message.text, symbol: message.symbol).widgetURL(message.url)
     } else if let s = entry.snapshot, let company = s.company(companyId) {
-      if company.figures?.attention == nil {
+      if company.figures?.attention == nil && company.figures?.brief == nil {
         // Not loaded is not "nothing past due".
         WidgetMessageView(text: notLoadedText(s, company))
           .widgetURL(WidgetLink.url("/dashboard", company: company.id))
       } else {
-        content(s, company)
+        familyContent(s, company)
           .widgetDirection(s)
           .foregroundStyle(.primary)
-          .widgetURL(
-            WidgetLink.url(
-              (company.figures?.attention?.pastDue.isEmpty ?? true)
-                ? "/invoices?filter=unpaid" : "/invoices?filter=past_due",
-              company: company.id))
+          .widgetURL(WidgetLink.url(tapRoute(company), company: company.id))
       }
     }
   }
+
+  /// The brief where this size says it, else the invoices it lists.
+  private func tapRoute(_ company: WidgetSnapshot.Company) -> String {
+    if family != .systemLarge && company.figures?.brief != nil { return "/brief" }
+    return (company.figures?.attention?.pastDue.isEmpty ?? true)
+      ? "/invoices?filter=unpaid" : "/invoices?filter=past_due"
+  }
+
+  @ViewBuilder
+  private func familyContent(_ s: WidgetSnapshot, _ company: WidgetSnapshot.Company) -> some View {
+    switch family {
+    case .systemSmall: small(s, company)
+    #if os(iOS)
+      case .accessoryRectangular: rectangular(s, company)
+    #endif
+    case .systemMedium:
+      if let brief = company.figures?.brief {
+        briefMedium(s, company, brief)
+      } else {
+        content(s, company)
+      }
+    default: content(s, company)
+    }
+  }
+
+  // MARK: - The money brief
+
+  private func counted(_ n: Int, exact: Bool) -> String { exact ? "\(n)" : "\(n)+" }
+
+  /// "To remind / 3 / $4,180 / Harbor Coffee / 18 days late", or the past-due
+  /// invoices the same way.
+  @ViewBuilder
+  private func small(_ s: WidgetSnapshot, _ company: WidgetSnapshot.Company) -> some View {
+    let figures = company.figures
+    let brief = figures?.brief
+    let first = figures?.attention?.pastDue.first
+    let n = brief?.toRemind ?? figures?.outstanding?.pastDueCount ?? figures?.attention?.pastDue.count ?? 0
+    VStack(alignment: .leading, spacing: 0) {
+      if n == 0 {
+        Image(systemName: "checkmark.circle.fill")
+          .font(.title2).foregroundStyle(WidgetColor.good(scheme)).widgetAccentable()
+          .accessibilityHidden(true)
+        Text(quietText(s, brief))
+          .font(.subheadline.weight(.semibold)).minimumScaleFactor(0.8).padding(.top, 6)
+      } else {
+        let row = brief?.rows.first
+        let client = brief != nil ? row?.client ?? "" : first.map { $0.client.isEmpty ? $0.number : $0.client } ?? ""
+        let lateSince = brief != nil ? row?.lateSince : first?.lateSince
+        let amount = brief != nil ? brief?.amount : figures?.outstanding?.pastDueAmount
+        Text(brief != nil ? s.string("widget_to_remind", "To remind") : s.string("past_due", "Past Due"))
+          .font(.caption).foregroundStyle(.secondary).lineLimit(1)
+        Text(counted(n, exact: brief?.exact ?? figures?.outstanding?.pastDueExact ?? true))
+          .font(.system(size: 32, weight: .bold, design: .rounded)).monospacedDigit()
+          .lineLimit(1).minimumScaleFactor(0.5)
+          .fixedSize(horizontal: false, vertical: true)
+          .widgetAccentable()
+        if let amount {
+          Text(money(amount, compact: false))
+            .font(.footnote.weight(.semibold)).monospacedDigit()
+            .lineLimit(1).minimumScaleFactor(0.7)
+            .privacySensitive()
+            .accessibilityLabel(masked ? s.string("widget_amount_hidden", "Amount hidden") : amount.text)
+        }
+        Spacer(minLength: 4)
+        if !client.isEmpty {
+          Text(client).font(.footnote.weight(.medium)).lineLimit(1).privacySensitive()
+        }
+        if let late = WidgetText.daysLate(s, lateSince, now: entry.date) {
+          Text(late).font(.caption2).lineLimit(1).foregroundStyle(WidgetColor.bad(scheme))
+        }
+      }
+      if n == 0 || s.companies.count > 1 || stale(brief?.fetchedAt ?? figures?.fetchedAt) {
+        Spacer(minLength: 0)
+        WidgetFooter(
+          snapshot: s, company: company, fetchedAt: brief?.fetchedAt ?? figures?.fetchedAt, now: entry.date)
+      }
+    }
+    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+    .accessibilityElement(children: .combine)
+  }
+
+  private func stale(_ at: Date?) -> Bool {
+    at.map { entry.date.timeIntervalSince($0) > kWidgetStaleAfter } ?? true
+  }
+
+  /// With no one to remind there may still be late invoices, reminded or only
+  /// just late: "Nothing past due" is not said of them.
+  private func quietText(_ s: WidgetSnapshot, _ brief: WidgetSnapshot.Brief?) -> String {
+    brief != nil
+      ? s.string("brief_no_one", "No one to remind today")
+      : s.string("widget_nothing_past_due", "Nothing past due")
+  }
+
+  /// The header, two clients (a due-soon invoice where there are fewer), and
+  /// when it was fetched.
+  @ViewBuilder
+  private func briefMedium(
+    _ s: WidgetSnapshot, _ company: WidgetSnapshot.Company, _ brief: WidgetSnapshot.Brief
+  ) -> some View {
+    let clients = Array(brief.rows.prefix(2))
+    let soon = Array((company.figures?.attention?.dueSoon ?? []).prefix(2 - clients.count))
+    VStack(alignment: .leading, spacing: 8) {
+      HStack(spacing: 4) {
+        if brief.toRemind == 0 {
+          Image(systemName: "checkmark.circle.fill").foregroundStyle(WidgetColor.good(scheme))
+          Text(quietText(s, brief))
+        } else {
+          Text(s.string("needs_your_attention", "Needs attention"))
+        }
+      }
+      .font(.subheadline.weight(.semibold))
+      .lineLimit(1)
+      .minimumScaleFactor(0.8)
+      .widgetAccentable()
+      ForEach(Array(clients.enumerated()), id: \.offset) { i, row in
+        plainRow(
+          s, name: row.client, status: WidgetText.daysLate(s, row.lateSince, now: entry.date),
+          bad: i == 0, amount: row.amount)
+      }
+      ForEach(soon, id: \.id) { row in
+        Link(destination: WidgetLink.url("/invoices/\(row.id)", company: company.id)) {
+          plainRow(
+            s, name: row.client.isEmpty ? row.number : row.client,
+            status: WidgetText.dueIn(s, row.dueOn, now: entry.date), bad: false, amount: row.amount)
+        }
+      }
+      Spacer(minLength: 0)
+      WidgetFooter(
+        snapshot: s, company: company, fetchedAt: brief.fetchedAt ?? company.figures?.fetchedAt,
+        now: entry.date)
+    }
+    .frame(maxWidth: .infinity, alignment: .leading)
+  }
+
+  /// "Harbor Coffee · 18 days late   $2,400": the name gives way first, the
+  /// amount never.
+  private func plainRow(
+    _ s: WidgetSnapshot, name: String, status: String?, bad: Bool, amount: WidgetSnapshot.Money?
+  ) -> some View {
+    HStack(alignment: .firstTextBaseline, spacing: 4) {
+      Text(name).fontWeight(.medium).privacySensitive()
+      if let status {
+        Text("·").foregroundStyle(.secondary)
+        Text(status)
+          .foregroundStyle(bad ? AnyShapeStyle(WidgetColor.bad(scheme)) : AnyShapeStyle(.secondary))
+          .layoutPriority(1)
+      }
+      Spacer(minLength: 6)
+      if let amount {
+        Text(money(amount, compact: false))
+          .fontWeight(.semibold).monospacedDigit()
+          .layoutPriority(2)
+          .privacySensitive()
+          .accessibilityLabel(masked ? s.string("widget_amount_hidden", "Amount hidden") : amount.text)
+      }
+    }
+    .font(.footnote)
+    .lineLimit(1)
+    .accessibilityElement(children: .combine)
+  }
+
+  #if os(iOS)
+    /// "3 to remind / 2 due in 7 days / 1 quote expiring": counts only, a
+    /// line only where there is something to count.
+    private func rectangular(_ s: WidgetSnapshot, _ company: WidgetSnapshot.Company) -> some View {
+      let lines = lockLines(s, company)
+      return VStack(alignment: .leading, spacing: 0) {
+        ForEach(Array(lines.enumerated()), id: \.offset) { i, line in
+          Text(line)
+            .font(i == 0 ? .headline : .caption)
+            .lineLimit(1).minimumScaleFactor(0.7)
+            .widgetAccentable(i == 0)
+        }
+      }
+      .frame(maxWidth: .infinity, alignment: .leading)
+      .accessibilityElement(children: .combine)
+    }
+  #endif
+
+  /// The lock screen's lines, the first of them always there.
+  func lockLines(_ s: WidgetSnapshot, _ company: WidgetSnapshot.Company) -> [String] {
+    func line(_ key: String, _ fallback: String, _ n: Int, _ exact: Bool) -> String {
+      WidgetText.fill(s.string(key, fallback), ["count": counted(n, exact: exact)])
+    }
+    guard let b = company.figures?.brief else {
+      guard let o = company.figures?.outstanding, let n = o.pastDueCount, n > 0 else {
+        return [quietText(s, nil)]
+      }
+      return [line("past_due_count_label", ":count past due", n, o.pastDueExact)]
+    }
+    var out = [
+      b.toRemind == 0
+        ? quietText(s, b) : line("widget_to_remind_count", ":count to remind", b.toRemind, b.exact)
+    ]
+    if let n = b.dueSoon, n > 0 {
+      out.append(line("widget_due_week_count", ":count due in 7 days", n, b.dueSoonExact))
+    }
+    if let n = b.quotes, n > 0 {
+      out.append(
+        n == 1 && b.quotesExact
+          ? s.string("widget_quotes_expiring_one", "1 quote expiring")
+          : line("widget_quotes_expiring_many", ":count quotes expiring", n, b.quotesExact))
+    }
+    return out
+  }
+
+  // MARK: - The invoices
 
   private var masked: Bool { entry.config.hideAmounts.masks(appLock: entry.snapshot?.appLock ?? false) }
 

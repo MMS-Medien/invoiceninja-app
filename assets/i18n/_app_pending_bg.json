@@ -4984,5 +4984,10 @@
   "brief_show_details_help": "Може да ги прочете всеки, който вижда заключения ви екран.",
   "brief_details_locked": "Скрито, докато е включено: Биометричен вход.",
   "brief_settings_note": "Обхваща фирмата, която сте отворили последно. Използва последно изтегленото на това устройство: ако не отворите приложението 3 дни, съобщенията спират, докато не го направите.",
-  "brief_notifications_off": "Известията за Invoice Ninja са изключени"
+  "brief_notifications_off": "Известията за Invoice Ninja са изключени",
+  "widget_to_remind": "За напомняне",
+  "widget_to_remind_count": ":count за напомняне",
+  "widget_due_week_count": ":count с падеж до 7 дни",
+  "widget_quotes_expiring_one": "1 оферта изтича",
+  "widget_quotes_expiring_many": ":count оферти изтичат"
 }

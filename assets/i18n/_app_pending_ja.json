@@ -5071,5 +5071,10 @@
   "brief_show_details_help": "ロック画面を見られる人は誰でも読めます。",
   "brief_details_locked": "生体認証 がオンの間は表示されません。",
   "brief_settings_note": "最後に開いた会社が対象です。このデバイスが最後にダウンロードした内容を使います。アプリを 3 日間開かないと、次に開くまで通知は止まります。",
-  "brief_notifications_off": "Invoice Ninja の通知はオフです"
+  "brief_notifications_off": "Invoice Ninja の通知はオフです",
+  "widget_to_remind": "要リマインド",
+  "widget_to_remind_count": "要リマインド :count 件",
+  "widget_due_week_count": "7 日以内に期限 :count 件",
+  "widget_quotes_expiring_one": "期限間近の見積 1 件",
+  "widget_quotes_expiring_many": "期限間近の見積 :count 件"
 }

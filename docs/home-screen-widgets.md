@@ -82,6 +82,12 @@ rules:
 - **`timers` holds the newest three (`kWidgetMaxTimers`); `runningCount` counts them all.** The
   Timer widget's "+N running" and its medium capacity read `runningCount`: counted from the
   capped list, a fourth timer could never be mentioned.
+- **`brief` is who to remind today** (`docs/money-brief.md`): a count, their sum, two clients, and
+  the counts due in 7 days and of quotes about to expire. It is written only while a Needs attention
+  widget is placed and only for a user who may open the brief; a widget without it draws
+  `attention`. It is left out while the late list isn't loaded, `exact: false` means "at least"
+  (`3+`), and a count that isn't known is absent. No version bump. The watch projection has none
+  of it.
 - **Bump `kWidgetSnapshotVersion` only for a change an older widget would misread.** Adding a
   field is not one. A widget meeting a newer `v` shows "Update Invoice Ninja".
 - **The `timer` block is versioned on its own** (`timer.v`, `docs/timer-everywhere.md`), so it
@@ -143,7 +149,9 @@ or a sign-out can't leave a stale fragment behind.
   signing back in is left looking at "Sign in".
 - **Only what an installed widget shows is read.** In the snapshot's company sections, task and
   client names leave the encrypted store only for a Timer widget, and figures only for a
-  Snapshot or Attention widget, or for Siri (§ Siri's figures). The `timer` block has its own rule (`docs/timer-everywhere.md`):
+  Snapshot or Attention widget, or for Siri (§ Siri's figures); the money brief only for an
+  Attention widget, which also rebuilds on a reminder sent, a client put off and an invoice
+  written (`BriefSignals`). The `timer` block has its own rule (`docs/timer-everywhere.md`):
   never a name under App Lock; the user's own timers and recent tasks with their names while the
   Live Activity, the notification or a watch shows them; on an iPhone (iOS 17 on) the same for
   Siri and the Task Timer Control, but with task, client and project names only when Show names
@@ -338,6 +346,9 @@ The traps:
 - **A coloured part of a line is a `TextView` of its own**, coloured by `HomeWidgets.textColor`.
   A `ForegroundColorSpan` is fixed when the text is drawn, so the red "2 past due" kept its light
   red on a dark widget (3.2:1) until the next redraw.
+- **Needs attention shows the money brief where at most two rows fit** (`briefFits`), a tap on it
+  opening `/brief`; taller, and on the lock screen (a row of the brief is a client's name), it
+  draws the invoices.
 - **On the lock screen a widget shows no money and no names** (tablets from Android 15, phones
   from Android 16 QPR1; every widget is offered there unless it opts out).
   `BaseWidgetProvider.onLockScreen` reads `OPTION_APPWIDGET_HOST_CATEGORY`, which SystemUI's
@@ -361,7 +372,7 @@ The extension's sources are in `ios/HomeWidgets/`, the target is `HomeWidgets`
 | `WidgetSnapshot` | The lenient decoder: plain dictionaries, nothing force-unwrapped (the old widget force-unwrapped and crashed). `tools/widget_snapshot_contract.sh` decodes the Dart golden fixtures with it, and CI runs that in the `apple-ios` job. |
 | `WidgetIntents` | The configuration intents (company, period, figure, Hide amounts Automatic / On / Off). They are compiled into the Runner too, which reads a placed widget's settings back through `widgetConfigurationIntent(of:)` for `installed()`. |
 | `StopTimerIntent` | Its own file, **compiled into the extension only** (`share_target_wiring_test` pins it). In the Runner too, the app would register it, and iOS could run a Stop in the app's process, starting Flutter for a widget. It writes the command into the App Group and reloads the Timer widget. `authenticationPolicy = .requiresAuthentication` means a lock-screen or StandBy tap asks for an unlock first. |
-| `Snapshot` / `Attention` / `TimerWidget` | SwiftUI widgets that use `containerBackground`, `widgetAccentable` and `privacySensitive`. A glyph accompanies every past-due colour, because tinted and StandBy modes drop colour. Timer: `Text(timerInterval:)` ticks without reloads. Lock screen: Snapshot gets rectangular, circular (the past-due count) and inline; Timer gets rectangular and inline. |
+| `Snapshot` / `Attention` / `TimerWidget` | SwiftUI widgets that use `containerBackground`, `widgetAccentable` and `privacySensitive`. A glyph accompanies every past-due colour, because tinted and StandBy modes drop colour. Timer: `Text(timerInterval:)` ticks without reloads. Lock screen: Snapshot gets rectangular, circular (the past-due count) and inline; Attention gets rectangular (counts only: "3 to remind", "2 due in 7 days", "1 quote expiring"); Timer gets rectangular and inline. |
 | `Runner/HomeWidgetsBridge.swift` | The channel, registered in `didInitializeImplicitFlutterEngine`. File work runs on **one serial queue**, so a sign-out's stub lands after any earlier write. |
 
 Traps:
@@ -381,6 +392,10 @@ Traps:
 - **A small (or lock-screen) widget is one tap target.** Its `Link`s are ignored and only
   `widgetURL` counts, so each small widget's URL is its one visible action: the figure's list,
   the running task, or `/tasks/new` when idle.
+- **Small, medium and the lock screen of Needs attention say the money brief and open `/brief`;
+  large keeps the invoices**, each with its Remind. With no one to remind they say "No one to
+  remind today", never "Nothing past due": there may be late invoices already reminded. The small
+  size's sum is what those clients owe, not every past-due invoice.
 - **Measured, not guessed:** a medium widget's content area is about 126 pt, enough for the
   Needs attention header, **two** rows and the footer.
 - **Never white text on `.tint`.** iOS 18's tinted mode drops colour and the label disappears; use

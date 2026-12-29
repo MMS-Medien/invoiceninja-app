@@ -51,6 +51,13 @@ if let s = fixture("v1_full.json") {
   check(month?.invoices?.good == true, "invoices good")
   check(f?.attention?.pastDue.first?.lateSince == "2026-10-02", "pastDue lateSince")
   check(f?.attention?.dueSoon.first?.dueOn == "2026-10-17", "dueSoon dueOn")
+  let brief = f?.brief
+  check(brief?.toRemind == 3 && brief?.exact == true, "brief count")
+  check(brief?.amount?.text == "$4,180.00", "brief amount")
+  check(brief?.rows.map(\.client) == ["Harbor Coffee", "Lakeside Dental"], "brief clients")
+  check(brief?.rows.first?.lateSince == "2026-09-26", "brief lateSince")
+  check(brief?.dueSoon == 2 && brief?.quotes == 1, "brief counts")
+  check(brief?.fetchedAt != nil, "brief fetchedAt")
   check(c?.timers.first?.taskId == "t1", "timer task")
   check(c?.timers.first?.canStop == true, "timer canStop")
   check(c?.runningCount == 1, "running count")

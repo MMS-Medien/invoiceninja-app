@@ -4986,5 +4986,10 @@
   "brief_show_details_help": "כל מי שרואה את מסך הנעילה יכול לקרוא אותם.",
   "brief_details_locked": "מוסתר כל עוד זה פועל: אימות ביומטרי.",
   "brief_settings_note": "מתייחס לחברה שנפתחה אחרונה. מבוסס על מה שהמכשיר הזה הוריד לאחרונה: אם לא תפתחו את האפליקציה במשך 3 ימים, ההודעות ייעצרו עד שתפתחו אותה.",
-  "brief_notifications_off": "ההתראות כבויות עבור Invoice Ninja"
+  "brief_notifications_off": "ההתראות כבויות עבור Invoice Ninja",
+  "widget_to_remind": "לתזכורת",
+  "widget_to_remind_count": ":count לתזכורת",
+  "widget_due_week_count": ":count לתשלום ב-7 ימים",
+  "widget_quotes_expiring_one": "הצעת מחיר אחת עומדת לפוג",
+  "widget_quotes_expiring_many": ":count הצעות מחיר עומדות לפוג"
 }

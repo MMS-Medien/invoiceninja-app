@@ -108,7 +108,7 @@ final class WidgetRenderTests: XCTestCase {
   }
 
   func testAttentionWidget() {
-    for family in [WidgetFamily.systemMedium, .systemLarge] {
+    for family in AttentionWidget.families {
       for (name, snapshot) in snapshots {
         for (when, date) in moments {
           render(
@@ -118,6 +118,29 @@ final class WidgetRenderTests: XCTestCase {
         }
       }
     }
+  }
+
+  /// The lock screen's lines hold counts and no name or amount, and leave out
+  /// what is zero or not known.
+  @available(iOS 17.0, macOS 14.0, *)
+  func testAttentionLockScreenLines() {
+    func lines(_ brief: WidgetSnapshot.Brief?) -> [String] {
+      var s = WidgetSnapshot.parse(Fixtures.data("v1_full.json"))!
+      s.strings = [:]
+      s.companies[0].figures?.brief = brief
+      let view = AttentionWidgetView(
+        entry: AttentionEntry(date: Fixtures.fixtureNoon, snapshot: s, config: AttentionConfigIntent()))
+      return view.lockLines(s, s.companies[0])
+    }
+    let row = WidgetSnapshot.BriefRow(client: "Harbor Coffee", lateSince: "2026-09-26", amount: nil)
+    XCTAssertEqual(
+      lines(WidgetSnapshot.Brief(toRemind: 3, rows: [row], dueSoon: 2, quotes: 1)),
+      ["3 to remind", "2 due in 7 days", "1 quote expiring"])
+    XCTAssertEqual(
+      lines(WidgetSnapshot.Brief(toRemind: 3, exact: false, rows: [row], dueSoon: 0, quotes: nil)),
+      ["3+ to remind"])
+    XCTAssertEqual(lines(WidgetSnapshot.Brief(toRemind: 0, quotes: 2)), ["No one to remind today", "2 quotes expiring"])
+    XCTAssertEqual(lines(nil), ["1 past due"])
   }
 
   func testTimerWidget() {
@@ -159,10 +182,12 @@ final class WidgetRenderTests: XCTestCase {
             entry: SnapshotEntry(date: date, snapshot: snapshot, config: SnapshotConfigIntent())),
           family, "mutation \(i)")
       }
-      render(
-        AttentionWidgetView(
-          entry: AttentionEntry(date: date, snapshot: snapshot, config: AttentionConfigIntent())),
-        .systemLarge, "mutation \(i)")
+      for family in AttentionWidget.families {
+        render(
+          AttentionWidgetView(
+            entry: AttentionEntry(date: date, snapshot: snapshot, config: AttentionConfigIntent())),
+          family, "mutation \(i)")
+      }
       for family in TimerWidget.families {
         render(
           TimerWidgetView(

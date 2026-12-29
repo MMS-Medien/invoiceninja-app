@@ -77,17 +77,25 @@ class MoneyBriefController {
   String? get companyId => _session.value?.currentCompany?.id;
 
   /// Whether the brief is this user's to see: it is about invoices.
-  static bool mayOpen(AuthSession? session) {
-    final me = session?.currentCompany;
-    return me != null &&
-        me.moduleEnabled(EntityType.invoice) &&
-        me.mayBrowse(EntityType.invoice);
-  }
+  static bool mayOpen(AuthSession? session) =>
+      _mayRead(session?.currentCompany);
+
+  static bool _mayRead(AuthCompany? me) =>
+      me != null &&
+      me.moduleEnabled(EntityType.invoice) &&
+      me.mayBrowse(EntityType.invoice);
 
   Future<MoneyBriefAccess?> _access() async {
     final session = _session.value;
     final me = session?.currentCompany;
-    if (session == null || me == null || !mayOpen(session)) return null;
+    return session == null || me == null ? null : _accessTo(me, session);
+  }
+
+  Future<MoneyBriefAccess?> _accessTo(
+    AuthCompany me,
+    AuthSession session,
+  ) async {
+    if (!_mayRead(me)) return null;
     bool may(EntityType t) => me.moduleEnabled(t) && me.mayBrowse(t);
     final company = await repository.companies.get(me.id);
     return MoneyBriefAccess(
@@ -114,6 +122,23 @@ class MoneyBriefController {
       ready: ready,
     );
     return companyId == id ? inputs : null;
+  }
+
+  /// Today's brief of [company], open or not, for the home-screen widgets:
+  /// no work to invoice, which they don't show. Null when it is not this
+  /// user's to see.
+  Future<MoneyBrief?> briefFor(AuthSession session, AuthCompany company) async {
+    final access = await _accessTo(company, session);
+    if (access == null) return null;
+    return build(
+      await repository.load(
+        company.id,
+        access: access,
+        sends: () => ReminderSends.decode(sent.value),
+        snoozes: await _snoozesNow(),
+        ready: false,
+      ),
+    );
   }
 
   MoneyBrief build(MoneyBriefInputs inputs, {Date? day}) {

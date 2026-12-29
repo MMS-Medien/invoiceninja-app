@@ -5085,5 +5085,10 @@
   "brief_show_details_help": "هر کسی که صفحه قفل شما را ببیند می‌تواند آن‌ها را بخواند.",
   "brief_details_locked": "تا وقتی این روشن است پنهان می‌ماند: Biometric Authentication.",
   "brief_settings_note": "شرکتی را که آخرین بار باز کردید پوشش می‌دهد. از آخرین داده‌های دانلودشده در این دستگاه استفاده می‌کند: اگر ۳ روز برنامه را باز نکنید، پیام‌ها تا باز کردن آن متوقف می‌شوند.",
-  "brief_notifications_off": "اعلان‌های Invoice Ninja خاموش است"
+  "brief_notifications_off": "اعلان‌های Invoice Ninja خاموش است",
+  "widget_to_remind": "برای یادآوری",
+  "widget_to_remind_count": ":count برای یادآوری",
+  "widget_due_week_count": ":count سررسید تا ۷ روز",
+  "widget_quotes_expiring_one": "۱ پیش‌فاکتور رو به انقضا",
+  "widget_quotes_expiring_many": ":count پیش‌فاکتور رو به انقضا"
 }

@@ -4985,5 +4985,10 @@
   "brief_show_details_help": "Quien vea su pantalla bloqueada podrá leerlos.",
   "brief_details_locked": "Ocultos mientras Autenticación biométrica esté activado.",
   "brief_settings_note": "Cubre la última empresa que abrió. Usa lo último que descargó este dispositivo: si no abre la aplicación durante 3 días, los mensajes se pausan hasta que lo haga.",
-  "brief_notifications_off": "Las notificaciones están desactivadas para Invoice Ninja"
+  "brief_notifications_off": "Las notificaciones están desactivadas para Invoice Ninja",
+  "widget_to_remind": "Por recordar",
+  "widget_to_remind_count": ":count por recordar",
+  "widget_due_week_count": ":count vencen en 7 días",
+  "widget_quotes_expiring_one": "1 presupuesto por vencer",
+  "widget_quotes_expiring_many": ":count presupuestos por vencer"
 }

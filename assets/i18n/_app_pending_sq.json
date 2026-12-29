@@ -5079,5 +5079,10 @@
   "brief_show_details_help": "Kushdo që sheh ekranin tuaj të kyçur mund t'i lexojë.",
   "brief_details_locked": "Të fshehura ndërsa Biometric Authentication është aktiv.",
   "brief_settings_note": "Mbulon kompaninë që hapët së fundi. Përdor atë që kjo pajisje shkarkoi së fundi: nëse nuk e hapni aplikacionin për 3 ditë, mesazhet ndalen derisa ta hapni.",
-  "brief_notifications_off": "Njoftimet janë të çaktivizuara për Invoice Ninja"
+  "brief_notifications_off": "Njoftimet janë të çaktivizuara për Invoice Ninja",
+  "widget_to_remind": "Për t'u kujtuar",
+  "widget_to_remind_count": ":count për t'u kujtuar",
+  "widget_due_week_count": ":count me afat brenda 7 ditësh",
+  "widget_quotes_expiring_one": "1 ofertë skadon",
+  "widget_quotes_expiring_many": ":count oferta skadojnë"
 }

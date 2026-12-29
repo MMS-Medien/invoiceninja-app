@@ -233,6 +233,7 @@ object HomeWidgets {
             .flatMap { c ->
               listOfNotNull(
                   c.figures?.fetchedAt?.plus(STALE_AFTER_MS),
+                  c.figures?.brief?.fetchedAt?.plus(STALE_AFTER_MS),
                   if (c.timers.isEmpty()) null else writtenAt + TIMER_STALE_AFTER_MS,
               )
             }

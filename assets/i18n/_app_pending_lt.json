@@ -5025,5 +5025,10 @@
   "brief_show_details_help": "Juos gali perskaityti kiekvienas, matantis jūsų užrakinimo ekraną.",
   "brief_details_locked": "Paslėpta, kol įjungta: Biometrinis autentifikavimas.",
   "brief_settings_note": "Apima paskutinę atidarytą įmonę. Naudoja tai, ką šis įrenginys paskutinį kartą atsisiuntė: jei programos neatidarysite 3 dienas, pranešimai sustos, kol ją atidarysite.",
-  "brief_notifications_off": "Invoice Ninja pranešimai išjungti"
+  "brief_notifications_off": "Invoice Ninja pranešimai išjungti",
+  "widget_to_remind": "Priminti",
+  "widget_to_remind_count": "Priminti: :count",
+  "widget_due_week_count": ":count terminas per 7 dienas",
+  "widget_quotes_expiring_one": "Baigia galioti 1 pasiūlymas",
+  "widget_quotes_expiring_many": "Baigia galioti pasiūlymų: :count"
 }

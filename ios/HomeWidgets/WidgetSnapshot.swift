@@ -53,11 +53,28 @@ struct WidgetSnapshot {
     var dueOn: String?
   }
   struct Attention { var pastDue: [InvoiceRow]; var dueSoon: [InvoiceRow]; var nextDue: InvoiceRow? }
+  /// The money brief (docs/money-brief.md): the clients to remind today,
+  /// never one already reminded. `exact` false: at least that many.
+  struct Brief {
+    var toRemind: Int
+    var exact: Bool = true
+    var amount: Money? = nil
+    var rows: [BriefRow] = []
+    /// Nil while not known: never a zero.
+    var dueSoon: Int? = nil
+    var dueSoonExact: Bool = true
+    var quotes: Int? = nil
+    var quotesExact: Bool = true
+    var fetchedAt: Date? = nil
+  }
+  struct BriefRow { var client: String; var lateSince: String?; var amount: Money? }
   struct Figures {
     var fetchedAt: Date?
     var outstanding: Outstanding?
     var periods: [String: Period]
     var attention: Attention?
+    /// Only for a user who may open the brief; nil draws `attention`.
+    var brief: Brief? = nil
     var inCurrency: String
   }
   struct Timer {
@@ -213,7 +230,31 @@ struct WidgetSnapshot {
       outstanding: outstanding,
       periods: periods,
       attention: attention,
+      brief: (f["brief"] as? [String: Any]).flatMap(brief),
       inCurrency: f["inCurrency"] as? String ?? "")
+  }
+
+  /// Nil without its count: nothing to say is not "no one".
+  private static func brief(_ b: [String: Any]) -> Brief? {
+    guard let n = int(b["toRemind"]), n >= 0 else { return nil }
+    func count(_ key: String) -> Int? { int(b[key]).flatMap { $0 >= 0 ? $0 : nil } }
+    return Brief(
+      toRemind: n,
+      exact: b["exact"] as? Bool ?? true,
+      amount: (b["amount"] as? [String: Any]).map(money),
+      rows: n == 0
+        ? []
+        : objects(b["rows"]).map { r in
+          BriefRow(
+            client: r["client"] as? String ?? "",
+            lateSince: nonEmpty(r["lateSince"]),
+            amount: (r["amount"] as? [String: Any]).map(money))
+        },
+      dueSoon: count("dueSoon"),
+      dueSoonExact: b["dueSoonExact"] as? Bool ?? true,
+      quotes: count("quotes"),
+      quotesExact: b["quotesExact"] as? Bool ?? true,
+      fetchedAt: date(b["fetchedAt"]))
   }
 
   private static func figure(_ f: [String: Any]) -> Figure {

@@ -5079,5 +5079,10 @@
   "brief_show_details_help": "Alle som ser låseskjermen din, kan lese dem.",
   "brief_details_locked": "Skjult mens Biometric Authentication er på.",
   "brief_settings_note": "Gjelder firmaet du åpnet sist. Bruker det enheten sist lastet ned: hvis du ikke åpner appen på 3 dager, stopper meldingene til du gjør det.",
-  "brief_notifications_off": "Varsler er av for Invoice Ninja"
+  "brief_notifications_off": "Varsler er av for Invoice Ninja",
+  "widget_to_remind": "Å minne på",
+  "widget_to_remind_count": ":count å minne på",
+  "widget_due_week_count": ":count forfaller innen 7 dager",
+  "widget_quotes_expiring_one": "1 tilbud utløper snart",
+  "widget_quotes_expiring_many": ":count tilbud utløper snart"
 }

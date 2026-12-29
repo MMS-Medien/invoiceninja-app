@@ -5072,5 +5072,10 @@
   "brief_show_details_help": "Iedereen die uw vergrendelscherm ziet, kan ze lezen.",
   "brief_details_locked": "Verborgen zolang Biometrische authenticatie aanstaat.",
   "brief_settings_note": "Geldt voor het bedrijf dat u het laatst opende. Gebruikt wat dit apparaat het laatst heeft gedownload: als u de app 3 dagen niet opent, stoppen de meldingen totdat u dat doet.",
-  "brief_notifications_off": "Meldingen staan uit voor Invoice Ninja"
+  "brief_notifications_off": "Meldingen staan uit voor Invoice Ninja",
+  "widget_to_remind": "Te herinneren",
+  "widget_to_remind_count": ":count te herinneren",
+  "widget_due_week_count": ":count vervallen binnen 7 dagen",
+  "widget_quotes_expiring_one": "1 offerte verloopt",
+  "widget_quotes_expiring_many": ":count offertes verlopen"
 }

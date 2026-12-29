@@ -5071,5 +5071,10 @@
   "brief_show_details_help": "Prebere jih lahko vsak, ki vidi vaš zaklenjeni zaslon.",
   "brief_details_locked": "Skrito, ko je vklopljeno: Biometrična avtentikacija.",
   "brief_settings_note": "Velja za podjetje, ki ste ga nazadnje odprli. Uporablja, kar je ta naprava nazadnje prenesla: če aplikacije ne odprete 3 dni, se sporočila ustavijo, dokler je ne odprete.",
-  "brief_notifications_off": "Obvestila za Invoice Ninja so izklopljena"
+  "brief_notifications_off": "Obvestila za Invoice Ninja so izklopljena",
+  "widget_to_remind": "Za opomniti",
+  "widget_to_remind_count": ":count za opomniti",
+  "widget_due_week_count": ":count zapade v 7 dneh",
+  "widget_quotes_expiring_one": "1 ponudba kmalu poteče",
+  "widget_quotes_expiring_many": "Ponudbe, ki kmalu potečejo: :count"
 }

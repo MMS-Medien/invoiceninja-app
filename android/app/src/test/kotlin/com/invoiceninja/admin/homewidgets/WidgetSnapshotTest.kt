@@ -51,6 +51,13 @@ class WidgetSnapshotTest {
     assertEquals("2026-10-02", attention.pastDue.single().lateSince)
     assertEquals("2026-10-17", attention.dueSoon.single().dueOn)
 
+    val brief = figures.brief!!
+    assertEquals(3L, brief.toRemind)
+    assertEquals(listOf("Harbor Coffee", "Lakeside Dental"), brief.rows.map { it.client })
+    assertEquals("2026-09-26", brief.rows.first().lateSince)
+    assertEquals("$2,400.00", brief.rows.first().amount!!.text)
+    assertNotNull(brief.fetchedAt)
+
     val timer = company.timers.single()
     assertEquals(1, company.runningCount)
     assertEquals("t1", timer.taskId)
@@ -140,5 +147,18 @@ class WidgetSnapshotTest {
     val s = WidgetSnapshot.parse(JSONObject("""{"companies":[{"figures":{"outstanding":7}}],"v":"x"}"""))
     assertFalse(s.signedIn)
     assertNull(s.companies.single().figures!!.outstanding)
+  }
+
+  /** A count that is missing or negative is no brief, never "no one to remind". */
+  @Test
+  fun aBriefNeedsItsCount() {
+    fun brief(json: String) =
+        WidgetSnapshot.parse(JSONObject("{\"companies\":[{\"figures\":{\"brief\":$json}}]}"))
+            .companies.single().figures!!.brief
+    assertNull(brief("{}"))
+    assertNull(brief("{\"toRemind\":-1}"))
+    assertNull(brief("7"))
+    assertEquals(0, brief("{\"toRemind\":0,\"rows\":[{\"client\":\"A\"}]}")!!.rows.size)
+    assertEquals(1, brief("{\"toRemind\":1,\"rows\":[{\"client\":\"A\"},4]}")!!.rows.size)
   }
 }

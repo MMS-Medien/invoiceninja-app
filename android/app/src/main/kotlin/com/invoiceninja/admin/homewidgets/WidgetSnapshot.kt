@@ -74,11 +74,21 @@ data class WidgetSnapshot(
       val nextDue: InvoiceRow?,
   )
 
+  /**
+   * The money brief (docs/money-brief.md): the clients to remind today, never
+   * one already reminded.
+   */
+  data class Brief(val toRemind: Long, val rows: List<BriefRow>, val fetchedAt: Long?)
+
+  data class BriefRow(val client: String, val lateSince: String?, val amount: Money?)
+
   data class Figures(
       val fetchedAt: Long?,
       val outstanding: Outstanding?,
       val periods: Map<String, Period>,
       val attention: Attention?,
+      /** Only for a user who may open the brief; null draws [attention]. */
+      val brief: Brief?,
       val inCurrency: String,
   )
 
@@ -240,7 +250,29 @@ data class WidgetSnapshot(
                     nextDue = a.optJSONObject("nextDue")?.let(::invoiceRow),
                 )
               },
+          brief = f.optJSONObject("brief")?.let(::brief),
           inCurrency = f.optString("inCurrency", ""),
+      )
+    }
+
+    /** Null without its count: nothing to say is not "no one". */
+    private fun brief(b: JSONObject): Brief? {
+      val n = b.optDouble("toRemind", Double.NaN)
+      if (n.isNaN() || n < 0) return null
+      val count = b.optCount("toRemind")
+      return Brief(
+          toRemind = count,
+          rows =
+              if (count == 0L) emptyList()
+              else
+                  b.optJSONArray("rows").objects().map { r ->
+                    BriefRow(
+                        client = r.optString("client", ""),
+                        lateSince = r.optStringOrNull("lateSince"),
+                        amount = r.optJSONObject("amount")?.let(::money),
+                    )
+                  },
+          fetchedAt = b.optEpochMs("fetchedAt"),
       )
     }
 

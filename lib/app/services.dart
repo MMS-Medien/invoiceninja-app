@@ -3887,6 +3887,13 @@ class Services implements SidebarBadgeContext {
                     .first)
               s.id: s.color,
           },
+          brief: (session, company) =>
+              services.moneyBrief.briefFor(session, company),
+        ),
+        // Read when the publisher starts, after `services` exists.
+        brief: () => (
+          remembered: services.moneyBrief.remembered,
+          written: services.moneyBrief.repository.changes,
         ),
         dataChanges: db
             .tableUpdates(

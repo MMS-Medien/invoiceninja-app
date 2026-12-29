@@ -7,10 +7,12 @@ import android.widget.RemoteViews
 import com.invoiceninja.admin.R
 
 /**
- * Needs attention: past-due invoices first, then those due within a week —
- * the in-app band, at a glance. With nothing to chase, a green "Nothing past
- * due" and the next invoice due. A tall widget with room to spare closes on
- * Outstanding. Each row opens its invoice.
+ * Needs attention. With room for two rows at most, the money brief
+ * (docs/money-brief.md): the clients to remind today, and a tap opens it.
+ * Taller, on the lock screen, or for a user without the brief: past-due
+ * invoices first, then those due within a week — the in-app band, at a glance —
+ * each row opening its invoice; with none, a green "Nothing past due" and the
+ * next invoice due. A tall widget with room to spare closes on Outstanding.
  */
 class AttentionWidgetProvider : BaseWidgetProvider() {
   override val kind = HomeWidgets.KIND_ATTENTION
@@ -62,6 +64,7 @@ class AttentionWidgetProvider : BaseWidgetProvider() {
     )
 
     private const val MAX_ROWS = 5
+    private const val BRIEF_ROUTE = "/brief"
 
     /** What a row keeps for its client beside the amount and the remind button. */
     private const val MIN_TITLE_DP = 40
@@ -69,6 +72,13 @@ class AttentionWidgetProvider : BaseWidgetProvider() {
     /** The past-due bar with its gaps (4dp above, 2dp below), and its resolution. */
     private const val BAR_DP = 10f
     private const val BAR_MAX = 1000
+
+    /** The clients the brief lists, and the most rows of a height that shows it. */
+    internal const val BRIEF_ROWS = 2
+
+    /** Whether [roomDp] is too low for a third row: the height that shows the brief. */
+    internal fun briefFits(h: Heights, roomDp: Float): Boolean =
+        h.header + h.footer + (BRIEF_ROWS + 1) * h.row > roomDp
 
     /**
      * The rows that fit [roomDp], the content height at the usual padding.
@@ -178,15 +188,12 @@ class AttentionWidgetProvider : BaseWidgetProvider() {
         lockScreen: Boolean,
     ): RemoteViews {
       val company = snapshot.company(settings.companyId)!!
-      val attention =
-          company.figures?.attention ?: return notLoaded(context, snapshot, company, id, width, height)
+      val figures = company.figures ?: return notLoaded(context, snapshot, company, id, width, height)
       val views = RemoteViews(context.packageName, R.layout.widget_attention)
       applyDirection(views, snapshot)
       val masked = settings.masks(snapshot.appLock, lockScreen)
       val namesHidden = settings.namesHidden(lockScreen)
-      val late = attention.pastDue
-      val soon = attention.dueSoon
-      val outstanding = company.figures.outstanding
+      val outstanding = figures.outstanding
       val pad = paddingDp(context)
       // Row text runs between the row's 10dp start padding and its end: a
       // 10dp gap, or on a past-due row the 48dp remind button.
@@ -204,6 +211,20 @@ class AttentionWidgetProvider : BaseWidgetProvider() {
                       lineDp(context, 26f, fontPadding = false, typeface = Typeface.DEFAULT_BOLD) +
                       (if (outstanding?.pastDueShare != null) BAR_DP else 0f),
           )
+      // Never where names are hidden: a row of the brief is a client's name.
+      val brief =
+          figures.brief?.takeIf {
+            !namesHidden && (figures.attention == null || briefFits(heights, height - 2 * pad))
+          }
+      val attention =
+          figures.attention
+              ?: if (brief == null) return notLoaded(context, snapshot, company, id, width, height)
+              else WidgetSnapshot.Attention(emptyList(), emptyList(), null)
+      val late =
+          brief?.rows?.take(BRIEF_ROWS)?.map {
+            WidgetSnapshot.InvoiceRow("", "", it.client, it.amount ?: WidgetSnapshot.Money("", ""), it.lateSince, null)
+          } ?: attention.pastDue
+      val soon = attention.dueSoon
       val plan =
           plan(
               heights,
@@ -214,25 +235,31 @@ class AttentionWidgetProvider : BaseWidgetProvider() {
               hasNextDue = attention.nextDue != null,
               hasOutstanding = outstanding != null,
           )
-      val pastDueRoute = if (late.isNotEmpty()) "/invoices?filter=past_due" else "/invoices?filter=unpaid"
+      val pastDueRoute = if (brief != null) BRIEF_ROUTE else if (late.isNotEmpty()) "/invoices?filter=past_due" else "/invoices?filter=unpaid"
 
       // The header: "Past Due · 2 · $3.1K" (the rows are a top few; the count
       // and the sum are the whole of it), "Due soon", or — nothing at all to
       // chase — the green check line in its place.
-      val quiet = late.isEmpty() && soon.isEmpty()
+      val quiet = if (brief != null) brief.toRemind == 0L else late.isEmpty() && soon.isEmpty()
       show(views, R.id.header, !quiet)
       show(views, R.id.quiet, quiet)
       if (quiet) {
         views.setTextViewText(
             R.id.quiet,
-            snapshot.string(
-                "widget_nothing_past_due",
-                context.getString(R.string.widget_nothing_past_due),
-            ),
+            // With no one to remind there may still be late invoices, reminded
+            // or only just late.
+            if (brief != null) snapshot.string("brief_no_one", "No one to remind today")
+            else
+                snapshot.string(
+                    "widget_nothing_past_due",
+                    context.getString(R.string.widget_nothing_past_due),
+                ),
         )
       } else {
         val header =
-            if (late.isNotEmpty()) {
+            if (brief != null) {
+              snapshot.string("needs_your_attention", context.getString(R.string.widget_attention_name))
+            } else if (late.isNotEmpty()) {
               val lateCount =
                   outstanding?.pastDueCount?.let { if (outstanding.pastDueExact) "$it" else "$it+" }
                       ?: "${late.size}"
@@ -283,8 +310,10 @@ class AttentionWidgetProvider : BaseWidgetProvider() {
         val pastDue = i < plan.late
         val full = row.amount.text.ifEmpty { row.amount.compact }
         val compact = if (masked) MASK else row.amount.compact.ifEmpty { full }
+        // A row of the brief opens it, where the reminder is reviewed.
+        val inBrief = brief != null && pastDue
         val remind =
-            pastDue && textWidthDp(context, compact, 13f, MEDIUM) + 8 + MIN_TITLE_DP <= remindTextWidth
+            pastDue && !inBrief && textWidthDp(context, compact, 13f, MEDIUM) + 8 + MIN_TITLE_DP <= remindTextWidth
         show(views, slot.remind, remind)
         show(views, slot.gap, !remind)
         if (remind) {
@@ -309,11 +338,16 @@ class AttentionWidgetProvider : BaseWidgetProvider() {
             slot.detail,
             if (lateText != null) HomeWidgets.PAST_DUE_GLYPH + detail else detail,
         )
-        HomeWidgets.textColor(context, views, slot.detail, (if (lateText != null) R.color.widget_bad else R.color.widget_ink_muted),
+        HomeWidgets.textColor(context, views, slot.detail, (if (lateText != null && (!inBrief || i == 0)) R.color.widget_bad else R.color.widget_ink_muted),
         )
         views.setOnClickPendingIntent(
             slot.root,
-            HomeWidgets.link(context, "/invoices/${row.id}", company.id, id * 100 + 10 + i),
+            HomeWidgets.link(
+                context,
+                if (inBrief) BRIEF_ROUTE else "/invoices/${row.id}",
+                company.id,
+                id * 100 + 10 + i,
+            ),
         )
       }
 
@@ -360,7 +394,7 @@ class AttentionWidgetProvider : BaseWidgetProvider() {
         )
       }
 
-      val fetchedAt = company.figures?.fetchedAt
+      val fetchedAt = brief?.fetchedAt ?: figures.fetchedAt
       val stale =
           fetchedAt == null || System.currentTimeMillis() - fetchedAt > HomeWidgets.STALE_AFTER_MS
       // A second line only from room no row could use.

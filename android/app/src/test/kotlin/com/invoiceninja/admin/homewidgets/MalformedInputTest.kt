@@ -48,6 +48,7 @@ class MalformedInputTest {
         HomeWidgets.parseDate(r.lateSince)
         HomeWidgets.parseDate(r.dueOn)
       }
+      for (r in c.figures?.brief?.rows ?: emptyList()) HomeWidgets.parseDate(r.lateSince)
       TimerWidgetProvider.plan(
           c.timers.map { floatArrayOf(60f, 50f, 40f) }, c.runningCount, 4f, 16f, 120f)
       AttentionWidgetProvider.plan(

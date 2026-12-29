@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 
 import 'package:admin/app/services.dart';
+import 'package:admin/data/repositories/auth/auth_session.dart';
 import 'package:admin/domain/money_brief/money_brief.dart';
 
 import '../../_support/record_screen_harness.dart' show jsonOk, seedUsd;
@@ -58,6 +59,44 @@ void main() {
     expect(b.due.total!.amount, Decimal.fromInt(1320));
     expect(b.recorded.total!.amount, Decimal.fromInt(1240));
     expect(b.quotes.rows.single.daysLeft, 1);
+  });
+
+  test('the widgets\' brief is the page\'s, for a company that is not open '
+      'too, and none for a user who may not see invoices', () async {
+    await open();
+    await brief();
+    final session = services.auth.session.value!;
+    final mine = session.currentCompany!;
+    final b = await services.moneyBrief.briefFor(session, mine);
+    expect(b!.remind.rows.map((r) => r.clientId), [
+      'harbor',
+      'lakeside',
+      'pine',
+    ]);
+    expect(b.remind.total!.amount, Decimal.fromInt(4180));
+    AuthCompany other({required String permissions}) => AuthCompany(
+      id: 'co2',
+      name: 'Two',
+      displayName: 'Two',
+      permissions: permissions,
+      isAdmin: false,
+      isOwner: false,
+      enabledModules: 0x7FFFFFFF,
+    );
+    final two = await services.moneyBrief.briefFor(
+      session,
+      other(permissions: 'view_invoice'),
+    );
+    expect(two!.companyId, 'co2');
+    // Its own lists, none of which are here: unknown, not Acme's.
+    expect(two.remind.known, BriefKnown.unknown);
+    expect(
+      await services.moneyBrief.briefFor(
+        session,
+        other(permissions: 'view_client'),
+      ),
+      isNull,
+    );
   });
 
   test('nothing fetched and nothing cached is unknown, not zero', () async {

@@ -5071,5 +5071,10 @@
   "brief_show_details_help": "Toute personne qui voit votre écran verrouillé peut les lire.",
   "brief_details_locked": "Masqués tant que Connexion biométrique est activé.",
   "brief_settings_note": "Concerne la dernière entreprise ouverte. Utilise les dernières données téléchargées sur cet appareil : si vous n'ouvrez pas l'application pendant 3 jours, les messages s'arrêtent jusqu'à ce que vous le fassiez.",
-  "brief_notifications_off": "Les notifications sont désactivées pour Invoice Ninja"
+  "brief_notifications_off": "Les notifications sont désactivées pour Invoice Ninja",
+  "widget_to_remind": "À relancer",
+  "widget_to_remind_count": ":count à relancer",
+  "widget_due_week_count": ":count à échéance sous 7 jours",
+  "widget_quotes_expiring_one": "1 devis expire bientôt",
+  "widget_quotes_expiring_many": ":count devis expirent bientôt"
 }

@@ -5057,5 +5057,10 @@
   "brief_show_details_help": "Oricine vă vede ecranul de blocare le poate citi.",
   "brief_details_locked": "Ascunse cât timp Autentificare biometrică este activată.",
   "brief_settings_note": "Acoperă ultima companie deschisă. Folosește ce a descărcat ultima dată acest dispozitiv: dacă nu deschideți aplicația timp de 3 zile, mesajele se opresc până când o faceți.",
-  "brief_notifications_off": "Notificările sunt dezactivate pentru Invoice Ninja"
+  "brief_notifications_off": "Notificările sunt dezactivate pentru Invoice Ninja",
+  "widget_to_remind": "De reamintit",
+  "widget_to_remind_count": ":count de reamintit",
+  "widget_due_week_count": ":count scadente în 7 zile",
+  "widget_quotes_expiring_one": "1 ofertă expiră",
+  "widget_quotes_expiring_many": ":count oferte expiră"
 }

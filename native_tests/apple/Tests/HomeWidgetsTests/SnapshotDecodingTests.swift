@@ -197,6 +197,23 @@ final class SnapshotDecodingTests: XCTestCase {
     XCTAssertNil(f?.attention?.nextDue)
   }
 
+  /// A count that is missing or negative is no brief, never "no one to
+  /// remind"; rows come only with a count.
+  func testABriefNeedsItsCount() {
+    func brief(_ b: Any) -> WidgetSnapshot.Brief? {
+      WidgetSnapshot.parse(["companies": [["figures": ["brief": b]]]]).companies.first?.figures?.brief
+    }
+    XCTAssertNil(brief([String: Any]()))
+    XCTAssertNil(brief(["toRemind": -1]))
+    XCTAssertNil(brief(["toRemind": "3"]))
+    XCTAssertNil(brief("x"))
+    XCTAssertEqual(brief(["toRemind": 0, "rows": [["client": "A"]]])?.rows.count, 0)
+    let one = brief(["toRemind": 1, "rows": [["client": 7], 4], "dueSoon": -2])
+    XCTAssertEqual(one?.rows.count, 1)
+    XCTAssertEqual(one?.rows.first?.client, "")
+    XCTAssertNil(one?.dueSoon)
+  }
+
   func testStringsFallBackWhenBlank() {
     let s = WidgetSnapshot.parse(
       Fixtures.encode(["strings": ["a": "  ", "b": "B", "c": 3, "d": ""]]))!

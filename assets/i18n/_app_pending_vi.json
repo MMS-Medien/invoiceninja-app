@@ -4946,5 +4946,10 @@
   "brief_show_details_help": "Bất kỳ ai nhìn thấy màn hình khóa của bạn đều đọc được.",
   "brief_details_locked": "Bị ẩn khi Xác thực sinh trắc học đang bật.",
   "brief_settings_note": "Áp dụng cho công ty bạn mở gần nhất. Dùng dữ liệu thiết bị này tải về gần nhất: nếu bạn không mở ứng dụng trong 3 ngày, tin nhắn sẽ tạm dừng cho đến khi bạn mở.",
-  "brief_notifications_off": "Thông báo của Invoice Ninja đang tắt"
+  "brief_notifications_off": "Thông báo của Invoice Ninja đang tắt",
+  "widget_to_remind": "Cần nhắc",
+  "widget_to_remind_count": ":count cần nhắc",
+  "widget_due_week_count": ":count đến hạn trong 7 ngày",
+  "widget_quotes_expiring_one": "1 báo giá sắp hết hạn",
+  "widget_quotes_expiring_many": ":count báo giá sắp hết hạn"
 }

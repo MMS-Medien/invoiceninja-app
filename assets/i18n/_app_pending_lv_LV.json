@@ -5083,5 +5083,10 @@
   "brief_show_details_help": "Tos var izlasīt ikviens, kas redz jūsu bloķēšanas ekrānu.",
   "brief_details_locked": "Paslēpts, kamēr ieslēgts: Biometric Authentication.",
   "brief_settings_note": "Attiecas uz pēdējo atvērto uzņēmumu. Izmanto to, ko šī ierīce pēdējoreiz lejupielādēja: ja lietotni neatvērsiet 3 dienas, ziņojumi apstāsies, līdz to atvērsiet.",
-  "brief_notifications_off": "Invoice Ninja paziņojumi ir izslēgti"
+  "brief_notifications_off": "Invoice Ninja paziņojumi ir izslēgti",
+  "widget_to_remind": "Jāatgādina",
+  "widget_to_remind_count": "Jāatgādina: :count",
+  "widget_due_week_count": ":count termiņš 7 dienās",
+  "widget_quotes_expiring_one": "1 piedāvājums drīz beigsies",
+  "widget_quotes_expiring_many": "Piedāvājumi, kas drīz beigsies: :count"
 }

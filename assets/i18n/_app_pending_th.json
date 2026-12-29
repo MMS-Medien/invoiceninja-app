@@ -5079,5 +5079,10 @@
   "brief_show_details_help": "ทุกคนที่เห็นหน้าจอล็อกของคุณอ่านได้",
   "brief_details_locked": "ซ่อนไว้ขณะที่เปิด Biometric Authentication",
   "brief_settings_note": "ครอบคลุมบริษัทที่คุณเปิดล่าสุด ใช้ข้อมูลที่อุปกรณ์นี้ดาวน์โหลดล่าสุด หากคุณไม่เปิดแอปเป็นเวลา 3 วัน ข้อความจะหยุดจนกว่าคุณจะเปิด",
-  "brief_notifications_off": "การแจ้งเตือนของ Invoice Ninja ปิดอยู่"
+  "brief_notifications_off": "การแจ้งเตือนของ Invoice Ninja ปิดอยู่",
+  "widget_to_remind": "ต้องเตือน",
+  "widget_to_remind_count": ":count รายที่ต้องเตือน",
+  "widget_due_week_count": ":count รายการครบกำหนดใน 7 วัน",
+  "widget_quotes_expiring_one": "1 ใบเสนอราคาใกล้หมดอายุ",
+  "widget_quotes_expiring_many": ":count ใบเสนอราคาใกล้หมดอายุ"
 }

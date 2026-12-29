@@ -5082,5 +5082,10 @@
   "brief_show_details_help": "能看到您锁屏的人都可以读到。",
   "brief_details_locked": "Biometric Authentication 开启时隐藏。",
   "brief_settings_note": "针对您上次打开的公司。使用此设备上次下载的数据：如果 3 天未打开应用，消息会暂停，直到您再次打开。",
-  "brief_notifications_off": "Invoice Ninja 的通知已关闭"
+  "brief_notifications_off": "Invoice Ninja 的通知已关闭",
+  "widget_to_remind": "待提醒",
+  "widget_to_remind_count": ":count 位待提醒",
+  "widget_due_week_count": ":count 张 7 天内到期",
+  "widget_quotes_expiring_one": "1 份报价即将过期",
+  "widget_quotes_expiring_many": ":count 份报价即将过期"
 }
