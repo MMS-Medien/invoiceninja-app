@@ -9,6 +9,7 @@ import 'package:admin/data/models/domain/expense.dart';
 import 'package:admin/data/models/domain/group_setting.dart';
 import 'package:admin/domain/billing/invoice_line_grouping.dart';
 import 'package:admin/domain/expense_invoice_line_item.dart';
+import 'package:admin/domain/expenses/expense_markup.dart';
 import 'package:admin/l10n/localization.dart';
 import 'package:admin/ui/core/widgets/notify.dart';
 import 'package:admin/ui/features/billing_shared/add_unbilled/expense_lines_choice.dart';
@@ -46,13 +47,15 @@ class ExpenseLineLabels {
 
 /// What billing a client's expenses needs from the device: the formatter, the
 /// client's currency through the same cascade the Add items sheet uses
-/// (client, then its group, then the company), the remembered expense lines
-/// and the category and vendor names, for the headings and for the line of an
-/// expense with no public notes.
+/// (client, then its group, then the company), the default markup, the
+/// remembered expense lines and the category and vendor names, for the
+/// headings and for the line of an expense with no public notes.
 class ExpenseBillingContext {
   const ExpenseBillingContext({
     required this.formatter,
     required this.grouping,
+    required this.defaultMarkup,
+    this.offersMinimum = false,
     this.clientCurrencyId,
     this.groupCurrencyId,
     this.categoryNames = const {},
@@ -82,9 +85,20 @@ class ExpenseBillingContext {
     }
     final grouping = ExpenseLinesPref.read(services);
     final names = await loadExpenseLineNames(services, companyId);
+    final defaults = await readExpenseMarkupDefaults(
+      services,
+      companyId,
+      formatter: formatter,
+      invoiceCurrencyId: formatter.currencyIdFor(
+        clientCurrencyId: client?.currencyId,
+        groupCurrencyId: group?.currencyId,
+      ),
+    );
     return ExpenseBillingContext(
       formatter: formatter,
       grouping: grouping,
+      defaultMarkup: defaults.markup,
+      offersMinimum: defaults.offersMinimum,
       clientCurrencyId: client?.currencyId,
       groupCurrencyId: group?.currencyId,
       categoryNames: names.categories,
@@ -94,10 +108,24 @@ class ExpenseBillingContext {
 
   final Formatter formatter;
   final ExpenseLineGrouping grouping;
+
+  /// The default markup (Expense Settings), its minimum in the invoice's
+  /// currency; [ExpenseMarkup.none] without one.
+  final ExpenseMarkup defaultMarkup;
+
+  /// Whether the company has the minimum markup setting; without it no
+  /// surface shows a minimum.
+  final bool offersMinimum;
   final String? clientCurrencyId;
   final String? groupCurrencyId;
   final Map<String, String> categoryNames;
   final Map<String, String> vendorNames;
+
+  /// The invoice's currency.
+  String get currencyId => formatter.currencyIdFor(
+    clientCurrencyId: clientCurrencyId,
+    groupCurrencyId: groupCurrencyId,
+  );
 
   /// The invoice currency's decimal places, which a markup is rounded to.
   int get precision => formatter.precisionFor(
@@ -113,7 +141,7 @@ class ExpenseBillingContext {
   List<LineItem> lines(
     List<Expense> expenses, {
     required bool inclusive,
-    required Decimal? markup,
+    required ExpenseMarkup markup,
     required ExpenseLineLabels labels,
     Map<String, String> descriptions = const {},
   }) => grouping == ExpenseLineGrouping.perExpense
@@ -122,14 +150,14 @@ class ExpenseBillingContext {
             expenseInvoiceLineItem(
               e,
               invoiceInclusive: inclusive,
-              markupPercent: markup,
+              markup: markup,
               precision: precision,
             ).copyWith(notes: _notes(e, descriptions[e.id])),
         ]
       : expensesToLineItems(
           expenses,
           invoiceInclusive: inclusive,
-          markupPercent: markup,
+          markup: markup,
           precision: precision,
           grouping: grouping,
           categoryNames: categoryNames,
@@ -175,8 +203,9 @@ bool expensesInMixedCurrencies(Iterable<Expense> expenses) {
   return expenses.map(billedIn).where((c) => c.isNotEmpty).toSet().length > 1;
 }
 
-/// The toast a one-tap bill shows when it applied the user's default markup:
-/// "Added with your 10% markup: $412.00 → $453.20", with Remove. Captured
+/// The toast a one-tap bill shows when it applied the default markup:
+/// "Added with your 10% markup: $412.00 → $453.20", with Remove; no percent
+/// where a minimum may have been what was added. Captured
 /// from a context before the navigation, which may unmount it.
 class ExpenseMarkupNotice {
   ExpenseMarkupNotice._(
@@ -186,6 +215,8 @@ class ExpenseMarkupNotice {
     this._nothingLeft,
     this._message,
     this._messageMixed,
+    this._messageMinimum,
+    this._messageMinimumMixed,
     this._rtl,
   );
 
@@ -200,6 +231,11 @@ class ExpenseMarkupNotice {
       'after': after,
     }),
     (percent) => context.tr('expense_markup_added_mixed', {'percent': percent}),
+    (before, after) => context.tr('expense_markup_added_minimum', {
+      'before': before,
+      'after': after,
+    }),
+    context.tr('expense_markup_added_minimum_mixed'),
     Directionality.of(context) == TextDirection.rtl,
   );
 
@@ -210,22 +246,26 @@ class ExpenseMarkupNotice {
   final String Function(String percent, String before, String after) _message;
   final String Function(String percent) _messageMixed;
 
+  /// With a minimum set: some expenses may have got it and not the percent.
+  final String Function(String before, String after) _messageMinimum;
+  final String _messageMinimumMixed;
+
   /// Right to left: the amounts are isolated and the arrow turned, so the
   /// before still leads to the after.
   final bool _rtl;
 
   /// A removal for [marked] (the lines at [markup]) over [plain] (the same
-  /// lines without it), tied to [draft]; null when the markup changed no
-  /// expense line, so there is nothing to say.
+  /// lines without it), tied to [draft]; null when there is no markup or it
+  /// put no price up, so there is nothing to say.
   static ExpenseMarkupRemoval? attach({
     required Object draft,
-    required Decimal? markup,
+    required ExpenseMarkup markup,
     required List<LineItem> marked,
     required List<LineItem> plain,
   }) {
-    if (markup == null || markup <= Decimal.zero) return null;
-    if (!marked.any((li) => (li.expenseId ?? '').isNotEmpty)) return null;
-    return ExpenseMarkupRemoval(marked: marked, plain: plain)..attachTo(draft);
+    if (markup.isNone) return null;
+    final removal = ExpenseMarkupRemoval(marked: marked, plain: plain);
+    return removal.isEmpty ? null : (removal..attachTo(draft));
   }
 
   /// Shows the toast. Remove (or ⌘Z / Ctrl+Z) that can't take the markup off
@@ -237,7 +277,7 @@ class ExpenseMarkupNotice {
   /// the amounts are left out: two currencies don't add up to one.
   void show({
     required ExpenseMarkupRemoval removal,
-    required Decimal markup,
+    required ExpenseMarkup markup,
     required ExpenseBillingContext billing,
     required List<LineItem> marked,
     required List<LineItem> plain,
@@ -247,15 +287,20 @@ class ExpenseMarkupNotice {
     final toasts = _toasts;
     if (toasts == null) return;
     String value(String s) => _rtl ? ltrIsolate(s) : s;
-    final percent = value(expenseMarkupPercentText(markup, billing.formatter));
+    final hasMinimum = markup.minimum > Decimal.zero;
+    final percent = value(
+      expenseMarkupPercentText(markup.percent, billing.formatter),
+    );
     final before = billing.money(plain);
     final after = billing.money(marked);
     // Two currencies don't add up to one amount, and with no currency to
     // show them in there is none to show.
     final message = mixedCurrencies || before.isEmpty || after.isEmpty
-        ? _messageMixed(percent)
+        ? (hasMinimum ? _messageMinimumMixed : _messageMixed(percent))
         : pointArrows(
-            _message(percent, value(before), value(after)),
+            hasMinimum
+                ? _messageMinimum(value(before), value(after))
+                : _message(percent, value(before), value(after)),
             rtl: _rtl,
           );
     toasts.success(

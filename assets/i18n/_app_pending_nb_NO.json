@@ -5004,5 +5004,12 @@
   "assistant_dictate_nothing": "Fikk ikke med meg det. Bruk mikrofonen for å prøve igjen.",
   "assistant_dictate_denied": "Diktering er ikke tillatt for Invoice Ninja.",
   "assistant_dictate_off": "Diktering er slått av i tastaturinnstillingene på denne enheten.",
-  "assistant_dictate_failed": "Diktering fungerer ikke akkurat nå. Du kan fortsatt skrive."
+  "assistant_dictate_failed": "Diktering fungerer ikke akkurat nå. Du kan fortsatt skrive.",
+  "minimum": "Minimum",
+  "minimum_markup": "Minste påslag",
+  "minimum_markup_help": "Hvis påslaget er mindre enn minimum, legges minimum til i stedet.",
+  "expense_markup_added_minimum": "Lagt til med påslaget ditt: :before → :after",
+  "expense_markup_added_minimum_mixed": "Lagt til med påslaget ditt.",
+  "expense_markup_own_in_use": "Firmaet har ikke noe standardpåslag ennå, så ditt eget påslag på :percent brukes.",
+  "use_for_everyone": "Bruk for alle"
 }

@@ -4909,5 +4909,12 @@
   "assistant_dictate_nothing": "Nebolo rozumieť. Skúste to znova pomocou mikrofónu.",
   "assistant_dictate_denied": "Diktovanie nie je pre Invoice Ninja povolené.",
   "assistant_dictate_off": "Diktovanie je v nastaveniach klávesnice tohto zariadenia vypnuté.",
-  "assistant_dictate_failed": "Diktovanie teraz nefunguje. Stále môžete písať."
+  "assistant_dictate_failed": "Diktovanie teraz nefunguje. Stále môžete písať.",
+  "minimum": "Minimum",
+  "minimum_markup": "Minimálna prirážka",
+  "minimum_markup_help": "Ak je prirážka nižšia ako minimum, namiesto nej sa pripočíta minimum.",
+  "expense_markup_added_minimum": "Pridané s vašou prirážkou: :before → :after",
+  "expense_markup_added_minimum_mixed": "Pridané s vašou prirážkou.",
+  "expense_markup_own_in_use": "Firma zatiaľ nemá predvolenú prirážku, preto sa používa vaša vlastná prirážka :percent.",
+  "use_for_everyone": "Použiť pre všetkých"
 }

@@ -4996,5 +4996,12 @@
   "assistant_dictate_nothing": "聞き取れませんでした。マイクを使ってもう一度お試しください。",
   "assistant_dictate_denied": "Invoice Ninjaでの音声入力は許可されていません。",
   "assistant_dictate_off": "このデバイスのキーボード設定で音声入力がオフになっています。",
-  "assistant_dictate_failed": "現在、音声入力を利用できません。文字入力は引き続き使えます。"
+  "assistant_dictate_failed": "現在、音声入力を利用できません。文字入力は引き続き使えます。",
+  "minimum": "最低額",
+  "minimum_markup": "最低マークアップ額",
+  "minimum_markup_help": "マークアップが最低額を下回る場合は、代わりに最低額が加算されます。",
+  "expense_markup_added_minimum": "マークアップを加えて追加しました: :before → :after",
+  "expense_markup_added_minimum_mixed": "マークアップを加えて追加しました。",
+  "expense_markup_own_in_use": "会社のデフォルトがまだないため、あなた自身の :percent のマークアップが使われます。",
+  "use_for_everyone": "全員に使用"
 }

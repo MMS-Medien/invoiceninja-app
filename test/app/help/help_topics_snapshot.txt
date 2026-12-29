@@ -720,6 +720,7 @@ settings.expense_settings.inbound_mailbox_whitelist
 settings.expense_settings.inclusive_taxes
 settings.expense_settings.mark_paid
 settings.expense_settings.mileage
+settings.expense_settings.minimum_markup
 settings.expense_settings.notify_vendor_when_paid
 settings.expense_settings.should_be_invoiced
 settings.expense_settings.trips_start_from

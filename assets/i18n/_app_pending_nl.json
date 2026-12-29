@@ -4997,5 +4997,12 @@
   "assistant_dictate_nothing": "Dat was niet te verstaan. Gebruik de microfoon om het opnieuw te proberen.",
   "assistant_dictate_denied": "Dicteren is niet toegestaan voor Invoice Ninja.",
   "assistant_dictate_off": "Dicteren staat uit in de toetsenbordinstellingen van dit apparaat.",
-  "assistant_dictate_failed": "Dicteren werkt op dit moment niet. Je kunt nog wel typen."
+  "assistant_dictate_failed": "Dicteren werkt op dit moment niet. Je kunt nog wel typen.",
+  "minimum": "Minimum",
+  "minimum_markup": "Minimale opslag",
+  "minimum_markup_help": "Als de opslag lager is dan het minimum, wordt in plaats daarvan het minimum opgeteld.",
+  "expense_markup_added_minimum": "Toegevoegd met uw opslag: :before → :after",
+  "expense_markup_added_minimum_mixed": "Toegevoegd met uw opslag.",
+  "expense_markup_own_in_use": "Het bedrijf heeft nog geen standaardopslag, dus uw eigen opslag van :percent wordt gebruikt.",
+  "use_for_everyone": "Voor iedereen gebruiken"
 }

@@ -4996,5 +4996,12 @@
   "assistant_dictate_nothing": "Ni bilo razumljivo. Poskusite znova z mikrofonom.",
   "assistant_dictate_denied": "Narekovanje ni dovoljeno za Invoice Ninja.",
   "assistant_dictate_off": "Narekovanje je izklopljeno v nastavitvah tipkovnice te naprave.",
-  "assistant_dictate_failed": "Narekovanje trenutno ne deluje. Še vedno lahko tipkate."
+  "assistant_dictate_failed": "Narekovanje trenutno ne deluje. Še vedno lahko tipkate.",
+  "minimum": "Najmanj",
+  "minimum_markup": "Najmanjši pribitek",
+  "minimum_markup_help": "Če je pribitek manjši od najmanjšega zneska, se namesto njega prišteje najmanjši znesek.",
+  "expense_markup_added_minimum": "Dodano z vašim pribitkom: :before → :after",
+  "expense_markup_added_minimum_mixed": "Dodano z vašim pribitkom.",
+  "expense_markup_own_in_use": "Podjetje še nima privzetega pribitka, zato se uporablja vaš lastni pribitek :percent.",
+  "use_for_everyone": "Uporabi za vse"
 }

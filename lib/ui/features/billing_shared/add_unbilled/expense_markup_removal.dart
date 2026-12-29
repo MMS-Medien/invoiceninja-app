@@ -3,7 +3,7 @@ import 'package:decimal/decimal.dart';
 import 'package:admin/data/models/domain/billing/line_item.dart';
 import 'package:admin/ui/features/billing_shared/view_models/billing_doc_edit_view_model.dart';
 
-/// The markup a one-tap Invoice expense applied (the user's default), which
+/// The markup a one-tap Invoice expense applied (the default), which
 /// its toast's Remove takes back off the new invoice's lines.
 ///
 /// The invoice is a draft handed to the editor through
@@ -17,19 +17,30 @@ import 'package:admin/ui/features/billing_shared/view_models/billing_doc_edit_vi
 /// Only lines still at their marked-up price go back: a price the user has
 /// changed since is theirs.
 class ExpenseMarkupRemoval {
-  ExpenseMarkupRemoval({
+  factory ExpenseMarkupRemoval({
     required List<LineItem> marked,
     required List<LineItem> plain,
-  }) : _costs = {
-         for (final line in marked)
-           if ((line.expenseId ?? '').isNotEmpty) line.expenseId!: line.cost,
-       },
-       _plain = {
-         for (final line in plain)
-           if ((line.expenseId ?? '').isNotEmpty) line.expenseId!: line.cost,
-       };
+  }) {
+    final before = _costsOf(plain);
+    return ExpenseMarkupRemoval._(
+      _costsOf(marked)..removeWhere((id, cost) => cost == before[id]),
+      before,
+    );
+  }
 
-  /// expense id → the marked-up cost its line was given.
+  ExpenseMarkupRemoval._(this._costs, this._plain);
+
+  static Map<String, Decimal> _costsOf(List<LineItem> lines) => {
+    for (final line in lines)
+      if ((line.expenseId ?? '').isNotEmpty) line.expenseId!: line.cost,
+  };
+
+  /// The markup put no line's price up (a refund, which no minimum is added
+  /// to), so there is nothing to take off.
+  bool get isEmpty => _costs.isEmpty;
+
+  /// expense id → the marked-up cost its line was given, where the markup
+  /// changed it.
   final Map<String, Decimal> _costs;
 
   /// expense id → the cost without the markup.

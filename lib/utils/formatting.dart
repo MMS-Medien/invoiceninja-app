@@ -1075,6 +1075,14 @@ class Formatter {
     return currencies[id]?.precision ?? 2;
   }
 
+  /// The id of the currency a client is billed in: the client's own, else its
+  /// group's, else the company's (the same cascade as [precisionFor]).
+  String currencyIdFor({String? clientCurrencyId, String? groupCurrencyId}) =>
+      _resolveCurrencyId(
+        clientCurrencyId: clientCurrencyId,
+        groupCurrencyId: groupCurrencyId,
+      );
+
   /// The ISO 4217 code (upper case, as the statics carry it) of the
   /// resolved currency — the same cascade as [precisionFor]; null when the
   /// currency is unknown.

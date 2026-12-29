@@ -2,8 +2,9 @@ import 'package:decimal/decimal.dart';
 
 import 'package:admin/domain/expense_invoice_line_item.dart';
 
-/// The markup a user bills expenses at by default, in their own synced
-/// settings for the company (`company_user` settings, through
+/// A user's own default markup, used until the company has one
+/// (`defaultExpenseMarkupPercent`, company_expense_markup.dart), in their
+/// synced settings for the company (`company_user` settings, through
 /// `UserSettingsRepository.patchSettings`): `flutter_expense_billing.markup`,
 /// a percent as a string ("10", "12.5"). No key, or nothing usable, is no
 /// markup. Set in Expense Settings; every way the user bills an expense in

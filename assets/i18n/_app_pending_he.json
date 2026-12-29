@@ -4911,5 +4911,12 @@
   "assistant_dictate_nothing": "לא נקלט. השתמשו במיקרופון כדי לנסות שוב.",
   "assistant_dictate_denied": "הכתבה אינה מורשית עבור Invoice Ninja.",
   "assistant_dictate_off": "ההכתבה כבויה בהגדרות המקלדת של המכשיר הזה.",
-  "assistant_dictate_failed": "ההכתבה לא פועלת כרגע. עדיין אפשר להקליד."
+  "assistant_dictate_failed": "ההכתבה לא פועלת כרגע. עדיין אפשר להקליד.",
+  "minimum": "מינימום",
+  "minimum_markup": "תוספת מחיר מינימלית",
+  "minimum_markup_help": "אם תוספת המחיר נמוכה מהמינימום, המינימום מתווסף במקומה.",
+  "expense_markup_added_minimum": "נוסף עם תוספת המחיר שלך: :before → :after",
+  "expense_markup_added_minimum_mixed": "נוסף עם תוספת המחיר שלך.",
+  "expense_markup_own_in_use": "לחברה עדיין אין ברירת מחדל, ולכן נעשה שימוש בתוספת המחיר שלך של :percent.",
+  "use_for_everyone": "שימוש עבור כולם"
 }

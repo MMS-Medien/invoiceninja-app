@@ -4980,5 +4980,12 @@
   "assistant_dictate_nothing": "Det gick inte att uppfatta. Använd mikrofonen för att försöka igen.",
   "assistant_dictate_denied": "Diktering är inte tillåten för Invoice Ninja.",
   "assistant_dictate_off": "Diktering är avstängd i enhetens tangentbordsinställningar.",
-  "assistant_dictate_failed": "Dikteringen fungerar inte just nu. Du kan fortfarande skriva."
+  "assistant_dictate_failed": "Dikteringen fungerar inte just nu. Du kan fortfarande skriva.",
+  "minimum": "Minimum",
+  "minimum_markup": "Minsta pålägg",
+  "minimum_markup_help": "Om pålägget är mindre än minimum läggs minimum till i stället.",
+  "expense_markup_added_minimum": "Tillagd med ditt pålägg: :before → :after",
+  "expense_markup_added_minimum_mixed": "Tillagd med ditt pålägg.",
+  "expense_markup_own_in_use": "Företaget har inget standardpålägg ännu, så ditt eget pålägg på :percent används.",
+  "use_for_everyone": "Använd för alla"
 }

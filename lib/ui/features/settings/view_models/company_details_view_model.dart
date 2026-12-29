@@ -1,4 +1,4 @@
-import 'package:admin/data/models/domain/company_settings.dart';
+import 'package:admin/data/models/domain/company.dart';
 import 'package:admin/ui/features/settings/view_models/plan_gated_settings_check.dart';
 import 'package:admin/ui/features/settings/view_models/settings_draft_view_model.dart';
 
@@ -26,6 +26,6 @@ class CompanyDetailsViewModel extends SettingsDraftViewModel
 
   /// Unset reads as public, the server's default.
   @override
-  String planGatedFingerprint(CompanySettings settings) =>
-      '${settings.documentsPublicByDefault ?? true}';
+  String planGatedFingerprint(Company company) =>
+      '${company.settings.documentsPublicByDefault ?? true}';
 }

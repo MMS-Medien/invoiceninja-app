@@ -4921,5 +4921,12 @@
   "assistant_dictate_nothing": "Tidak terdengar jelas. Gunakan mikrofon untuk mencoba lagi.",
   "assistant_dictate_denied": "Dikte tidak diizinkan untuk Invoice Ninja.",
   "assistant_dictate_off": "Dikte dinonaktifkan di pengaturan papan ketik perangkat ini.",
-  "assistant_dictate_failed": "Dikte sedang tidak berfungsi. Anda masih bisa mengetik."
+  "assistant_dictate_failed": "Dikte sedang tidak berfungsi. Anda masih bisa mengetik.",
+  "minimum": "Minimum",
+  "minimum_markup": "Markup minimum",
+  "minimum_markup_help": "Jika markup kurang dari minimum, jumlah minimum yang ditambahkan.",
+  "expense_markup_added_minimum": "Ditambahkan dengan markup Anda: :before → :after",
+  "expense_markup_added_minimum_mixed": "Ditambahkan dengan markup Anda.",
+  "expense_markup_own_in_use": "Perusahaan belum memiliki markup default, jadi markup :percent milik Anda yang digunakan.",
+  "use_for_everyone": "Gunakan untuk semua"
 }

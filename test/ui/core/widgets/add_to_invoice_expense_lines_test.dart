@@ -19,6 +19,7 @@ import 'package:admin/data/models/api/vendor_api_model.dart';
 import 'package:admin/data/models/domain/invoice.dart';
 import 'package:admin/data/models/domain/expense.dart';
 import 'package:admin/data/prefs/device_pref_keys.dart';
+import 'package:admin/domain/expenses/expense_markup.dart';
 import 'package:admin/ui/core/widgets/add_to_invoice_dialog.dart';
 
 import '../../../_localization_helper.dart'
@@ -27,7 +28,7 @@ import '../../features/shell/_shell_test_helpers.dart';
 
 /// The Add To Invoice dialog, opened for expenses (the Expenses list's bulk
 /// action): how they become lines, remembered on the device, and the markup,
-/// from the user's default and changeable for this bill.
+/// from the default and changeable for this bill.
 Expense _expense(String id, String date, {String currencyId = ''}) =>
     Expense.fromApi(
       ExpenseApi(
@@ -50,6 +51,7 @@ void main() {
   open(
     WidgetTester tester, {
     String? defaultMarkup,
+    Object? companyMinimum,
     List<String> onInvoice = const [],
     List<Expense>? expenses,
     bool rtl = false,
@@ -63,7 +65,10 @@ void main() {
           name: 'Co',
           isAdmin: true,
           isOwner: true,
-          settings: const {'currency_id': '1'},
+          settings: {
+            'currency_id': '1',
+            'minimum_expense_markup': ?companyMinimum,
+          },
         ),
       ],
       online: true,
@@ -94,8 +99,7 @@ void main() {
         updatedAt: const Value(0),
         extraJson: Value(
           jsonEncode({
-            if (defaultMarkup != null)
-              'flutter_expense_billing': {'markup': defaultMarkup},
+            'flutter_expense_billing': {'markup': ?defaultMarkup},
           }),
         ),
         tableColumnsJson: const Value('{}'),
@@ -228,7 +232,7 @@ void main() {
     await _settle(tester);
     final choice = await opened.result();
     expect(choice!.invoice.id, 'i1');
-    expect(choice.markup, Decimal.fromInt(15));
+    expect(choice.markup, ExpenseMarkup(percent: Decimal.fromInt(15)));
     expect(
       opened.fixture.services.devicePrefs.read(
         DevicePrefKeys.invoiceExpenseLines,
@@ -237,6 +241,91 @@ void main() {
     );
     await _dispose(tester);
   });
+
+  testWidgets('no minimum where the server has not sent the setting', (
+    tester,
+  ) async {
+    await open(tester, defaultMarkup: '10');
+    expect(find.byKey(const Key('expense_markup_field')), findsOneWidget);
+    expect(find.byKey(const Key('minimum_markup_field')), findsNothing);
+    expect(find.textContaining('inimum'), findsNothing);
+    await _dispose(tester);
+  });
+
+  testWidgets('a company minimum of none is offered, empty', (tester) async {
+    await open(tester, companyMinimum: 0);
+    final field = find.byKey(const Key('minimum_markup_field'));
+    expect(tester.widget<TextField>(field).controller!.text, '');
+    await _dispose(tester);
+  });
+
+  testWidgets('the minimum starts at the default, is in the total, and comes '
+      'back as typed', (tester) async {
+    final opened = await open(tester, defaultMarkup: '10', companyMinimum: 5);
+    final field = find.byKey(const Key('minimum_markup_field'));
+    expect(tester.widget<TextField>(field).controller!.text, '5.00');
+
+    // Pick the invoice.
+    await tester.tap(find.byType(TextField).first);
+    await _settle(tester);
+    await tester.tap(find.textContaining('INV-0143').last);
+    await _settle(tester);
+    // 10% of 100 is more than 5.
+    expect(find.textContaining(r'$220.00'), findsOneWidget);
+    await tester.enterText(field, '-1');
+    await _settle(tester);
+    expect(primary(tester).enabled, isFalse);
+    expect(
+      find.text('Invalid amount. Number/Decimal values only.'),
+      findsOneWidget,
+    );
+    await tester.enterText(field, '25');
+    await _settle(tester);
+    expect(find.textContaining(r'$250.00'), findsOneWidget);
+
+    await tester.tap(find.text('Add To Invoice').last);
+    await _settle(tester);
+    expect(
+      (await opened.result())!.markup,
+      ExpenseMarkup(percent: Decimal.fromInt(10), minimum: Decimal.fromInt(25)),
+    );
+    await _dispose(tester);
+  });
+
+  for (final (width, scale) in const [
+    (320.0, 1.0),
+    (320.0, 2.0),
+    (390.0, 1.3),
+  ]) {
+    testWidgets('the markup and the minimum fit at $width wide, text x$scale', (
+      tester,
+    ) async {
+      await open(
+        tester,
+        defaultMarkup: '12.5',
+        companyMinimum: 5,
+        size: Size(width, 800),
+        textScale: scale,
+      );
+      expect(tester.takeException(), isNull);
+      // Both boxes wide enough for what they hold.
+      for (final key in ['expense_markup_field', 'minimum_markup_field']) {
+        final editable = tester.state<EditableTextState>(
+          find.descendant(
+            of: find.byKey(Key(key)),
+            matching: find.byType(EditableText),
+          ),
+        );
+        final render = editable.renderEditable;
+        expect(
+          render.maxScrollExtent,
+          0,
+          reason: '$key shows all of "${editable.textEditingValue.text}"',
+        );
+      }
+      await _dispose(tester);
+    });
+  }
 
   testWidgets('each line says what it will read: typed text comes back, a '
       'cleared one blank, an untouched one not at all', (tester) async {

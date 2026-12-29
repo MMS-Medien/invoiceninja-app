@@ -476,6 +476,44 @@ void main() {
       expect(settings['a_brand_new_field_we_dont_model'], 42);
     });
 
+    // A server without the company's default markup stores a key it doesn't
+    // know, so one save that added it would make it look supported.
+    test('an ordinary save adds no markup key the server has not sent, and '
+        'sends back each one it has', () async {
+      for (final sent in <Map<String, dynamic>>[
+        {},
+        {'default_expense_markup': 0},
+        {'minimum_expense_markup': '5'},
+        {'default_expense_markup': null, 'minimum_expense_markup': 'junk'},
+      ]) {
+        final id = 'co${sent.length}${sent.keys.join()}';
+        await seedCompany(id, settings: {'name': 'Acme', ...sent});
+        final repo = makeRepo();
+        final current = (await repo.get(id))!;
+        await repo.updateCompany(
+          draft: current.copyWith(
+            markExpensesPaid: true,
+            settings: current.settings.copyWith(name: 'Renamed'),
+          ),
+        );
+        final pending = await db.outboxDao.nextReady(
+          companyId: id,
+          now: 1 << 60,
+        );
+        for (final settings in [
+          (jsonDecode(pending.single.payload) as Map)['settings'] as Map,
+          jsonDecode((await db.companiesDao.byId(id))!.settings) as Map,
+        ]) {
+          expect({
+            for (final e in settings.entries)
+              if ('${e.key}'.contains('markup') &&
+                  '${e.key}'.contains('expense'))
+                e.key: e.value,
+          }, sent);
+        }
+      }
+    });
+
     test('persists portal fields and clientRegistrationFields edits', () async {
       const companyId = 'co';
       await seedCompany(companyId);

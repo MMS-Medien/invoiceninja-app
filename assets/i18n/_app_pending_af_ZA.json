@@ -4921,5 +4921,12 @@
   "assistant_dictate_nothing": "Ek het dit nie gehoor nie. Gebruik die mikrofoon om weer te probeer.",
   "assistant_dictate_denied": "Diktering word nie vir Invoice Ninja toegelaat nie.",
   "assistant_dictate_off": "Diktering is afgeskakel in hierdie toestel se sleutelbordinstellings.",
-  "assistant_dictate_failed": "Diktering werk nie nou nie. Jy kan steeds tik."
+  "assistant_dictate_failed": "Diktering werk nie nou nie. Jy kan steeds tik.",
+  "minimum": "Minimum",
+  "minimum_markup": "Minimum opslag",
+  "minimum_markup_help": "As die opslag minder as die minimum is, word die minimum in plaas daarvan bygevoeg.",
+  "expense_markup_added_minimum": "Bygevoeg met jou opslag: :before → :after",
+  "expense_markup_added_minimum_mixed": "Bygevoeg met jou opslag.",
+  "expense_markup_own_in_use": "Die maatskappy het nog geen verstek nie, dus word jou eie opslag van :percent gebruik.",
+  "use_for_everyone": "Gebruik vir almal"
 }

@@ -4998,5 +4998,12 @@
   "assistant_dictate_nothing": "No se entendió. Usa el micrófono para intentarlo de nuevo.",
   "assistant_dictate_denied": "El dictado no está permitido para Invoice Ninja.",
   "assistant_dictate_off": "El dictado está desactivado en la configuración del teclado de este dispositivo.",
-  "assistant_dictate_failed": "El dictado no funciona en este momento. Todavía puedes escribir."
+  "assistant_dictate_failed": "El dictado no funciona en este momento. Todavía puedes escribir.",
+  "minimum": "Mínimo",
+  "minimum_markup": "Margen mínimo",
+  "minimum_markup_help": "Si el margen es menor que el mínimo, se suma el mínimo en su lugar.",
+  "expense_markup_added_minimum": "Agregado con su margen: :before → :after",
+  "expense_markup_added_minimum_mixed": "Agregado con su margen.",
+  "expense_markup_own_in_use": "La empresa aún no tiene un margen predeterminado, así que se usa su propio margen del :percent.",
+  "use_for_everyone": "Usar para todos"
 }

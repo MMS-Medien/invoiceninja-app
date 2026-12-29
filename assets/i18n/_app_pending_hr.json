@@ -4911,5 +4911,12 @@
   "assistant_dictate_nothing": "Nije se dobro čulo. Pokušajte ponovno pomoću mikrofona.",
   "assistant_dictate_denied": "Diktiranje nije dopušteno za Invoice Ninja.",
   "assistant_dictate_off": "Diktiranje je isključeno u postavkama tipkovnice ovog uređaja.",
-  "assistant_dictate_failed": "Diktiranje trenutačno ne radi. I dalje možete tipkati."
+  "assistant_dictate_failed": "Diktiranje trenutačno ne radi. I dalje možete tipkati.",
+  "minimum": "Minimum",
+  "minimum_markup": "Minimalna marža",
+  "minimum_markup_help": "Ako je marža manja od minimuma, umjesto nje dodaje se minimum.",
+  "expense_markup_added_minimum": "Dodano s vašom maržom: :before → :after",
+  "expense_markup_added_minimum_mixed": "Dodano s vašom maržom.",
+  "expense_markup_own_in_use": "Tvrtka još nema zadanu maržu, pa se koristi vaša vlastita marža :percent.",
+  "use_for_everyone": "Koristi za sve"
 }

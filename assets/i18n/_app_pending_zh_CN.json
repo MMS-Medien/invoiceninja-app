@@ -5007,5 +5007,12 @@
   "assistant_dictate_nothing": "没有听清。请使用麦克风重试。",
   "assistant_dictate_denied": "不允许 Invoice Ninja 使用听写。",
   "assistant_dictate_off": "此设备的键盘设置中已关闭听写。",
-  "assistant_dictate_failed": "听写目前无法使用。您仍然可以打字。"
+  "assistant_dictate_failed": "听写目前无法使用。您仍然可以打字。",
+  "minimum": "最低金额",
+  "minimum_markup": "最低加价",
+  "minimum_markup_help": "如果加价低于最低金额，则改为加上最低金额。",
+  "expense_markup_added_minimum": "已按您的加价添加：:before → :after",
+  "expense_markup_added_minimum_mixed": "已按您的加价添加。",
+  "expense_markup_own_in_use": "公司尚无默认加价，因此使用您自己的 :percent 加价。",
+  "use_for_everyone": "用于所有人"
 }

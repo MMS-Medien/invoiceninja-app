@@ -4982,5 +4982,12 @@
   "assistant_dictate_nothing": "Nu s-a înțeles. Folosiți microfonul pentru a încerca din nou.",
   "assistant_dictate_denied": "Dictarea nu este permisă pentru Invoice Ninja.",
   "assistant_dictate_off": "Dictarea este dezactivată în setările de tastatură ale acestui dispozitiv.",
-  "assistant_dictate_failed": "Dictarea nu funcționează acum. Puteți scrie în continuare."
+  "assistant_dictate_failed": "Dictarea nu funcționează acum. Puteți scrie în continuare.",
+  "minimum": "Minim",
+  "minimum_markup": "Adaos minim",
+  "minimum_markup_help": "Dacă adaosul este mai mic decât minimul, se adaugă în schimb minimul.",
+  "expense_markup_added_minimum": "Adăugat cu adaosul dumneavoastră: :before → :after",
+  "expense_markup_added_minimum_mixed": "Adăugat cu adaosul dumneavoastră.",
+  "expense_markup_own_in_use": "Compania nu are încă un adaos implicit, așa că se folosește adaosul dumneavoastră de :percent.",
+  "use_for_everyone": "Folosește pentru toți"
 }

@@ -4909,5 +4909,12 @@
   "assistant_dictate_nothing": "沒有聽清楚。請使用麥克風再試一次。",
   "assistant_dictate_denied": "不允許 Invoice Ninja 使用聽寫。",
   "assistant_dictate_off": "此裝置的鍵盤設定中已關閉聽寫。",
-  "assistant_dictate_failed": "聽寫目前無法使用。您仍然可以打字。"
+  "assistant_dictate_failed": "聽寫目前無法使用。您仍然可以打字。",
+  "minimum": "最低金額",
+  "minimum_markup": "最低加價",
+  "minimum_markup_help": "如果加價低於最低金額，則改為加上最低金額。",
+  "expense_markup_added_minimum": "已依您的加價新增：:before → :after",
+  "expense_markup_added_minimum_mixed": "已依您的加價新增。",
+  "expense_markup_own_in_use": "公司尚無預設加價，因此使用您自己的 :percent 加價。",
+  "use_for_everyone": "套用給所有人"
 }

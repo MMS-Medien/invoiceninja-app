@@ -4997,5 +4997,12 @@
   "assistant_dictate_nothing": "Non ho capito. Usa il microfono per riprovare.",
   "assistant_dictate_denied": "La dettatura non è consentita per Invoice Ninja.",
   "assistant_dictate_off": "La dettatura è disattivata nelle impostazioni della tastiera di questo dispositivo.",
-  "assistant_dictate_failed": "La dettatura non funziona al momento. Puoi comunque scrivere."
+  "assistant_dictate_failed": "La dettatura non funziona al momento. Puoi comunque scrivere.",
+  "minimum": "Minimo",
+  "minimum_markup": "Ricarico minimo",
+  "minimum_markup_help": "Se il ricarico è inferiore al minimo, viene aggiunto il minimo.",
+  "expense_markup_added_minimum": "Aggiunto con il tuo ricarico: :before → :after",
+  "expense_markup_added_minimum_mixed": "Aggiunto con il tuo ricarico.",
+  "expense_markup_own_in_use": "L'azienda non ha ancora un ricarico predefinito, quindi viene usato il tuo ricarico del :percent.",
+  "use_for_everyone": "Usa per tutti"
 }

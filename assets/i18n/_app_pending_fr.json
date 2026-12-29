@@ -4996,5 +4996,12 @@
   "assistant_dictate_nothing": "Je n'ai pas compris. Utilisez le micro pour réessayer.",
   "assistant_dictate_denied": "La dictée n'est pas autorisée pour Invoice Ninja.",
   "assistant_dictate_off": "La dictée est désactivée dans les réglages du clavier de cet appareil.",
-  "assistant_dictate_failed": "La dictée ne fonctionne pas pour le moment. Vous pouvez toujours écrire."
+  "assistant_dictate_failed": "La dictée ne fonctionne pas pour le moment. Vous pouvez toujours écrire.",
+  "minimum": "Minimum",
+  "minimum_markup": "Majoration minimale",
+  "minimum_markup_help": "Si la majoration est inférieure au minimum, le minimum est ajouté à la place.",
+  "expense_markup_added_minimum": "Ajouté avec votre majoration : :before → :after",
+  "expense_markup_added_minimum_mixed": "Ajouté avec votre majoration.",
+  "expense_markup_own_in_use": "L'entreprise n'a pas encore de majoration par défaut : votre propre majoration de :percent est donc utilisée.",
+  "use_for_everyone": "Utiliser pour tous"
 }

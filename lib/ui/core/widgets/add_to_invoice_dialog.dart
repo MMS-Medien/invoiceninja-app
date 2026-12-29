@@ -5,14 +5,13 @@ import 'package:admin/app/expense_lines_pref.dart';
 import 'package:admin/app/services.dart';
 import 'package:admin/app/task_lines_pref.dart';
 import 'package:admin/data/models/domain/billing/line_item.dart';
-import 'package:admin/data/models/domain/client.dart';
 import 'package:admin/data/models/domain/expense.dart';
-import 'package:admin/data/models/domain/group_setting.dart';
 import 'package:admin/data/models/domain/invoice.dart';
 import 'package:admin/data/models/domain/task.dart';
 import 'package:admin/domain/billing/invoice_line_grouping.dart';
 import 'package:admin/domain/billing/invoice_lock.dart';
 import 'package:admin/domain/entity_state.dart';
+import 'package:admin/domain/expenses/expense_markup.dart';
 import 'package:admin/l10n/localization.dart';
 import 'package:admin/ui/core/widgets/field_label.dart';
 import 'package:admin/ui/core/widgets/ltr_value.dart';
@@ -71,12 +70,12 @@ Future<Invoice?> showAddToInvoiceDialog(
 /// written on Add.
 typedef AddExpensesToInvoiceChoice = ({
   Invoice invoice,
-  Decimal markup,
+  ExpenseMarkup markup,
   Map<String, String> descriptions,
 });
 
 /// [showAddToInvoiceDialog] for [expenses]: the dialog also asks how they
-/// become lines and at what markup, seeded from the user's default
+/// become lines and at what markup, seeded from the default
 /// (Expense Settings) and changeable for this bill only.
 Future<AddExpensesToInvoiceChoice?> showAddExpensesToInvoiceDialog(
   BuildContext context, {
@@ -86,7 +85,11 @@ Future<AddExpensesToInvoiceChoice?> showAddExpensesToInvoiceDialog(
   required Formatter formatter,
   required List<Expense> expenses,
 }) async {
-  final defaultMarkup = await readExpenseMarkupDefault(services, companyId);
+  final billing = await ExpenseBillingContext.load(
+    services,
+    companyId,
+    clientId,
+  );
   if (!context.mounted) return null;
   final choice = await showDialog<_AddToInvoiceChoice>(
     context: context,
@@ -98,7 +101,7 @@ Future<AddExpensesToInvoiceChoice?> showAddExpensesToInvoiceDialog(
       formatter: formatter,
       tasks: null,
       expenses: expenses,
-      defaultMarkup: defaultMarkup,
+      billing: billing,
     ),
   );
   if (choice == null) return null;
@@ -112,7 +115,7 @@ Future<AddExpensesToInvoiceChoice?> showAddExpensesToInvoiceDialog(
 class _AddToInvoiceChoice {
   const _AddToInvoiceChoice(this.invoice, this.markup, this.descriptions);
   final Invoice invoice;
-  final Decimal markup;
+  final ExpenseMarkup markup;
   final Map<String, String> descriptions;
 }
 
@@ -154,7 +157,7 @@ class _AddToInvoiceDialog extends StatefulWidget {
     required this.formatter,
     required this.tasks,
     this.expenses,
-    this.defaultMarkup,
+    this.billing,
   });
 
   final Services services;
@@ -167,8 +170,9 @@ class _AddToInvoiceDialog extends StatefulWidget {
   /// become lines and at what markup.
   final List<Expense>? expenses;
 
-  /// The user's default markup, which the markup starts from.
-  final Decimal? defaultMarkup;
+  /// The client's currency, the headings' names and the default
+  /// markup, which the markup starts from; set with [expenses].
+  final ExpenseBillingContext? billing;
 
   @override
   State<_AddToInvoiceDialog> createState() => _AddToInvoiceDialogState();
@@ -182,26 +186,18 @@ class _AddToInvoiceDialogState extends State<_AddToInvoiceDialog> {
   late ExpenseLineGrouping _expenseLines = ExpenseLinesPref.read(
     widget.services,
   );
-  late String _markupText = expenseMarkupInputText(
-    widget.defaultMarkup,
+  late ExpenseMarkupInput _markupInput = ExpenseMarkupInput.of(
+    widget.billing?.defaultMarkup ?? ExpenseMarkup.none,
     widget.formatter,
+    currencyId: widget.billing?.currencyId,
   );
 
   /// What the user typed for a line, by expense id.
   final Map<String, String> _descriptions = {};
 
-  /// For the headings each grouping prints; null until loaded.
-  ({Map<String, String> categories, Map<String, String> vendors})?
-  _expenseNames;
-
-  /// The client and its group, for the currency the summary's total is in
-  /// (client, then group, then company, as the Add items sheet has it).
-  Client? _client;
-  GroupSetting? _group;
-
   bool get _hasExpenses => widget.expenses?.isNotEmpty ?? false;
 
-  Decimal? get _markup => expenseMarkupFromText(_markupText, widget.formatter);
+  ExpenseMarkup? get _markup => _markupInput.read(widget.formatter);
 
   /// Every expense being added is already on the picked invoice: adding
   /// would add nothing, so Add waits and a line says why.
@@ -223,7 +219,7 @@ class _AddToInvoiceDialogState extends State<_AddToInvoiceDialog> {
     Navigator.of(context).pop(
       _AddToInvoiceChoice(
         selected,
-        _hasExpenses ? _markup! : Decimal.zero,
+        _hasExpenses ? _markup! : ExpenseMarkup.none,
         Map.of(_descriptions),
       ),
     );
@@ -258,30 +254,6 @@ class _AddToInvoiceDialogState extends State<_AddToInvoiceDialog> {
     super.initState();
     _loadLockSettings();
     _prefetchInvoices();
-    if (_hasExpenses) _loadExpenseContext();
-  }
-
-  Future<void> _loadExpenseContext() async {
-    final names = await loadExpenseLineNames(widget.services, widget.companyId);
-    Client? client;
-    GroupSetting? group;
-    try {
-      client = await widget.services.clients
-          .watchByRealId(companyId: widget.companyId, id: widget.clientId)
-          .first;
-      final groupId = client?.groupSettingsId ?? '';
-      if (groupId.isNotEmpty) {
-        group = await widget.services.groupSettings
-            .watchByRealId(companyId: widget.companyId, id: groupId)
-            .first;
-      }
-    } catch (_) {}
-    if (!mounted) return;
-    setState(() {
-      _expenseNames = names;
-      _client = client;
-      _group = group;
-    });
   }
 
   /// "4 expenses → 4 lines, $952.27.": the lines the expenses become on the
@@ -311,8 +283,8 @@ class _AddToInvoiceDialogState extends State<_AddToInvoiceDialog> {
     final text = suggestedExpenseLine(
       e,
       grouping: _expenseLines,
-      categoryNames: _expenseNames?.categories ?? const {},
-      vendorNames: _expenseNames?.vendors ?? const {},
+      categoryNames: widget.billing?.categoryNames ?? const {},
+      vendorNames: widget.billing?.vendorNames ?? const {},
       formatter: widget.formatter,
     );
     final grouped = _expenseLines != ExpenseLineGrouping.perExpense;
@@ -327,14 +299,14 @@ class _AddToInvoiceDialogState extends State<_AddToInvoiceDialog> {
     expensesToLineItems(
       expenses,
       invoiceInclusive: _selected?.usesInclusiveTaxes ?? false,
-      markupPercent: _markup ?? Decimal.zero,
+      markup: _markup,
       precision: widget.formatter.precisionFor(
-        clientCurrencyId: _client?.currencyId,
-        groupCurrencyId: _group?.currencyId,
+        clientCurrencyId: widget.billing?.clientCurrencyId,
+        groupCurrencyId: widget.billing?.groupCurrencyId,
       ),
     ).fold<Decimal>(Decimal.zero, (sum, li) => sum + li.gross),
-    clientCurrencyId: _client?.currencyId,
-    groupCurrencyId: _group?.currencyId,
+    clientCurrencyId: widget.billing?.clientCurrencyId,
+    groupCurrencyId: widget.billing?.groupCurrencyId,
   );
 
   Future<void> _loadLockSettings() async {
@@ -508,12 +480,12 @@ class _AddToInvoiceDialogState extends State<_AddToInvoiceDialog> {
                         ),
                         ExpenseLinesRadioGroup(
                           grouping: _expenseLines,
-                          headingCountFor: switch (_expenseNames) {
-                            final names? => (g) => expenseLineHeadingCount(
+                          headingCountFor: switch (widget.billing) {
+                            final billing? => (g) => expenseLineHeadingCount(
                               expenses,
                               g,
-                              categoryNames: names.categories,
-                              vendorNames: names.vendors,
+                              categoryNames: billing.categoryNames,
+                              vendorNames: billing.vendorNames,
                             ),
                             null => null,
                           },
@@ -521,10 +493,12 @@ class _AddToInvoiceDialogState extends State<_AddToInvoiceDialog> {
                         ),
                         const SizedBox(height: 8),
                         ExpenseMarkupBlock(
-                          text: _markupText,
+                          input: _markupInput,
                           formatter: widget.formatter,
-                          defaultMarkup: widget.defaultMarkup,
-                          onChanged: (t) => setState(() => _markupText = t),
+                          currencyId: widget.billing?.currencyId,
+                          defaultPercent: widget.billing?.defaultMarkup.percent,
+                          showMinimum: widget.billing?.offersMinimum ?? false,
+                          onChanged: (t) => setState(() => _markupInput = t),
                         ),
                         const SizedBox(height: 16),
                         ExpenseLineDescriptions(

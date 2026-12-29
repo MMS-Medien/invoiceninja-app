@@ -4912,5 +4912,12 @@
   "assistant_dictate_nothing": "En saanut selvää. Yritä uudelleen mikrofonilla.",
   "assistant_dictate_denied": "Sanelua ei ole sallittu Invoice Ninjalle.",
   "assistant_dictate_off": "Sanelu on pois päältä tämän laitteen näppäimistöasetuksissa.",
-  "assistant_dictate_failed": "Sanelu ei toimi juuri nyt. Voit silti kirjoittaa."
+  "assistant_dictate_failed": "Sanelu ei toimi juuri nyt. Voit silti kirjoittaa.",
+  "minimum": "Vähintään",
+  "minimum_markup": "Vähimmäishinnanlisä",
+  "minimum_markup_help": "Jos hinnanlisä jää alle vähimmäismäärän, sen sijaan lisätään vähimmäismäärä.",
+  "expense_markup_added_minimum": "Lisätty hinnanlisälläsi: :before → :after",
+  "expense_markup_added_minimum_mixed": "Lisätty hinnanlisälläsi.",
+  "expense_markup_own_in_use": "Yrityksellä ei ole vielä oletusta, joten käytetään omaa :percent hinnanlisääsi.",
+  "use_for_everyone": "Käytä kaikille"
 }

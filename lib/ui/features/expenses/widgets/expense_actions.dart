@@ -1,8 +1,6 @@
-import 'package:decimal/decimal.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
-import 'package:admin/app/expense_lines_pref.dart';
 import 'package:admin/app/router.dart';
 import 'package:admin/app/services.dart';
 import 'package:admin/data/models/domain/expense.dart';
@@ -11,6 +9,7 @@ import 'package:admin/data/models/value/date.dart';
 import 'package:admin/domain/entity_type.dart';
 import 'package:admin/domain/expense_invoice_line_item.dart';
 import 'package:admin/domain/expense_recurring_conversion.dart';
+import 'package:admin/domain/expenses/expense_markup.dart';
 import 'package:admin/domain/quick_create.dart';
 import 'package:admin/domain/run_template.dart';
 import 'package:admin/l10n/localization.dart';
@@ -532,7 +531,7 @@ class ExpenseActions {
   }
 
   /// A new invoice for [expenses], without asking: the expense lines as
-  /// last chosen on this device, at the user's default markup. With a
+  /// last chosen on this device, at the default markup. With a
   /// markup the toast says so and offers Remove, which takes it back off the
   /// lines still at their marked-up price (`ExpenseMarkupRemoval`). Without
   /// one nothing is said, as before.
@@ -555,13 +554,13 @@ class ExpenseActions {
       if (mixed) context.tr('expense_currency_mismatch'),
       ?_skippedMessage(context, expenses.length, selected ?? expenses.length),
     ];
-    final markup = await readExpenseMarkupDefault(services, companyId);
     final billing = await ExpenseBillingContext.load(
       services,
       companyId,
       clientId,
     );
     if (!context.mounted) return;
+    final markup = billing.defaultMarkup;
     final lines = billing.lines(
       expenses,
       inclusive: inclusive,
@@ -578,7 +577,7 @@ class ExpenseActions {
     final plain = billing.lines(
       expenses,
       inclusive: inclusive,
-      markup: null,
+      markup: ExpenseMarkup.none,
       labels: labels,
     );
     final removal = ExpenseMarkupNotice.attach(
@@ -597,7 +596,7 @@ class ExpenseActions {
       // One toast: a phone draws only the newest, which would hide the rest.
       notice.show(
         removal: removal,
-        markup: markup!,
+        markup: markup,
         billing: billing,
         marked: lines,
         plain: plain,
@@ -662,7 +661,7 @@ class ExpenseActions {
     Invoice target,
     List<Expense> expenses, {
     required String clientId,
-    required Decimal markup,
+    required ExpenseMarkup markup,
     required Map<String, String> descriptions,
     required ExpenseLineLabels labels,
     required int selected,

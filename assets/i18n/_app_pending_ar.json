@@ -4908,5 +4908,12 @@
   "assistant_dictate_nothing": "لم أسمع ذلك جيدًا. استخدم الميكروفون للمحاولة مرة أخرى.",
   "assistant_dictate_denied": "الإملاء غير مسموح به لتطبيق Invoice Ninja.",
   "assistant_dictate_off": "الإملاء متوقف في إعدادات لوحة المفاتيح على هذا الجهاز.",
-  "assistant_dictate_failed": "الإملاء لا يعمل الآن. لا يزال بإمكانك الكتابة."
+  "assistant_dictate_failed": "الإملاء لا يعمل الآن. لا يزال بإمكانك الكتابة.",
+  "minimum": "الحد الأدنى",
+  "minimum_markup": "الحد الأدنى لهامش الربح",
+  "minimum_markup_help": "إذا كان هامش الربح أقل من الحد الأدنى، يُضاف الحد الأدنى بدلاً منه.",
+  "expense_markup_added_minimum": "تمت الإضافة مع هامش الربح: :before → :after",
+  "expense_markup_added_minimum_mixed": "تمت الإضافة مع هامش الربح.",
+  "expense_markup_own_in_use": "لا توجد قيمة افتراضية للشركة بعد، لذلك يُستخدم هامش الربح الخاص بك :percent.",
+  "use_for_everyone": "استخدام للجميع"
 }

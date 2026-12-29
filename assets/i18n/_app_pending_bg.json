@@ -4909,5 +4909,12 @@
   "assistant_dictate_nothing": "Не чух добре. Използвайте микрофона, за да опитате отново.",
   "assistant_dictate_denied": "Диктуването не е разрешено за Invoice Ninja.",
   "assistant_dictate_off": "Диктуването е изключено в настройките за клавиатурата на това устройство.",
-  "assistant_dictate_failed": "Диктуването не работи в момента. Все още можете да пишете."
+  "assistant_dictate_failed": "Диктуването не работи в момента. Все още можете да пишете.",
+  "minimum": "Минимум",
+  "minimum_markup": "Минимална надценка",
+  "minimum_markup_help": "Ако надценката е под минимума, вместо нея се добавя минимумът.",
+  "expense_markup_added_minimum": "Добавено с вашата надценка: :before → :after",
+  "expense_markup_added_minimum_mixed": "Добавено с вашата надценка.",
+  "expense_markup_own_in_use": "Фирмата още няма стойност по подразбиране, затова се използва вашата надценка :percent.",
+  "use_for_everyone": "Използване за всички"
 }

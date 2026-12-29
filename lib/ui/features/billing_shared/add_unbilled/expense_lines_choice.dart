@@ -5,6 +5,7 @@ import 'package:admin/app/design_tokens.dart';
 import 'package:admin/app/env.dart';
 import 'package:admin/domain/billing/invoice_line_grouping.dart';
 import 'package:admin/domain/expense_invoice_line_item.dart';
+import 'package:admin/domain/expenses/expense_markup.dart';
 import 'package:admin/l10n/localization.dart';
 import 'package:admin/ui/core/adaptive.dart';
 import 'package:admin/ui/core/utils/field_text_direction.dart';
@@ -82,7 +83,7 @@ String expenseMarkupInputText(Decimal? markup, Formatter? formatter) {
   return formatter?.inputAmount(markup.toDouble()) ?? markup.toString();
 }
 
-/// The markup the field's [text] stands for: zero for blank, null for text
+/// The percent the field's [text] stands for: zero for blank, null for text
 /// that is no valid markup ([parseExpenseMarkupPercent]).
 Decimal? expenseMarkupFromText(String text, Formatter? formatter) =>
     parseExpenseMarkupPercent(
@@ -91,12 +92,71 @@ Decimal? expenseMarkupFromText(String text, Formatter? formatter) =>
           formatter?.settings.useCommaAsDecimalPlace ?? false,
     );
 
+/// [minimum] as the minimum field's text: empty for none, else an amount in
+/// [currencyId] (the company's when null).
+String minimumMarkupInputText(
+  Decimal? minimum,
+  Formatter? formatter, {
+  String? currencyId,
+}) {
+  if (minimum == null || minimum <= Decimal.zero) return '';
+  return formatter?.inputMoney(minimum, currencyId: currencyId) ??
+      minimum.toString();
+}
+
+/// The minimum the field's [text] stands for: zero for blank, null for text
+/// that is no valid amount ([parseMinimumMarkup]).
+Decimal? minimumMarkupFromText(String text, Formatter? formatter) =>
+    parseMinimumMarkup(
+      text,
+      useCommaAsDecimalPlace:
+          formatter?.settings.useCommaAsDecimalPlace ?? false,
+    );
+
+/// A markup as it is typed: the percent and the minimum, both as text. The
+/// Add items sheet, its phone sheet and the Add To Invoice dialog hold one of
+/// these, so none can carry the percent without the minimum.
+@immutable
+class ExpenseMarkupInput {
+  const ExpenseMarkupInput({this.percent = '', this.minimum = ''});
+
+  /// [markup] as text, its minimum an amount in [currencyId].
+  ExpenseMarkupInput.of(
+    ExpenseMarkup markup,
+    Formatter? formatter, {
+    String? currencyId,
+  }) : percent = expenseMarkupInputText(markup.percent, formatter),
+       minimum = minimumMarkupInputText(
+         markup.minimum,
+         formatter,
+         currencyId: currencyId,
+       );
+
+  final String percent;
+  final String minimum;
+
+  /// What was typed, or null while either field is not valid.
+  ExpenseMarkup? read(Formatter? formatter) {
+    final percent = expenseMarkupFromText(this.percent, formatter);
+    final minimum = minimumMarkupFromText(this.minimum, formatter);
+    return percent == null || minimum == null
+        ? null
+        : ExpenseMarkup(percent: percent, minimum: minimum);
+  }
+
+  ExpenseMarkupInput copyWith({String? percent, String? minimum}) =>
+      ExpenseMarkupInput(
+        percent: percent ?? this.percent,
+        minimum: minimum ?? this.minimum,
+      );
+}
+
 /// A percent box for an expense markup, read through
 /// [parseExpenseMarkupPercent]: blank is none, anything else must be 0 to
 /// 1000. With a [label] it is a labelled form field whose error shows under
 /// it; without one it is the strip's small inline box, whose invalid state
 /// is its error border (the strip says why beside it).
-class ExpenseMarkupField extends StatefulWidget {
+class ExpenseMarkupField extends StatelessWidget {
   const ExpenseMarkupField({
     super.key,
     required this.text,
@@ -115,16 +175,96 @@ class ExpenseMarkupField extends StatefulWidget {
   final double width;
 
   @override
-  State<ExpenseMarkupField> createState() => _ExpenseMarkupFieldState();
+  Widget build(BuildContext context) => _MarkupBox(
+    fieldKey: const Key('expense_markup_field'),
+    text: text,
+    onChanged: onChanged,
+    isValid: (text) => expenseMarkupFromText(text, formatter) != null,
+    suffix: '%',
+    label: label,
+    name: context.tr('markup'),
+    error: context.tr('expense_markup_invalid'),
+    width: width,
+  );
 }
 
-class _ExpenseMarkupFieldState extends State<ExpenseMarkupField> {
+/// The box for the least a markup adds to each expense, an amount in
+/// [currencyId] (the company's when null), read through [parseMinimumMarkup].
+/// Labelled or inline as [ExpenseMarkupField] is.
+class MinimumMarkupField extends StatelessWidget {
+  const MinimumMarkupField({
+    super.key,
+    required this.text,
+    required this.onChanged,
+    this.formatter,
+    this.currencyId,
+    this.label,
+    this.width = 104,
+  });
+
+  final String text;
+  final ValueChanged<String> onChanged;
+  final Formatter? formatter;
+  final String? currencyId;
+  final String? label;
+  final double width;
+
+  @override
+  Widget build(BuildContext context) => _MarkupBox(
+    fieldKey: const Key('minimum_markup_field'),
+    text: text,
+    onChanged: onChanged,
+    isValid: (text) => minimumMarkupFromText(text, formatter) != null,
+    prefix: formatter?.currencySymbolFor(currencyId: currencyId) ?? '',
+    label: label,
+    name: context.tr('minimum_markup'),
+    error: context.tr('invalid_amount'),
+    width: width,
+  );
+}
+
+class _MarkupBox extends StatefulWidget {
+  const _MarkupBox({
+    required this.fieldKey,
+    required this.text,
+    required this.onChanged,
+    required this.isValid,
+    this.prefix = '',
+    this.suffix = '',
+    required this.label,
+    required this.name,
+    required this.error,
+    required this.width,
+  });
+
+  final Key fieldKey;
+  final String text;
+  final ValueChanged<String> onChanged;
+  final bool Function(String text) isValid;
+
+  /// The currency's symbol before an amount, as on a product's price.
+  final String prefix;
+
+  /// The unit after the value: "%".
+  final String suffix;
+  final String? label;
+
+  /// What a screen reader calls the box when it has no [label].
+  final String name;
+  final String error;
+  final double width;
+
+  @override
+  State<_MarkupBox> createState() => _MarkupBoxState();
+}
+
+class _MarkupBoxState extends State<_MarkupBox> {
   late final TextEditingController _controller = TextEditingController(
     text: widget.text,
   );
 
   @override
-  void didUpdateWidget(covariant ExpenseMarkupField old) {
+  void didUpdateWidget(covariant _MarkupBox old) {
     super.didUpdateWidget(old);
     if (widget.text != _controller.text && widget.text != old.text) {
       _controller.value = TextEditingValue(
@@ -143,11 +283,10 @@ class _ExpenseMarkupFieldState extends State<ExpenseMarkupField> {
   @override
   Widget build(BuildContext context) {
     final scope = FormSaveScope.maybeOf(context);
-    final invalid =
-        expenseMarkupFromText(_controller.text, widget.formatter) == null;
+    final invalid = !widget.isValid(_controller.text);
     final label = widget.label;
     final field = TextField(
-      key: const Key('expense_markup_field'),
+      key: widget.fieldKey,
       controller: _controller,
       keyboardType: const TextInputType.numberWithOptions(decimal: true),
       textDirection: ltrValueDirection(ltr: true),
@@ -164,11 +303,10 @@ class _ExpenseMarkupFieldState extends State<ExpenseMarkupField> {
         // lint: allow-inside-label wrapped in a LabeledField below when it has one
         labelText: label,
         hintText: '0',
-        suffixText: '%',
-        errorText: label != null && invalid
-            ? context.tr('expense_markup_invalid')
-            : null,
-        errorMaxLines: 2,
+        prefixText: widget.prefix.isEmpty ? null : '${widget.prefix} ',
+        suffixText: widget.suffix.isEmpty ? null : widget.suffix,
+        errorText: label != null && invalid ? widget.error : null,
+        errorMaxLines: 3,
         // The inline box has no room for the words: the border says it, and
         // the strip says why.
         error: label == null && invalid ? const SizedBox.shrink() : null,
@@ -183,7 +321,7 @@ class _ExpenseMarkupFieldState extends State<ExpenseMarkupField> {
       );
     }
     return Semantics(
-      label: context.tr('markup'),
+      label: widget.name,
       child: SizedBox(width: widget.width, child: field),
     );
   }
@@ -191,8 +329,9 @@ class _ExpenseMarkupFieldState extends State<ExpenseMarkupField> {
 
 /// The Add items sheet's strip above its footer, while expenses are picked:
 /// "Expense lines [Grouped by category ▾]  Markup [10 %]  4 expenses → 4
-/// lines". A menu with a pointer; on a phone one control, "Grouped by
-/// category · +10%", opening a sheet with both choices.
+/// lines"; with [showMinimum] the markup goes under it, "Markup [10 %]
+/// Minimum [$ 5.00]". A menu with a pointer; on a phone one control, "Grouped
+/// by category · +10%", opening a sheet with every choice.
 class ExpenseLinesStrip extends StatelessWidget {
   const ExpenseLinesStrip({
     super.key,
@@ -200,9 +339,11 @@ class ExpenseLinesStrip extends StatelessWidget {
     required this.expenseCount,
     required this.headingCountFor,
     required this.onGroupingChanged,
-    required this.markupText,
+    required this.markup,
     required this.onMarkupChanged,
+    this.showMinimum = false,
     this.formatter,
+    this.currencyId,
     this.linksExpenses = false,
   });
 
@@ -210,9 +351,16 @@ class ExpenseLinesStrip extends StatelessWidget {
   final int expenseCount;
   final int Function(ExpenseLineGrouping grouping) headingCountFor;
   final ValueChanged<ExpenseLineGrouping> onGroupingChanged;
-  final String markupText;
-  final ValueChanged<String> onMarkupChanged;
+  final ExpenseMarkupInput markup;
+  final ValueChanged<ExpenseMarkupInput> onMarkupChanged;
+
+  /// The company has the minimum setting (`ExpenseBillingContext
+  /// .offersMinimum`); without it there is a percent and nothing else.
+  final bool showMinimum;
   final Formatter? formatter;
+
+  /// The document's currency, which the minimum is in.
+  final String? currencyId;
 
   /// Saving the document marks each expense invoiced: an invoice only
   /// (`BillingDocType.linksExpenses`). The phone sheet's note, which says
@@ -223,7 +371,7 @@ class ExpenseLinesStrip extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.inTheme;
     final phone = Breakpoints.isPhone(context);
-    final markup = expenseMarkupFromText(markupText, formatter);
+    final typed = markup.read(formatter);
     final labelStyle = TextStyle(color: tokens.ink2, fontSize: 13);
     return Container(
       color: tokens.surfaceAlt,
@@ -233,26 +381,94 @@ class ExpenseLinesStrip extends StatelessWidget {
       ),
       child: LayoutBuilder(
         builder: (context, constraints) {
-          Widget label(String text, double share) => ConstrainedBox(
+          Widget label(String text, double share, {Key? key}) => ConstrainedBox(
             constraints: BoxConstraints(maxWidth: constraints.maxWidth * share),
             child: Text(
               text,
-              style: labelStyle,
+              key: key,
+              style: key == null
+                  ? labelStyle
+                  : TextStyle(color: tokens.ink3, fontSize: 12),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
           );
-          return _row(context, phone, markup, label);
+          final lines = _linesRow(context, phone, typed, label);
+          return phone || !showMinimum
+              ? lines
+              : Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [lines, _markupRow(context, label)],
+                );
         },
       ),
     );
   }
 
-  Widget _row(
+  /// The phone control's "+10%", "+$5.00" (a minimum alone is what every
+  /// expense gets) or "+10% (≥ $5.00)".
+  String _markupLabel(ExpenseMarkup markup) {
+    final percent = expenseMarkupPercentText(markup.percent, formatter);
+    final money =
+        formatter?.money(markup.minimum, currencyId: currencyId) ?? '';
+    final minimum = money.isEmpty ? '${markup.minimum}' : money;
+    if (markup.minimum <= Decimal.zero) return '+$percent';
+    if (markup.percent <= Decimal.zero) return '+$minimum';
+    return '+$percent (≥ $minimum)';
+  }
+
+  Widget _markupRow(
+    BuildContext context,
+    Widget Function(String text, double share, {Key? key}) label,
+  ) {
+    final percentValid =
+        expenseMarkupFromText(markup.percent, formatter) != null;
+    final minimumValid =
+        minimumMarkupFromText(markup.minimum, formatter) != null;
+    // The boxes grow with the text, or it is cut off; to half again only, so
+    // that the row still fits.
+    final scale = MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.5);
+    return Padding(
+      padding: const EdgeInsets.only(top: InSpacing.xs),
+      child: Row(
+        children: [
+          label(context.tr('markup'), 0.17),
+          const SizedBox(width: InSpacing.sm),
+          ExpenseMarkupField(
+            text: markup.percent,
+            onChanged: (t) => onMarkupChanged(markup.copyWith(percent: t)),
+            formatter: formatter,
+            width: 88 * scale,
+          ),
+          SizedBox(width: InSpacing.lg(context)),
+          label(context.tr('minimum'), 0.17),
+          const SizedBox(width: InSpacing.sm),
+          MinimumMarkupField(
+            text: markup.minimum,
+            onChanged: (t) => onMarkupChanged(markup.copyWith(minimum: t)),
+            formatter: formatter,
+            currencyId: currencyId,
+            width: 104 * scale,
+          ),
+          const SizedBox(width: InSpacing.sm),
+          Expanded(
+            child: percentValid && minimumValid
+                ? const SizedBox.shrink()
+                : _error(
+                    context,
+                    percentValid ? 'invalid_amount' : 'expense_markup_invalid',
+                  ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _linesRow(
     BuildContext context,
     bool phone,
-    Decimal? markup,
-    Widget Function(String text, double share) label,
+    ExpenseMarkup? markup,
+    Widget Function(String text, double share, {Key? key}) label,
   ) {
     final tokens = context.inTheme;
     return Row(
@@ -267,87 +483,111 @@ class ExpenseLinesStrip extends StatelessWidget {
             child: _button(
               context,
               // The sheet never leaves an invalid markup behind.
-              markup != null && markup > Decimal.zero
+              markup != null && !markup.isNone
                   ? '${grouping.shortLabel(context)} · '
-                        '${ltrValue(context, '+${expenseMarkupPercentText(markup, formatter)}')}'
+                        '${ltrValue(context, _markupLabel(markup))}'
                   : grouping.shortLabel(context),
               () => _showSheet(context),
               expand: true,
             ),
           )
         else ...[
-          Flexible(
-            child: BackDismissibleMenuAnchor(
-              consumeOutsideTap: true,
-              menuChildren: [
-                for (final g in ExpenseLineGrouping.values)
-                  MenuItemButton(
-                    key: Key('expense_lines_${g.id}'),
-                    leadingIcon: Icon(
-                      Icons.check,
-                      size: 18,
-                      color: g == grouping ? null : Colors.transparent,
-                    ),
-                    trailingIcon: Text(
-                      expenseHeadingsText(context, headingCountFor(g)),
+          // With the markup on a row of its own the menu keeps to the start
+          // and the summary to the end; beside it, the menu gives way first.
+          if (showMinimum)
+            Expanded(
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: _menu(context),
+              ),
+            )
+          else ...[
+            Flexible(child: _menu(context)),
+            SizedBox(width: InSpacing.md(context)),
+            label(context.tr('markup'), 0.15),
+            const SizedBox(width: InSpacing.sm),
+            ExpenseMarkupField(
+              text: this.markup.percent,
+              onChanged: (t) =>
+                  onMarkupChanged(this.markup.copyWith(percent: t)),
+              formatter: formatter,
+              width: 88,
+            ),
+          ],
+          const SizedBox(width: InSpacing.sm),
+          if (showMinimum)
+            label(
+              expenseLinesSummary(context, expenseCount),
+              0.4,
+              key: const Key('expense_lines_summary'),
+            )
+          else
+            Expanded(
+              child: markup == null
+                  ? _error(context, 'expense_markup_invalid')
+                  : Text(
+                      expenseLinesSummary(context, expenseCount),
+                      key: const Key('expense_lines_summary'),
+                      textAlign: TextAlign.end,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: TextStyle(color: tokens.ink3, fontSize: 12),
                     ),
-                    onPressed: () => onGroupingChanged(g),
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 300),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(g.label(context)),
-                          Text(
-                            g.help(context),
-                            style: TextStyle(color: tokens.ink3, fontSize: 12),
-                          ),
-                        ],
-                      ),
-                    ),
+            ),
+        ],
+      ],
+    );
+  }
+
+  /// Why a box in the strip has its error border: the box has no room to say.
+  Widget _error(BuildContext context, String key) => Text(
+    context.tr(key),
+    key: const Key('expense_markup_error'),
+    textAlign: TextAlign.end,
+    maxLines: 2,
+    overflow: TextOverflow.ellipsis,
+    style: TextStyle(color: context.inTheme.overdue, fontSize: 12),
+  );
+
+  Widget _menu(BuildContext context) {
+    final tokens = context.inTheme;
+    return BackDismissibleMenuAnchor(
+      consumeOutsideTap: true,
+      menuChildren: [
+        for (final g in ExpenseLineGrouping.values)
+          MenuItemButton(
+            key: Key('expense_lines_${g.id}'),
+            leadingIcon: Icon(
+              Icons.check,
+              size: 18,
+              color: g == grouping ? null : Colors.transparent,
+            ),
+            trailingIcon: Text(
+              expenseHeadingsText(context, headingCountFor(g)),
+              style: TextStyle(color: tokens.ink3, fontSize: 12),
+            ),
+            onPressed: () => onGroupingChanged(g),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 300),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(g.label(context)),
+                  Text(
+                    g.help(context),
+                    style: TextStyle(color: tokens.ink3, fontSize: 12),
                   ),
-              ],
-              builder: (context, controller, _) => _button(
-                context,
-                grouping.shortLabel(context),
-                () =>
-                    controller.isOpen ? controller.close() : controller.open(),
+                ],
               ),
             ),
           ),
-          SizedBox(width: InSpacing.md(context)),
-          label(context.tr('markup'), 0.15),
-          const SizedBox(width: InSpacing.sm),
-          ExpenseMarkupField(
-            text: markupText,
-            onChanged: onMarkupChanged,
-            formatter: formatter,
-            width: 88,
-          ),
-          const SizedBox(width: InSpacing.sm),
-          Expanded(
-            child: markup == null
-                ? Text(
-                    context.tr('expense_markup_invalid'),
-                    key: const Key('expense_lines_summary'),
-                    textAlign: TextAlign.end,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(color: tokens.overdue, fontSize: 12),
-                  )
-                : Text(
-                    expenseLinesSummary(context, expenseCount),
-                    key: const Key('expense_lines_summary'),
-                    textAlign: TextAlign.end,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(color: tokens.ink3, fontSize: 12),
-                  ),
-          ),
-        ],
       ],
+      builder: (context, controller, _) => _button(
+        context,
+        grouping.shortLabel(context),
+        () => controller.isOpen ? controller.close() : controller.open(),
+      ),
     );
   }
 
@@ -379,12 +619,12 @@ class ExpenseLinesStrip extends StatelessWidget {
   );
 
   /// Both choices in one sheet. Each choice applies as it is made, so a
-  /// sheet dragged away keeps them; Done only closes it. A markup left
-  /// invalid when it closes goes back to the last valid one.
+  /// sheet dragged away keeps them; Done only closes it. A percent or a
+  /// minimum left invalid when it closes goes back to its last valid one.
   Future<void> _showSheet(BuildContext context) async {
     var current = grouping;
-    var text = markupText;
-    var lastValid = markupText;
+    var typed = markup;
+    var lastValid = markup;
     await showModalBottomSheet<void>(
       context: context,
       useSafeArea: true,
@@ -395,7 +635,7 @@ class ExpenseLinesStrip extends StatelessWidget {
       builder: (sheet) => StatefulBuilder(
         builder: (sheet, setSheet) {
           final tokens = sheet.inTheme;
-          final valid = expenseMarkupFromText(text, formatter) != null;
+          final valid = typed.read(formatter) != null;
           return Padding(
             // Above the keyboard while the markup is typed.
             padding: EdgeInsets.only(
@@ -451,14 +691,25 @@ class ExpenseLinesStrip extends StatelessWidget {
                         horizontal: InSpacing.lg(sheet),
                       ),
                       child: ExpenseMarkupBlock(
-                        text: text,
+                        input: typed,
+                        showMinimum: showMinimum,
                         formatter: formatter,
+                        currencyId: currencyId,
                         onChanged: (t) {
-                          setSheet(() => text = t);
+                          setSheet(() => typed = t);
                           onMarkupChanged(t);
-                          if (expenseMarkupFromText(t, formatter) != null) {
-                            lastValid = t;
-                          }
+                          lastValid = lastValid.copyWith(
+                            percent:
+                                expenseMarkupFromText(t.percent, formatter) ==
+                                    null
+                                ? null
+                                : t.percent,
+                            minimum:
+                                minimumMarkupFromText(t.minimum, formatter) ==
+                                    null
+                                ? null
+                                : t.minimum,
+                          );
                         },
                       ),
                     ),
@@ -502,63 +753,110 @@ class ExpenseLinesStrip extends StatelessWidget {
         },
       ),
     );
-    if (expenseMarkupFromText(text, formatter) == null) {
-      onMarkupChanged(lastValid);
-    }
+    if (typed.read(formatter) == null) onMarkupChanged(lastValid);
   }
 }
 
-/// "Markup [10 %]  Added to each expense's price." — the dialog's and the
-/// phone sheet's markup, with what it does (and, given [defaultMarkup], where
-/// the default comes from) beside the box, or under it when there is no room.
+/// "Markup [10 %]  Added to each expense's price.": the dialog's and the phone
+/// sheet's markup, with what it does (and, given a [defaultPercent], where the
+/// default comes from) beside the box. With [showMinimum] the minimum stands
+/// beside the percent, or under it where a narrow screen or large text would
+/// leave a box too small for its value, and the words go under both.
 class ExpenseMarkupBlock extends StatelessWidget {
   const ExpenseMarkupBlock({
     super.key,
-    required this.text,
+    required this.input,
     required this.onChanged,
     this.formatter,
-    this.defaultMarkup,
+    this.currencyId,
+    this.defaultPercent,
+    this.showMinimum = false,
   });
 
-  final String text;
-  final ValueChanged<String> onChanged;
+  final ExpenseMarkupInput input;
+  final ValueChanged<ExpenseMarkupInput> onChanged;
   final Formatter? formatter;
-  final Decimal? defaultMarkup;
+
+  /// The invoice's currency, which the minimum is in.
+  final String? currencyId;
+
+  /// The default percent, null or zero for none.
+  final Decimal? defaultPercent;
+
+  /// As [ExpenseLinesStrip.showMinimum].
+  final bool showMinimum;
 
   @override
   Widget build(BuildContext context) {
     final tokens = context.inTheme;
-    final fallback = defaultMarkup;
-    final help = fallback == null
+    final fallback = defaultPercent;
+    final help = fallback == null || fallback <= Decimal.zero
         ? context.tr('expense_markup_help')
         : context.tr('expense_markup_default_help', {
             'percent': expenseMarkupPercentText(fallback, formatter),
           });
-    // A row, not a wrap: the dialog sizes itself to its content's intrinsic
-    // width, which a wrap of a text field can't answer.
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: [
-        ExpenseMarkupField(
-          text: text,
-          onChanged: onChanged,
-          formatter: formatter,
-          label: context.tr('markup'),
-          width: 120,
-        ),
-        SizedBox(width: InSpacing.md(context)),
-        Expanded(
-          child: Padding(
-            padding: const EdgeInsets.only(bottom: 12),
-            child: Text(
-              help,
-              style: TextStyle(color: tokens.ink3, fontSize: 13),
+    final style = TextStyle(color: tokens.ink3, fontSize: 13);
+    if (!showMinimum) {
+      // A row, not a wrap: the dialog sizes itself to its content's intrinsic
+      // width, which a wrap of a text field can't answer.
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          _percent(context, 120),
+          SizedBox(width: InSpacing.md(context)),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: Text(help, style: style),
             ),
           ),
-        ),
+        ],
+      );
+    }
+    // From the screen's width, not a `LayoutBuilder` or a wrap: the dialog
+    // sizes itself to its content's intrinsic width, which neither answers.
+    final stacked =
+        MediaQuery.sizeOf(context).width <
+        360 * MediaQuery.textScalerOf(context).scale(1);
+    final width = stacked ? 200.0 : 140.0;
+    final percent = _percent(context, width);
+    final minimum = MinimumMarkupField(
+      text: input.minimum,
+      onChanged: (t) => onChanged(input.copyWith(minimum: t)),
+      formatter: formatter,
+      currencyId: currencyId,
+      label: context.tr('minimum'),
+      width: width,
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (stacked) ...[
+          percent,
+          minimum,
+        ] else
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Flexible(child: percent),
+              SizedBox(width: InSpacing.md(context)),
+              Flexible(child: minimum),
+            ],
+          ),
+        const SizedBox(height: InSpacing.xs),
+        Text('$help\n${context.tr('minimum_markup_help')}', style: style),
       ],
     );
   }
+
+  Widget _percent(BuildContext context, double width) => ExpenseMarkupField(
+    text: input.percent,
+    onChanged: (t) => onChanged(input.copyWith(percent: t)),
+    formatter: formatter,
+    label: context.tr('markup'),
+    width: width,
+  );
 }
 
 /// The info line under a choice: "Every line keeps its expense, ...".

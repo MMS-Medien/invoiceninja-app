@@ -5004,5 +5004,12 @@
   "assistant_dictate_nothing": "ฟังไม่ชัด ใช้ไมโครโฟนเพื่อลองอีกครั้ง",
   "assistant_dictate_denied": "ไม่อนุญาตให้ Invoice Ninja ใช้การพิมพ์ตามคำบอก",
   "assistant_dictate_off": "การพิมพ์ตามคำบอกปิดอยู่ในการตั้งค่าแป้นพิมพ์ของอุปกรณ์นี้",
-  "assistant_dictate_failed": "การพิมพ์ตามคำบอกใช้งานไม่ได้ในขณะนี้ คุณยังพิมพ์ได้"
+  "assistant_dictate_failed": "การพิมพ์ตามคำบอกใช้งานไม่ได้ในขณะนี้ คุณยังพิมพ์ได้",
+  "minimum": "ขั้นต่ำ",
+  "minimum_markup": "มาร์กอัปขั้นต่ำ",
+  "minimum_markup_help": "หากมาร์กอัปน้อยกว่าขั้นต่ำ จะเพิ่มจำนวนขั้นต่ำแทน",
+  "expense_markup_added_minimum": "เพิ่มพร้อมมาร์กอัปของคุณ: :before → :after",
+  "expense_markup_added_minimum_mixed": "เพิ่มพร้อมมาร์กอัปของคุณ",
+  "expense_markup_own_in_use": "บริษัทยังไม่มีค่าเริ่มต้น จึงใช้มาร์กอัป :percent ของคุณเอง",
+  "use_for_everyone": "ใช้กับทุกคน"
 }

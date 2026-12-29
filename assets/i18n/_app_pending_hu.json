@@ -4947,5 +4947,12 @@
   "assistant_dictate_nothing": "Ez nem volt érthető. Próbálja újra a mikrofonnal.",
   "assistant_dictate_denied": "A diktálás nem engedélyezett az Invoice Ninja számára.",
   "assistant_dictate_off": "A diktálás ki van kapcsolva az eszköz billentyűzetbeállításaiban.",
-  "assistant_dictate_failed": "A diktálás most nem működik. Gépelni továbbra is tud."
+  "assistant_dictate_failed": "A diktálás most nem működik. Gépelni továbbra is tud.",
+  "minimum": "Minimum",
+  "minimum_markup": "Minimális felár",
+  "minimum_markup_help": "Ha a felár kevesebb a minimumnál, helyette a minimum adódik hozzá.",
+  "expense_markup_added_minimum": "Hozzáadva az Ön felárával: :before → :after",
+  "expense_markup_added_minimum_mixed": "Hozzáadva az Ön felárával.",
+  "expense_markup_own_in_use": "A cégnek még nincs alapértelmezett felára, ezért az Ön saját :percent felára érvényes.",
+  "use_for_everyone": "Használat mindenkinél"
 }

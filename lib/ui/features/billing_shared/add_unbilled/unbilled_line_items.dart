@@ -16,6 +16,7 @@ import 'package:admin/data/models/domain/time_entry.dart';
 import 'package:admin/data/models/value/date.dart';
 import 'package:admin/domain/billing/invoice_line_grouping.dart';
 import 'package:admin/domain/expense_invoice_line_item.dart';
+import 'package:admin/domain/expenses/expense_markup.dart';
 import 'package:admin/domain/expenses/expense_line_text.dart';
 import 'package:admin/domain/product_tax_categories.dart';
 import 'package:admin/domain/tasks/task_invoice_notes.dart';
@@ -566,7 +567,7 @@ int? _projectLabelledTaskFieldSlot(Company? company, String projectLabel) {
 }
 
 /// One expense as an invoice line; see [expenseInvoiceLineItem] for the
-/// money ([markupPercent], [precision]). The notes are [description] as it is
+/// money ([markup], [precision]). The notes are [description] as it is
 /// when there is one, blank included (the user typed it, or cleared it), else
 /// the public notes, else [suggested] ([suggestedExpenseLine]), else the
 /// expense's `#number`; a [heading] goes above them, as a task line's does
@@ -574,7 +575,7 @@ int? _projectLabelledTaskFieldSlot(Company? company, String projectLabel) {
 LineItem expenseToLineItem(
   Expense expense, {
   required bool invoiceInclusive,
-  Decimal? markupPercent,
+  ExpenseMarkup? markup,
   int precision = 2,
   String? heading,
   String? description,
@@ -601,7 +602,7 @@ LineItem expenseToLineItem(
   return expenseInvoiceLineItem(
     expense,
     invoiceInclusive: invoiceInclusive,
-    markupPercent: markupPercent,
+    markup: markup,
     precision: precision,
   ).copyWith(notes: notes);
 }
@@ -673,7 +674,7 @@ String _lineHeading(String heading) =>
 List<LineItem> expensesToLineItems(
   List<Expense> expenses, {
   required bool invoiceInclusive,
-  Decimal? markupPercent,
+  ExpenseMarkup? markup,
   int precision = 2,
   ExpenseLineGrouping grouping = ExpenseLineGrouping.perExpense,
 
@@ -695,7 +696,7 @@ List<LineItem> expensesToLineItems(
   LineItem line(Expense e, String? heading) => expenseToLineItem(
     e,
     invoiceInclusive: invoiceInclusive,
-    markupPercent: markupPercent,
+    markup: markup,
     precision: precision,
     heading: heading,
     description: descriptions[e.id],
@@ -872,7 +873,7 @@ List<LineItem> projectInvoiceLineItems({
   String unknownPersonLabel = 'Unknown user',
 
   /// The markup the expenses are billed at; see [expenseInvoiceLineItem].
-  Decimal? markupPercent,
+  ExpenseMarkup? markup,
 
   /// The invoice currency's decimal places, which a marked-up cost is
   /// rounded to.
@@ -906,7 +907,7 @@ List<LineItem> projectInvoiceLineItems({
           e,
     ],
     invoiceInclusive: invoiceInclusive,
-    markupPercent: markupPercent,
+    markup: markup,
     precision: precision,
     grouping: expenseGrouping,
     categoryNames: categoryNames,

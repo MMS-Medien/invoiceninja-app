@@ -10,6 +10,7 @@ import 'package:admin/domain/expenses/mileage.dart';
 import 'package:admin/l10n/localization.dart';
 import 'package:admin/app/design_tokens.dart';
 import 'package:admin/ui/core/widgets/copyable_value.dart';
+import 'package:admin/ui/core/widgets/ltr_value.dart';
 import 'package:admin/ui/core/widgets/searchable_dropdown_field.dart';
 import 'package:admin/ui/features/billing_shared/add_unbilled/expense_lines_choice.dart';
 import 'package:admin/ui/features/expenses/view_models/mileage_vehicles_controller.dart';
@@ -35,6 +36,7 @@ import 'package:admin/utils/formatting.dart';
 /// appears as a `context.tr('…')` reference in this file.
 const kExpenseSettingsSearchKeys = <String>[
   'default_markup',
+  'minimum_markup',
   'should_be_invoiced',
   'mark_paid',
   'default_expense_payment_type',
@@ -79,10 +81,12 @@ class ExpenseSettingsScreen extends StatelessWidget {
         final vm = ExpenseSettingsViewModel(
           repo: services.company,
           companyId: companyId,
+          sendNow: () => services.sync.drainOnce(companyId: companyId),
           userSettings: services.userSettings,
           useCommaAsDecimalPlace:
               formatter?.settings.useCommaAsDecimalPlace ?? false,
           formatMarkup: (m) => expenseMarkupInputText(m, formatter),
+          formatMinimum: (m) => minimumMarkupInputText(m, formatter),
           markupNotSavedMessage: context.tr('expense_markup_not_saved'),
         );
         unawaited(vm.load());
@@ -366,10 +370,10 @@ class _ExpenseSettingsBody extends StatelessWidget {
   }
 }
 
-/// "Billing expenses": the user's own default markup, which every way of
-/// putting an expense on an invoice starts from. Not the company's: a synced
-/// setting of this user's for this company (`ExpenseMarkupDefault`), saved
-/// with the page.
+/// "Billing expenses": the default markup and the least it adds, which every
+/// way of putting an expense on an invoice starts from. The company's, each
+/// once the server has it; until then the percent is the user's own, there is
+/// no minimum, and the note says whose it is (`ExpenseSettingsViewModel`).
 class _BillingExpensesSection extends StatelessWidget {
   const _BillingExpensesSection({required this.vm, required this.formatter});
 
@@ -378,21 +382,97 @@ class _BillingExpensesSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.inTheme;
-    final hint = TextStyle(color: tokens.ink3, fontSize: 13);
+    final hint = TextStyle(color: context.inTheme.ink3, fontSize: 13);
+    final own = vm.ownPercentInUse;
+    final percent = ExpenseMarkupField(
+      key: const ValueKey('default_markup'),
+      label: context.tr('default_markup'),
+      text: vm.markupText,
+      onChanged: vm.setMarkupText,
+      formatter: formatter,
+      width: 200,
+    );
+    final percentHelp = context.tr('default_markup_help');
+    final minimum = !vm.companyHasMinimum
+        ? null
+        : MinimumMarkupField(
+            key: const ValueKey('minimum_markup'),
+            label: context.tr('minimum_markup'),
+            text: vm.minimumText,
+            onChanged: vm.setMinimumText,
+            formatter: formatter,
+            width: 200,
+          );
+    final minimumHelp = context.tr('minimum_markup_help');
     return FormSection(
       title: context.tr('billing_expenses'),
       children: [
-        ExpenseMarkupField(
-          key: const ValueKey('default_markup'),
-          label: context.tr('default_markup'),
-          text: vm.markupText,
-          onChanged: vm.setMarkupText,
-          formatter: formatter,
-          width: 200,
+        if (vm.companyHasPercent && minimum != null) ...[
+          // One under the other where the card has no room for both.
+          Wrap(spacing: InSpacing.lg(context), children: [percent, minimum]),
+          Text('$percentHelp\n$minimumHelp', style: hint),
+        ] else ...[
+          percent,
+          Text(percentHelp, style: hint),
+          if (!vm.companyHasPercent)
+            ExpenseLinesNote(text: context.tr('default_markup_scope')),
+          if (minimum != null) ...[minimum, Text(minimumHelp, style: hint)],
+        ],
+        if (own != null)
+          _OwnMarkupNotice(
+            percent: expenseMarkupPercentText(own, formatter),
+            onShare: vm.useOwnPercentForEveryone,
+            onRemove: vm.removeOwnPercent,
+          ),
+      ],
+    );
+  }
+}
+
+/// Shown while the company has no default markup and this user bills with the
+/// one they set for themselves before it could have one: what they bill with,
+/// and the two ways out of it. Both are part of the page's draft.
+class _OwnMarkupNotice extends StatelessWidget {
+  const _OwnMarkupNotice({
+    required this.percent,
+    required this.onShare,
+    required this.onRemove,
+  });
+
+  final String percent;
+  final VoidCallback onShare;
+  final VoidCallback onRemove;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = OutlinedButton.styleFrom(minimumSize: const Size(64, 40));
+    return Column(
+      key: const ValueKey('own_markup_notice'),
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        ExpenseLinesNote(
+          text: context.tr('expense_markup_own_in_use', {
+            'percent': ltrValue(context, percent),
+          }),
         ),
-        Text(context.tr('default_markup_help'), style: hint),
-        ExpenseLinesNote(text: context.tr('default_markup_scope')),
+        const SizedBox(height: InSpacing.sm),
+        Wrap(
+          spacing: InSpacing.md(context),
+          runSpacing: InSpacing.sm,
+          children: [
+            OutlinedButton(
+              key: const ValueKey('own_markup_share'),
+              style: style,
+              onPressed: onShare,
+              child: Text(context.tr('use_for_everyone')),
+            ),
+            TextButton(
+              key: const ValueKey('own_markup_remove'),
+              onPressed: onRemove,
+              child: Text(context.tr('remove')),
+            ),
+          ],
+        ),
       ],
     );
   }

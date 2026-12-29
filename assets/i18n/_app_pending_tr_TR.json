@@ -5005,5 +5005,12 @@
   "assistant_dictate_nothing": "Anlaşılamadı. Yeniden denemek için mikrofonu kullanın.",
   "assistant_dictate_denied": "Invoice Ninja için dikteye izin verilmiyor.",
   "assistant_dictate_off": "Dikte, bu cihazın klavye ayarlarında kapalı.",
-  "assistant_dictate_failed": "Dikte şu anda çalışmıyor. Yazmaya devam edebilirsiniz."
+  "assistant_dictate_failed": "Dikte şu anda çalışmıyor. Yazmaya devam edebilirsiniz.",
+  "minimum": "Minimum",
+  "minimum_markup": "Minimum kâr payı",
+  "minimum_markup_help": "Kâr payı minimumun altındaysa onun yerine minimum eklenir.",
+  "expense_markup_added_minimum": "Kâr payınızla eklendi: :before → :after",
+  "expense_markup_added_minimum_mixed": "Kâr payınızla eklendi.",
+  "expense_markup_own_in_use": "Şirketin henüz varsayılan kâr payı yok, bu yüzden sizin :percent kâr payınız kullanılıyor.",
+  "use_for_everyone": "Herkes için kullan"
 }

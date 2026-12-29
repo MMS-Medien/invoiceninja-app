@@ -4911,5 +4911,12 @@
   "assistant_dictate_nothing": "Nie udało się tego zrozumieć. Użyj mikrofonu, aby spróbować ponownie.",
   "assistant_dictate_denied": "Dyktowanie nie jest dozwolone dla Invoice Ninja.",
   "assistant_dictate_off": "Dyktowanie jest wyłączone w ustawieniach klawiatury tego urządzenia.",
-  "assistant_dictate_failed": "Dyktowanie teraz nie działa. Nadal możesz pisać."
+  "assistant_dictate_failed": "Dyktowanie teraz nie działa. Nadal możesz pisać.",
+  "minimum": "Minimum",
+  "minimum_markup": "Minimalny narzut",
+  "minimum_markup_help": "Jeśli narzut jest niższy niż minimum, zamiast niego dodawane jest minimum.",
+  "expense_markup_added_minimum": "Dodano z twoim narzutem: :before → :after",
+  "expense_markup_added_minimum_mixed": "Dodano z twoim narzutem.",
+  "expense_markup_own_in_use": "Firma nie ma jeszcze domyślnego narzutu, więc używany jest twój własny narzut :percent.",
+  "use_for_everyone": "Użyj dla wszystkich"
 }

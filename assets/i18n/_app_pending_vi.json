@@ -4871,5 +4871,12 @@
   "assistant_dictate_nothing": "Không nghe rõ. Hãy dùng micrô để thử lại.",
   "assistant_dictate_denied": "Tính năng đọc chính tả không được phép dùng cho Invoice Ninja.",
   "assistant_dictate_off": "Tính năng đọc chính tả đang tắt trong cài đặt bàn phím của thiết bị này.",
-  "assistant_dictate_failed": "Tính năng đọc chính tả hiện không hoạt động. Bạn vẫn có thể gõ."
+  "assistant_dictate_failed": "Tính năng đọc chính tả hiện không hoạt động. Bạn vẫn có thể gõ.",
+  "minimum": "Tối thiểu",
+  "minimum_markup": "Mức tăng giá tối thiểu",
+  "minimum_markup_help": "Nếu mức tăng giá thấp hơn mức tối thiểu, mức tối thiểu sẽ được cộng thay thế.",
+  "expense_markup_added_minimum": "Đã thêm với mức tăng giá của bạn: :before → :after",
+  "expense_markup_added_minimum_mixed": "Đã thêm với mức tăng giá của bạn.",
+  "expense_markup_own_in_use": "Công ty chưa có mức tăng giá mặc định, nên mức tăng giá :percent của riêng bạn được sử dụng.",
+  "use_for_everyone": "Dùng cho mọi người"
 }

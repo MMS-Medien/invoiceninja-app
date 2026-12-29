@@ -5004,5 +5004,12 @@
   "assistant_dictate_nothing": "Didn't catch that. Use the microphone to try again.",
   "assistant_dictate_denied": "Dictation isn't allowed for Invoice Ninja.",
   "assistant_dictate_off": "Dictation is turned off in this device's keyboard settings.",
-  "assistant_dictate_failed": "Dictation isn't working right now. You can still type."
+  "assistant_dictate_failed": "Dictation isn't working right now. You can still type.",
+  "minimum": "Minimum",
+  "minimum_markup": "Minimum markup",
+  "minimum_markup_help": "If the markup is less than the minimum, the minimum is added instead.",
+  "expense_markup_added_minimum": "Added with your markup: :before → :after",
+  "expense_markup_added_minimum_mixed": "Added with your markup.",
+  "expense_markup_own_in_use": "The company has no default yet, so your own :percent markup is used.",
+  "use_for_everyone": "Use for everyone"
 }

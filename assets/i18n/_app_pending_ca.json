@@ -4918,5 +4918,12 @@
   "assistant_dictate_nothing": "No s'ha entès. Fes servir el micròfon per tornar-ho a provar.",
   "assistant_dictate_denied": "El dictat no està permès per a Invoice Ninja.",
   "assistant_dictate_off": "El dictat està desactivat a la configuració del teclat d'aquest dispositiu.",
-  "assistant_dictate_failed": "El dictat no funciona ara mateix. Encara pots escriure."
+  "assistant_dictate_failed": "El dictat no funciona ara mateix. Encara pots escriure.",
+  "minimum": "Mínim",
+  "minimum_markup": "Marge mínim",
+  "minimum_markup_help": "Si el marge és inferior al mínim, s'afegeix el mínim en lloc seu.",
+  "expense_markup_added_minimum": "Afegit amb el vostre marge: :before → :after",
+  "expense_markup_added_minimum_mixed": "Afegit amb el vostre marge.",
+  "expense_markup_own_in_use": "L'empresa encara no té cap valor predeterminat, així que s'utilitza el vostre marge del :percent.",
+  "use_for_everyone": "Utilitza per a tothom"
 }

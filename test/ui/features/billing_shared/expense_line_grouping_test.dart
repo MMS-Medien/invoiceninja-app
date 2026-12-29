@@ -8,6 +8,7 @@ import 'package:admin/data/models/domain/time_entry.dart';
 import 'package:admin/data/models/value/company_format_settings.dart';
 import 'package:admin/data/models/value/datetime_format.dart';
 import 'package:admin/domain/billing/invoice_line_grouping.dart';
+import 'package:admin/domain/expenses/expense_markup.dart';
 import 'package:admin/ui/features/billing_shared/add_unbilled/unbilled_line_items.dart';
 import 'package:admin/utils/formatting.dart';
 
@@ -186,11 +187,29 @@ void main() {
       }
     });
 
+    test('the minimum reaches every line, whatever the grouping', () {
+      for (final grouping in ExpenseLineGrouping.values) {
+        final lines = expensesToLineItems(
+          mixed,
+          invoiceInclusive: false,
+          markup: ExpenseMarkup(
+            percent: Decimal.fromInt(20),
+            minimum: Decimal.fromInt(3),
+          ),
+          grouping: grouping,
+        );
+        // 10 + 3, not + 2.
+        expect(lines.map((l) => l.cost).toSet(), {
+          Decimal.fromInt(13),
+        }, reason: '$grouping');
+      }
+    });
+
     test('markup reaches every line', () {
       final lines = expensesToLineItems(
         mixed,
         invoiceInclusive: false,
-        markupPercent: Decimal.fromInt(20),
+        markup: ExpenseMarkup(percent: Decimal.fromInt(20)),
         grouping: ExpenseLineGrouping.byCategory,
         categoryNames: categories,
       );
@@ -512,7 +531,7 @@ void main() {
         ],
         excludedExpenseIds: const {'e3'},
         invoiceInclusive: false,
-        markupPercent: Decimal.fromInt(50),
+        markup: ExpenseMarkup(percent: Decimal.fromInt(50)),
         expenseGrouping: ExpenseLineGrouping.byCategory,
         categoryNames: const {'c1': 'Alpha', 'c2': 'Beta'},
       );

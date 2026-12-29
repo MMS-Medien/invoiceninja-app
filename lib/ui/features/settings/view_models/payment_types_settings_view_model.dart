@@ -1,4 +1,4 @@
-import 'package:admin/data/models/domain/company_settings.dart';
+import 'package:admin/data/models/domain/company.dart';
 import 'package:admin/domain/payment_types.dart';
 import 'package:admin/ui/features/settings/view_models/plan_gated_settings_check.dart';
 import 'package:admin/ui/features/settings/view_models/settings_draft_view_model.dart';
@@ -25,7 +25,8 @@ class PaymentTypesSettingsViewModel extends SettingsDraftViewModel
   /// The hidden ids in order, then each renamed type's key and name, sorted:
   /// a cleared rename and an absent one read the same.
   @override
-  String planGatedFingerprint(CompanySettings settings) {
+  String planGatedFingerprint(Company company) {
+    final settings = company.settings;
     final hidden = encodeHiddenPaymentTypes(
       parseHiddenPaymentTypes(settings.hiddenPaymentTypes),
     );

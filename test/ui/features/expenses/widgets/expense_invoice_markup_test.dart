@@ -27,7 +27,7 @@ import 'package:admin/ui/features/projects/widgets/project_actions.dart';
 import '../../../../_localization_helper.dart';
 import '../../shell/_shell_test_helpers.dart';
 
-/// One-tap Invoice expense: no dialog, so it bills at the user's default
+/// One-tap Invoice expense: no dialog, so it bills at the default
 /// markup and says so, with a Remove that takes the markup back off; and it
 /// lays the expenses out as last chosen on this device. With no default it
 /// is what it always was.
@@ -48,7 +48,7 @@ Expense _expense(
 );
 
 /// JPY (no decimals) and USD, as `/api/v1/statics` has them.
-Future<void> _seedCurrencies(Services services) =>
+Future<void> _seedCurrencies(Services services, {num yenRate = 1}) =>
     services.statics.applyStatic(<String, dynamic>{
       'currencies': [
         {
@@ -71,7 +71,7 @@ Future<void> _seedCurrencies(Services services) =>
           'thousand_separator': ',',
           'decimal_separator': '.',
           'swap_currency_symbol': false,
-          'exchange_rate': 1,
+          'exchange_rate': yenRate,
         },
       ],
     });
@@ -81,6 +81,8 @@ void main() {
     WidgetTester tester,
     Future<void> Function(BuildContext context, Services services) onTap, {
     String? defaultMarkup,
+    Object? companyMinimum,
+    Object? companyPercent,
     String? rememberedLines,
     Map<String, Object?> companySettings = const {},
     Future<void> Function(ShellFixture fixture)? seed,
@@ -97,7 +99,11 @@ void main() {
           name: 'Co',
           isAdmin: true,
           isOwner: true,
-          settings: companySettings,
+          settings: {
+            ...companySettings,
+            'default_expense_markup': ?companyPercent,
+            'minimum_expense_markup': ?companyMinimum,
+          },
         ),
       ],
     );
@@ -110,8 +116,7 @@ void main() {
         updatedAt: const Value(0),
         extraJson: Value(
           jsonEncode({
-            if (defaultMarkup != null)
-              'flutter_expense_billing': {'markup': defaultMarkup},
+            'flutter_expense_billing': {'markup': ?defaultMarkup},
           }),
         ),
         tableColumnsJson: const Value('{}'),
@@ -379,47 +384,173 @@ void main() {
     await _dispose(tester);
   });
 
-  testWidgets('Invoice project bills its expenses at the default markup, '
-      'laid out as remembered, and offers Remove', (tester) async {
+  // Every user of the company bills at its percent, from the device's copy
+  // (this fixture has no server); a user's own is for while it has none.
+  for (final (company, own, percent, cost) in const [
+    (20, null, '20%', '494.4'),
+    ('20', '10', '20%', '494.4'),
+    (0, '10', '10%', '453.2'),
+    (null, '10', '10%', '453.2'),
+    (0, null, null, '412'),
+  ]) {
+    testWidgets('company percent $company and the user\'s own $own bill at '
+        '${percent ?? 'no markup'}', (tester) async {
+      final fixture = await pump(
+        tester,
+        invoiceOne,
+        companyPercent: company,
+        defaultMarkup: own,
+      );
+      expect(takeDraft(fixture).lineItems.single.cost, Decimal.parse(cost));
+      expect(
+        find.textContaining('Added with your ${percent ?? ''}'),
+        percent == null ? findsNothing : findsOneWidget,
+      );
+      await _dispose(tester);
+    });
+  }
+
+  testWidgets('a cheap expense gets the default minimum, a dear one the '
+      'percent, and the toast names no percent', (tester) async {
     final fixture = await pump(
       tester,
-      (context, services) => ProjectActions.invoiceProjects(
-        context,
-        services,
-        'co1',
-        [Project.fromApi(const ProjectApi(id: 'p1', name: 'Site'))],
-      ),
+      (context, _) => ExpenseActions.invoiceExpenses(context, [
+        _expense('e1', '4', '2026-12-03'),
+        _expense('e2', '412', '2026-12-04'),
+      ]),
       defaultMarkup: '10',
-      rememberedLines: 'by_date',
-      seed: (f) => f.db.expenseDao.upsert(
-        ExpensesCompanion.insert(
-          id: 'e1',
-          companyId: 'co1',
-          updatedAt: 1,
-          invoiceId: const Value(''),
-          projectId: const Value('p1'),
-          shouldBeInvoiced: const Value(true),
-          payload: jsonEncode({
-            'id': 'e1',
-            'project_id': 'p1',
-            'public_notes': 'Flight',
-            'should_be_invoiced': true,
-            'invoice_id': '',
-            'amount': 412,
-            'date': '2026-12-03',
-            'updated_at': 1,
-          }),
-        ),
-      ),
+      companyMinimum: '5',
+      companySettings: const {'currency_id': '1'},
+      seed: (f) => _seedCurrencies(f.services),
     );
-    final line = takeDraft(fixture).lineItems.single;
-    expect(line.expenseId, 'e1');
-    expect(line.cost, Decimal.parse('453.2'));
-    expect(line.notes, contains('project-header'));
-    expect(find.textContaining('Added with your 10% markup'), findsOneWidget);
+    final draft = takeDraft(fixture);
+    expect(draft.lineItems.map((l) => l.cost), [
+      Decimal.parse('9'),
+      Decimal.parse('453.2'),
+    ]);
+    expect(
+      find.text(r'Added with your markup: $416.00 → $462.20'),
+      findsOneWidget,
+    );
     expect(find.text('REMOVE'), findsOneWidget);
     await _dispose(tester);
   });
+
+  testWidgets('a minimum alone bills too, and Remove takes it off', (
+    tester,
+  ) async {
+    final fixture = await pump(tester, invoiceOne, companyMinimum: '5');
+    final draft = takeDraft(fixture);
+    expect(draft.lineItems.single.cost, Decimal.parse('417'));
+    final vm = InvoiceEditViewModel(
+      repo: fixture.services.invoices,
+      companyId: 'co1',
+      clientRequiredMessage: '',
+      crossClientLineItemsMessage: '',
+      partialInvalidMessage: '',
+      cloneFrom: draft,
+    );
+    addTearDown(vm.dispose);
+    ExpenseMarkupRemoval.bindEditor(draft, vm);
+    await tester.tap(find.text('REMOVE'));
+    await _settle(tester);
+    expect(vm.draft.lineItems.single.cost, Decimal.parse('412'));
+    await _dispose(tester);
+  });
+
+  testWidgets('a refund gets no minimum, and nothing is said', (tester) async {
+    final fixture = await pump(
+      tester,
+      (context, services) => ExpenseActions.dispatch(
+        context,
+        services,
+        'co1',
+        _expense('e1', '-20', '2026-12-03'),
+        ExpenseAction.invoiceExpense,
+      ),
+      companyMinimum: '5',
+    );
+    expect(takeDraft(fixture).lineItems.single.cost, Decimal.parse('-20'));
+    expect(find.textContaining('markup'), findsNothing);
+    expect(find.text('REMOVE'), findsNothing);
+    await _dispose(tester);
+  });
+
+  testWidgets('the minimum is converted to the client\'s currency', (
+    tester,
+  ) async {
+    // Kept in the company's dollars; the client is billed in yen.
+    final fixture = await pump(
+      tester,
+      (context, services) => ExpenseActions.dispatch(
+        context,
+        services,
+        'co1',
+        _expense('e1', '1000', '2026-12-03', clientId: 'c1'),
+        ExpenseAction.invoiceExpense,
+      ),
+      defaultMarkup: '10',
+      companyMinimum: '5',
+      companySettings: const {'currency_id': '1'},
+      seed: (f) async {
+        await _seedCurrencies(f.services, yenRate: 150);
+        await _seedInvoice(f, currencyId: '11');
+      },
+    );
+    // 5 × 150 = 750, over the 100 of 10%.
+    expect(takeDraft(fixture).lineItems.single.cost, Decimal.fromInt(1750));
+    await _dispose(tester);
+  });
+
+  for (final (minimum, cost, toast) in const [
+    (null, '453.2', 'Added with your 10% markup'),
+    ('50', '462', 'Added with your markup'),
+  ]) {
+    testWidgets('Invoice project bills its expenses at the default markup, '
+        'laid out as remembered, and offers Remove (minimum: $minimum)', (
+      tester,
+    ) async {
+      final fixture = await pump(
+        tester,
+        (context, services) => ProjectActions.invoiceProjects(
+          context,
+          services,
+          'co1',
+          [Project.fromApi(const ProjectApi(id: 'p1', name: 'Site'))],
+        ),
+        defaultMarkup: '10',
+        companyMinimum: minimum,
+        rememberedLines: 'by_date',
+        seed: (f) => f.db.expenseDao.upsert(
+          ExpensesCompanion.insert(
+            id: 'e1',
+            companyId: 'co1',
+            updatedAt: 1,
+            invoiceId: const Value(''),
+            projectId: const Value('p1'),
+            shouldBeInvoiced: const Value(true),
+            payload: jsonEncode({
+              'id': 'e1',
+              'project_id': 'p1',
+              'public_notes': 'Flight',
+              'should_be_invoiced': true,
+              'invoice_id': '',
+              'amount': 412,
+              'date': '2026-12-03',
+              'updated_at': 1,
+            }),
+          ),
+        ),
+      );
+      final line = takeDraft(fixture).lineItems.single;
+      expect(line.expenseId, 'e1');
+      expect(line.cost, Decimal.parse(cost));
+      expect(line.notes, contains('project-header'));
+      expect(find.textContaining(toast), findsOneWidget);
+      expect(find.text('REMOVE'), findsOneWidget);
+      await _dispose(tester);
+    });
+  }
 
   testWidgets('end to end: the real invoice editor takes the draft, and '
       'Remove takes the markup off its line', (tester) async {
@@ -661,7 +792,11 @@ Future<void> _dispose(WidgetTester tester) async {
 }
 
 /// Invoice INV-0143 for client c1, holding [withExpense]'s line when given.
-Future<void> _seedInvoice(ShellFixture f, {String? withExpense}) async {
+Future<void> _seedInvoice(
+  ShellFixture f, {
+  String? withExpense,
+  String? currencyId,
+}) async {
   await f.db.clientDao.upsertAll([
     ClientsCompanion.insert(
       id: 'c1',
@@ -670,7 +805,7 @@ Future<void> _seedInvoice(ShellFixture f, {String? withExpense}) async {
       payload: jsonEncode({
         'id': 'c1',
         'name': 'Acme',
-        'settings': <String, Object?>{},
+        'settings': <String, Object?>{'currency_id': ?currencyId},
       }),
       name: 'Acme',
       number: '',

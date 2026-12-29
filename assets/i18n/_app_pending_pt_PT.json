@@ -4910,5 +4910,12 @@
   "assistant_dictate_nothing": "Não foi possível perceber. Utilize o microfone para tentar novamente.",
   "assistant_dictate_denied": "O ditado não é permitido para o Invoice Ninja.",
   "assistant_dictate_off": "O ditado está desativado nas definições de teclado deste dispositivo.",
-  "assistant_dictate_failed": "O ditado não está a funcionar neste momento. Ainda pode escrever."
+  "assistant_dictate_failed": "O ditado não está a funcionar neste momento. Ainda pode escrever.",
+  "minimum": "Mínimo",
+  "minimum_markup": "Acréscimo mínimo",
+  "minimum_markup_help": "Se o acréscimo for inferior ao mínimo, é somado o mínimo em vez dele.",
+  "expense_markup_added_minimum": "Adicionado com o seu acréscimo: :before → :after",
+  "expense_markup_added_minimum_mixed": "Adicionado com o seu acréscimo.",
+  "expense_markup_own_in_use": "A empresa ainda não tem um acréscimo predefinido, por isso é usado o seu próprio acréscimo de :percent.",
+  "use_for_everyone": "Usar para todos"
 }

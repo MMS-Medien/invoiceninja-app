@@ -6,6 +6,7 @@ import 'package:admin/data/models/domain/billing/line_item.dart';
 import 'package:admin/data/models/domain/expense.dart';
 import 'package:admin/domain/billing/totals_calculator.dart';
 import 'package:admin/domain/expense_invoice_line_item.dart';
+import 'package:admin/domain/expenses/expense_markup.dart';
 
 void main() {
   // Run the produced line item through the invoice totals calculator with the
@@ -195,7 +196,7 @@ void main() {
       final item = expenseInvoiceLineItem(
         expense,
         invoiceInclusive: false,
-        markupPercent: d('10'),
+        markup: ExpenseMarkup(percent: d('10')),
       );
       expect(item.cost, d('110'));
       expect(item.taxRate1, d('10'));
@@ -216,7 +217,7 @@ void main() {
       final item = expenseInvoiceLineItem(
         expense,
         invoiceInclusive: true,
-        markupPercent: d('10'),
+        markup: ExpenseMarkup(percent: d('10')),
       );
       expect(item.cost, d('121'));
       expect(item.taxRate1, d('10'));
@@ -239,7 +240,7 @@ void main() {
       final item = expenseInvoiceLineItem(
         expense,
         invoiceInclusive: false,
-        markupPercent: d('25'),
+        markup: ExpenseMarkup(percent: d('25')),
       );
       expect(item.cost, d('150')); // 100 × 1.2 × 1.25
       expect(totals(item, inclusive: false).total, d('165'));
@@ -259,7 +260,7 @@ void main() {
         final item = expenseInvoiceLineItem(
           expense,
           invoiceInclusive: inclusive,
-          markupPercent: d('10'),
+          markup: ExpenseMarkup(percent: d('10')),
         );
         // Reconstructed against the unmarked-up net: 10 / 100.
         expect(item.taxRate1, d('10'));
@@ -289,7 +290,7 @@ void main() {
         expenseInvoiceLineItem(
           expense,
           invoiceInclusive: false,
-          markupPercent: Decimal.zero,
+          markup: ExpenseMarkup(percent: Decimal.zero),
         ),
         plain,
       );
@@ -297,7 +298,7 @@ void main() {
         expenseInvoiceLineItem(
           expense,
           invoiceInclusive: false,
-          markupPercent: d('-15'),
+          markup: ExpenseMarkup(percent: d('-15')),
         ),
         plain,
       );
@@ -308,13 +309,59 @@ void main() {
       LineItem at(int precision) => expenseInvoiceLineItem(
         expense,
         invoiceInclusive: false,
-        markupPercent: d('12.5'),
+        markup: ExpenseMarkup(percent: d('12.5')),
         precision: precision,
       );
       // 10.01 × 1.125 = 11.26125
       expect(at(2).cost, d('11.26'));
       expect(at(0).cost, d('11'));
       expect(at(3).cost, d('11.261'));
+    });
+
+    test('the minimum goes on the price the invoice takes: converted, net on '
+        'an exclusive invoice and gross on an inclusive one', () {
+      final markup = ExpenseMarkup(percent: d('10'), minimum: d('5'));
+      LineItem line(ExpenseApi api, {required bool inclusive}) =>
+          expenseInvoiceLineItem(
+            Expense.fromApi(api),
+            invoiceInclusive: inclusive,
+            markup: markup,
+          );
+      // 10 + the 5 minimum, over the 1 the percent would add.
+      const cheap = ExpenseApi(amount: '10', taxName1: 'GST', taxRate1: '10');
+      final net = line(cheap, inclusive: false);
+      expect(net.cost, d('15'));
+      expect(net.taxRate1, d('10'));
+      expect(totals(net, inclusive: false).total, d('16.5'));
+      // The gross, 11, and the minimum with its tax in it.
+      expect(line(cheap, inclusive: true).cost, d('16'));
+      // Converted first (10 × 1.2), then 5 of the invoice's currency.
+      expect(
+        line(
+          const ExpenseApi(
+            amount: '10',
+            invoiceCurrencyId: '2',
+            exchangeRate: '1.2',
+            foreignAmount: '12',
+          ),
+          inclusive: false,
+        ).cost,
+        d('17'),
+      );
+      // Dear enough for the percent to be more.
+      expect(
+        line(const ExpenseApi(amount: '80'), inclusive: false).cost,
+        d('88'),
+      );
+      // A refund and a free item get no minimum.
+      expect(
+        line(const ExpenseApi(amount: '0'), inclusive: false).cost,
+        d('0'),
+      );
+      expect(
+        line(const ExpenseApi(amount: '-20'), inclusive: false).cost,
+        d('-22'),
+      );
     });
   });
 

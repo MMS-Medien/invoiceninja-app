@@ -4909,5 +4909,12 @@
   "assistant_dictate_nothing": "Ei saanud aru. Proovi mikrofoniga uuesti.",
   "assistant_dictate_denied": "Dikteerimine pole Invoice Ninjale lubatud.",
   "assistant_dictate_off": "Dikteerimine on selle seadme klaviatuuriseadetes välja lülitatud.",
-  "assistant_dictate_failed": "Dikteerimine praegu ei tööta. Saad endiselt tippida."
+  "assistant_dictate_failed": "Dikteerimine praegu ei tööta. Saad endiselt tippida.",
+  "minimum": "Miinimum",
+  "minimum_markup": "Minimaalne juurdehindlus",
+  "minimum_markup_help": "Kui juurdehindlus on miinimumist väiksem, lisatakse selle asemel miinimum.",
+  "expense_markup_added_minimum": "Lisatud teie juurdehindlusega: :before → :after",
+  "expense_markup_added_minimum_mixed": "Lisatud teie juurdehindlusega.",
+  "expense_markup_own_in_use": "Ettevõttel pole veel vaikeväärtust, seega kasutatakse teie enda juurdehindlust :percent.",
+  "use_for_everyone": "Kasuta kõigi jaoks"
 }

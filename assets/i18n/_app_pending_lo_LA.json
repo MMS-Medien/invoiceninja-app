@@ -4996,5 +4996,12 @@
   "assistant_dictate_nothing": "ຟັງບໍ່ຊັດ. ໃຊ້ໄມໂຄຣໂຟນເພື່ອລອງໃໝ່.",
   "assistant_dictate_denied": "ການພິມດ້ວຍສຽງບໍ່ໄດ້ຮັບອະນຸຍາດສຳລັບ Invoice Ninja.",
   "assistant_dictate_off": "ການພິມດ້ວຍສຽງຖືກປິດໃນການຕັ້ງຄ່າແປ້ນພິມຂອງອຸປະກອນນີ້.",
-  "assistant_dictate_failed": "ການພິມດ້ວຍສຽງໃຊ້ບໍ່ໄດ້ໃນຕອນນີ້. ທ່ານຍັງສາມາດພິມໄດ້."
+  "assistant_dictate_failed": "ການພິມດ້ວຍສຽງໃຊ້ບໍ່ໄດ້ໃນຕອນນີ້. ທ່ານຍັງສາມາດພິມໄດ້.",
+  "minimum": "ຂັ້ນຕ່ຳ",
+  "minimum_markup": "ມາກອັບຂັ້ນຕ່ຳ",
+  "minimum_markup_help": "ຖ້າມາກອັບໜ້ອຍກວ່າຂັ້ນຕ່ຳ, ຈະເພີ່ມຈຳນວນຂັ້ນຕ່ຳແທນ.",
+  "expense_markup_added_minimum": "ເພີ່ມດ້ວຍມາກອັບຂອງທ່ານ: :before → :after",
+  "expense_markup_added_minimum_mixed": "ເພີ່ມດ້ວຍມາກອັບຂອງທ່ານ.",
+  "expense_markup_own_in_use": "ບໍລິສັດຍັງບໍ່ມີຄ່າເລີ່ມຕົ້ນ, ດັ່ງນັ້ນຈຶ່ງໃຊ້ມາກອັບ :percent ຂອງທ່ານເອງ.",
+  "use_for_everyone": "ໃຊ້ສຳລັບທຸກຄົນ"
 }

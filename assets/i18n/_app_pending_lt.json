@@ -4950,5 +4950,12 @@
   "assistant_dictate_nothing": "Nepavyko išgirsti. Bandykite dar kartą naudodami mikrofoną.",
   "assistant_dictate_denied": "Diktavimas neleidžiamas programai „Invoice Ninja“.",
   "assistant_dictate_off": "Diktavimas išjungtas šio įrenginio klaviatūros nustatymuose.",
-  "assistant_dictate_failed": "Diktavimas šiuo metu neveikia. Vis tiek galite rašyti."
+  "assistant_dictate_failed": "Diktavimas šiuo metu neveikia. Vis tiek galite rašyti.",
+  "minimum": "Minimumas",
+  "minimum_markup": "Minimalus antkainis",
+  "minimum_markup_help": "Jei antkainis mažesnis už minimumą, vietoj jo pridedamas minimumas.",
+  "expense_markup_added_minimum": "Pridėta su jūsų antkainiu: :before → :after",
+  "expense_markup_added_minimum_mixed": "Pridėta su jūsų antkainiu.",
+  "expense_markup_own_in_use": "Įmonė dar neturi numatytojo antkainio, todėl naudojamas jūsų :percent antkainis.",
+  "use_for_everyone": "Naudoti visiems"
 }

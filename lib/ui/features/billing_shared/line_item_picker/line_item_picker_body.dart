@@ -25,7 +25,9 @@ import 'package:admin/data/services/barcode_scanner.dart';
 import 'package:admin/domain/billing/invoice_line_grouping.dart';
 import 'package:admin/domain/date_placeholders.dart';
 import 'package:admin/domain/entity_state.dart';
+import 'package:admin/domain/expenses/expense_markup.dart';
 import 'package:admin/l10n/localization.dart';
+import 'package:admin/ui/core/adaptive.dart';
 import 'package:admin/ui/core/utils/haptics.dart';
 import 'package:admin/ui/core/widgets/back_dismissible_menu_anchor.dart';
 import 'package:admin/ui/core/widgets/notify.dart';
@@ -238,8 +240,11 @@ class _LineItemPickerBodyState extends State<LineItemPickerBody>
   ExpenseLineGrouping _expenseLines = ExpenseLineGrouping.perExpense;
 
   /// The markup the picked expenses are billed at, as typed: seeded from the
-  /// user's default (Expense Settings) and changeable for this bill only.
-  String _markupText = '';
+  /// default (Expense Settings) and changeable for this bill only.
+  ExpenseMarkupInput _markupInput = const ExpenseMarkupInput();
+
+  /// Whether the company has the minimum markup setting.
+  bool _offersMinimum = false;
 
   /// Set once the markup is typed, so a default that loads late doesn't
   /// overwrite it.
@@ -283,10 +288,7 @@ class _LineItemPickerBodyState extends State<LineItemPickerBody>
     if (_taskLines == TaskLineGrouping.byPerson) _loadPersonNames();
     _expenseLines = ExpenseLinesPref.read(services);
     if (_tabs.contains(_TabKind.expenses)) {
-      _loadMarkupDefault(services);
-      loadExpenseLineNames(services, widget.companyId).then((names) {
-        if (mounted) setState(() => _headingNames = names);
-      });
+      _loadExpenseDefaults(services);
     }
     _subscribeProducts(initial: true);
     context.read<BarcodeScanner?>()?.isSupported().then((ok) {
@@ -400,12 +402,28 @@ class _LineItemPickerBodyState extends State<LineItemPickerBody>
     }
   }
 
-  Future<void> _loadMarkupDefault(Services services) async {
-    final markup = await readExpenseMarkupDefault(services, widget.companyId);
-    if (!mounted || _markupTouched || markup == null) return;
-    setState(
-      () => _markupText = expenseMarkupInputText(markup, widget.formatter),
+  /// The headings' names and the default markup, its minimum in the
+  /// document's currency.
+  Future<void> _loadExpenseDefaults(Services services) async {
+    final billing = await ExpenseBillingContext.load(
+      services,
+      widget.companyId,
+      widget.clientId,
     );
+    if (!mounted) return;
+    setState(() {
+      _headingNames = (
+        categories: billing.categoryNames,
+        vendors: billing.vendorNames,
+      );
+      _offersMinimum = billing.offersMinimum;
+      if (_markupTouched) return;
+      _markupInput = ExpenseMarkupInput.of(
+        billing.defaultMarkup,
+        widget.formatter,
+        currencyId: billing.currencyId,
+      );
+    });
   }
 
   void _setExpenseLines(ExpenseLineGrouping grouping) {
@@ -414,16 +432,16 @@ class _LineItemPickerBodyState extends State<LineItemPickerBody>
     ExpenseLinesPref.write(context.read<Services>(), grouping);
   }
 
-  void _setMarkupText(String text) {
+  void _setMarkup(ExpenseMarkupInput input) {
     if (!mounted) return;
     setState(() {
-      _markupText = text;
+      _markupInput = input;
       _markupTouched = true;
     });
   }
 
   /// The typed markup; null while it is no valid one, which holds Add back.
-  Decimal? get _markup => expenseMarkupFromText(_markupText, widget.formatter);
+  ExpenseMarkup? get _markup => _markupInput.read(widget.formatter);
 
   List<Expense> get _pickedExpenses => [
     for (final e in _expenses)
@@ -891,7 +909,7 @@ class _LineItemPickerBodyState extends State<LineItemPickerBody>
       expensesToLineItems(
         _pickedExpenses,
         invoiceInclusive: widget.invoiceInclusive,
-        markupPercent: _markup ?? Decimal.zero,
+        markup: _markup,
         precision:
             widget.formatter?.precisionFor(
               clientCurrencyId: _client?.currencyId,
@@ -1063,13 +1081,16 @@ class _LineItemPickerBodyState extends State<LineItemPickerBody>
     // remaining slot is the list's available room — cap the ListView there
     // so it scrolls when content overflows and shrink-wraps when it doesn't.
     // The lines strips, while their records are picked, take their rows
-    // from the list too (the expense strip holds a 40 px field, and grows
-    // with the text scale).
+    // from the list too (the expense strip holds a 40 px field, on a second
+    // row with the minimum but on a phone, and grows with the text scale).
     final textScale = MediaQuery.textScalerOf(context).scale(1);
     final chromeHeight =
         300.0 +
         (_selTasks.isNotEmpty ? 48.0 * textScale : 0) +
-        (_selExpenses.isNotEmpty ? 56.0 * textScale : 0);
+        (_selExpenses.isNotEmpty
+            ? (_offersMinimum && !Breakpoints.isPhone(context) ? 100.0 : 56.0) *
+                  textScale
+            : 0);
     final maxListHeight = (maxHeight - chromeHeight).clamp(
       120.0,
       double.infinity,
@@ -1178,8 +1199,13 @@ class _LineItemPickerBodyState extends State<LineItemPickerBody>
                 vendorNames: _headingNames.vendors,
               ),
               onGroupingChanged: _setExpenseLines,
-              markupText: _markupText,
-              onMarkupChanged: _setMarkupText,
+              markup: _markupInput,
+              showMinimum: _offersMinimum,
+              onMarkupChanged: _setMarkup,
+              currencyId: widget.formatter?.currencyIdFor(
+                clientCurrencyId: _client?.currencyId,
+                groupCurrencyId: _group?.currencyId,
+              ),
               formatter: widget.formatter,
               linksExpenses: widget.linksExpenses,
             ),

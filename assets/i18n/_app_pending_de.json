@@ -4998,5 +4998,12 @@
   "assistant_dictate_nothing": "Das wurde nicht verstanden. Versuchen Sie es mit dem Mikrofon noch einmal.",
   "assistant_dictate_denied": "Diktieren ist für Invoice Ninja nicht erlaubt.",
   "assistant_dictate_off": "Die Diktierfunktion ist in den Tastatureinstellungen dieses Geräts ausgeschaltet.",
-  "assistant_dictate_failed": "Diktieren funktioniert gerade nicht. Sie können weiterhin tippen."
+  "assistant_dictate_failed": "Diktieren funktioniert gerade nicht. Sie können weiterhin tippen.",
+  "minimum": "Minimum",
+  "minimum_markup": "Mindestaufschlag",
+  "minimum_markup_help": "Ist der Aufschlag niedriger als das Minimum, wird stattdessen das Minimum hinzugerechnet.",
+  "expense_markup_added_minimum": "Mit Ihrem Aufschlag hinzugefügt: :before → :after",
+  "expense_markup_added_minimum_mixed": "Mit Ihrem Aufschlag hinzugefügt.",
+  "expense_markup_own_in_use": "Die Firma hat noch keinen Standardaufschlag, daher wird Ihr eigener Aufschlag von :percent verwendet.",
+  "use_for_everyone": "Für alle verwenden"
 }

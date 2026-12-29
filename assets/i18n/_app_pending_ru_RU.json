@@ -4996,5 +4996,12 @@
   "assistant_dictate_nothing": "Не удалось расслышать. Попробуйте ещё раз с помощью микрофона.",
   "assistant_dictate_denied": "Диктовка не разрешена для Invoice Ninja.",
   "assistant_dictate_off": "Диктовка выключена в настройках клавиатуры этого устройства.",
-  "assistant_dictate_failed": "Диктовка сейчас не работает. Вы по-прежнему можете печатать."
+  "assistant_dictate_failed": "Диктовка сейчас не работает. Вы по-прежнему можете печатать.",
+  "minimum": "Минимум",
+  "minimum_markup": "Минимальная наценка",
+  "minimum_markup_help": "Если наценка меньше минимума, вместо неё добавляется минимум.",
+  "expense_markup_added_minimum": "Добавлено с вашей наценкой: :before → :after",
+  "expense_markup_added_minimum_mixed": "Добавлено с вашей наценкой.",
+  "expense_markup_own_in_use": "У компании пока нет наценки по умолчанию, поэтому используется ваша наценка :percent.",
+  "use_for_everyone": "Использовать для всех"
 }

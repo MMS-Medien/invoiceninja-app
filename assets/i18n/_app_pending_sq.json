@@ -5004,5 +5004,12 @@
   "assistant_dictate_nothing": "Nuk u dëgjua mirë. Përdorni mikrofonin për të provuar sërish.",
   "assistant_dictate_denied": "Diktimi nuk lejohet për Invoice Ninja.",
   "assistant_dictate_off": "Diktimi është i çaktivizuar te cilësimet e tastierës së kësaj pajisjeje.",
-  "assistant_dictate_failed": "Diktimi nuk po funksionon tani. Mund të shkruani ende."
+  "assistant_dictate_failed": "Diktimi nuk po funksionon tani. Mund të shkruani ende.",
+  "minimum": "Minimumi",
+  "minimum_markup": "Shtesa minimale",
+  "minimum_markup_help": "Nëse shtesa është më e vogël se minimumi, në vend të saj shtohet minimumi.",
+  "expense_markup_added_minimum": "U shtua me shtesën tuaj: :before → :after",
+  "expense_markup_added_minimum_mixed": "U shtua me shtesën tuaj.",
+  "expense_markup_own_in_use": "Kompania nuk ka ende një shtesë të parazgjedhur, prandaj përdoret shtesa juaj prej :percent.",
+  "use_for_everyone": "Përdor për të gjithë"
 }

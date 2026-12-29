@@ -18,19 +18,26 @@ import '../shell/_shell_test_helpers.dart';
 
 /// The Add items sheet's Expense lines strip: shown while expenses are
 /// picked, with how they become lines (remembered on the device) and the
-/// markup they are billed at (from the user's default, changeable here).
+/// markup they are billed at (from the default, changeable here).
 void main() {
   Future<({ShellFixture fixture, Future<LineItemPickerResult?> result})>
   openPicker(
     WidgetTester tester, {
     String? defaultMarkup,
+    Object? companyMinimum,
     String? rememberedLines,
     Size size = const Size(1200, 900),
     Future<void> Function(ShellFixture fixture)? seed,
   }) async {
     final fixture = await buildFixture(
       companies: [
-        FakeCompany(id: 'co1', name: 'Co', isAdmin: true, isOwner: true),
+        FakeCompany(
+          id: 'co1',
+          name: 'Co',
+          isAdmin: true,
+          isOwner: true,
+          settings: {'minimum_expense_markup': ?companyMinimum},
+        ),
       ],
       online: true,
       httpClient: _server(),
@@ -49,8 +56,7 @@ void main() {
         updatedAt: const Value(0),
         extraJson: Value(
           jsonEncode({
-            if (defaultMarkup != null)
-              'flutter_expense_billing': {'markup': defaultMarkup},
+            'flutter_expense_billing': {'markup': ?defaultMarkup},
           }),
         ),
         tableColumnsJson: const Value('{}'),
@@ -196,12 +202,73 @@ void main() {
   });
 
   for (final size in const [Size(1200, 900), Size(390, 844)]) {
+    testWidgets('no minimum where the server has not sent the setting, '
+        '${size.width} wide', (tester) async {
+      await openPicker(tester, defaultMarkup: '10', size: size);
+      await pickBoth(tester);
+      if (size.width < 600) {
+        await tester.tap(find.byKey(const Key('expense_lines_button')));
+        await _settle(tester);
+      }
+      expect(find.byKey(const Key('expense_markup_field')), findsOneWidget);
+      expect(find.byKey(const Key('minimum_markup_field')), findsNothing);
+      expect(find.textContaining('inimum'), findsNothing);
+      if (size.width > 600) {
+        // One row, as without the setting it always was.
+        expect(tester.getSize(find.byType(ExpenseLinesStrip)).height, 56);
+      }
+      await _disposeTree(tester);
+    });
+  }
+
+  testWidgets('the minimum starts at the default, applies to the cheap '
+      'expense only, and can be changed for this bill', (tester) async {
+    for (final (typed, costs) in [
+      // 10% of 412 is over 5, of 38.20 under it.
+      (null, ['453.2', '43.2']),
+      ('50', ['462', '88.2']),
+      ('', ['453.2', '42.02']),
+    ]) {
+      final opened = await openPicker(
+        tester,
+        defaultMarkup: '10',
+        companyMinimum: '5',
+      );
+      await pickBoth(tester);
+      final field = find.byKey(const Key('minimum_markup_field'));
+      expect(tester.widget<TextField>(field).controller!.text, '5');
+      if (typed != null) {
+        await tester.enterText(field, 'abc');
+        await _settle(tester);
+        expect(
+          find.text('Invalid amount. Number/Decimal values only.'),
+          findsOneWidget,
+        );
+        expect(addButton(tester).onPressed, isNull);
+        await tester.enterText(field, typed);
+        await _settle(tester);
+      }
+      await tester.tap(find.text('Add'));
+      await _settle(tester);
+      expect((await opened.result)!.lineItems.map((l) => l.cost), [
+        for (final c in costs) Decimal.parse(c),
+      ], reason: '$typed');
+      await _disposeTree(tester);
+    }
+  });
+
+  for (final size in const [Size(1200, 900), Size(390, 844)]) {
     testWidgets('the strip fits at twice the text size, ${size.width} wide', (
       tester,
     ) async {
       tester.platformDispatcher.textScaleFactorTestValue = 2;
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-      await openPicker(tester, defaultMarkup: '10', size: size);
+      await openPicker(
+        tester,
+        defaultMarkup: '10',
+        companyMinimum: '5',
+        size: size,
+      );
       await pickBoth(tester);
       expect(find.byKey(const Key('expense_lines_button')), findsOneWidget);
       if (size.width < 600) {
@@ -300,7 +367,7 @@ void main() {
             expenseCount: 2,
             headingCountFor: (_) => 2,
             onGroupingChanged: (_) {},
-            markupText: '10',
+            markup: const ExpenseMarkupInput(percent: '10'),
             onMarkupChanged: (_) {},
           ),
         ),
@@ -332,7 +399,7 @@ void main() {
               expenseCount: 2,
               headingCountFor: (_) => 0,
               onGroupingChanged: (_) {},
-              markupText: '',
+              markup: const ExpenseMarkupInput(),
               onMarkupChanged: (_) {},
               linksExpenses: linksExpenses,
             ),
@@ -349,6 +416,35 @@ void main() {
       );
       await _disposeTree(tester);
     }
+  });
+
+  testWidgets('on a phone the control names the minimum, and a field left '
+      'invalid goes back without the other', (tester) async {
+    final opened = await openPicker(
+      tester,
+      defaultMarkup: '10',
+      companyMinimum: '5',
+      size: const Size(390, 844),
+    );
+    await pickBoth(tester);
+    expect(find.text('One per expense · +10% (≥ 5)'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('expense_lines_button')));
+    await _settle(tester);
+    await tester.enterText(find.byKey(const Key('expense_markup_field')), 'x');
+    await tester.enterText(find.byKey(const Key('minimum_markup_field')), '8');
+    await _settle(tester);
+    Navigator.of(
+      tester.element(find.byKey(const Key('expense_lines_done'))),
+    ).pop();
+    await _settle(tester);
+    expect(find.text('One per expense · +10% (≥ 8)'), findsOneWidget);
+    await tester.tap(find.text('Add'));
+    await _settle(tester);
+    expect((await opened.result)!.lineItems.map((l) => l.cost), [
+      Decimal.parse('453.2'),
+      Decimal.parse('46.2'),
+    ]);
+    await _disposeTree(tester);
   });
 
   testWidgets('on a phone one control opens a sheet with both choices', (

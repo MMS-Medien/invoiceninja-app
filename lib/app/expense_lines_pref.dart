@@ -2,7 +2,9 @@ import 'package:decimal/decimal.dart';
 
 import 'package:admin/app/services.dart';
 import 'package:admin/domain/billing/invoice_line_grouping.dart';
-import 'package:admin/domain/expenses/expense_markup_default.dart';
+import 'package:admin/domain/expenses/company_expense_markup.dart';
+import 'package:admin/domain/expenses/expense_markup.dart';
+import 'package:admin/utils/formatting.dart';
 
 /// `DevicePrefKeys.invoiceExpenseLines`: how expenses added to an invoice
 /// become lines, remembered from the last choice on this device, as
@@ -34,17 +36,47 @@ loadExpenseLineNames(Services services, String companyId) async {
   return (categories: categories, vendors: vendors);
 }
 
-/// The user's default expense markup for [companyId] (Expense Settings), or
-/// null for none. A failed read is none: billing must never stop for it.
-Future<Decimal?> readExpenseMarkupDefault(
+/// The default markup expenses are billed at, and whether the company has the
+/// minimum at all: without it (a server that hasn't sent the setting) no
+/// surface offers one.
+typedef ExpenseMarkupDefaults = ({ExpenseMarkup markup, bool offersMinimum});
+
+/// The default expense markup in [companyId], [ExpenseMarkup.none] without
+/// one: the company's percent, or the user's own while it has none
+/// ([defaultExpenseMarkupPercent]), and the company's minimum, already in the
+/// currency of the invoice, [invoiceCurrencyId]. Read from the device, so it
+/// is the same offline. A read that fails counts as none, each on its own:
+/// billing must never stop for it.
+Future<ExpenseMarkupDefaults> readExpenseMarkupDefaults(
   Services services,
-  String companyId,
-) async {
+  String companyId, {
+  required Formatter formatter,
+  required String invoiceCurrencyId,
+}) async {
+  Map<String, dynamic>? companySettings;
+  Map<String, dynamic>? userSettings;
   try {
-    return ExpenseMarkupDefault.fromSettings(
-      await services.userSettings.getSettings(companyId),
-    );
-  } catch (_) {
-    return null;
-  }
+    companySettings = (await services.company.get(companyId))?.rawSettings;
+  } catch (_) {}
+  try {
+    userSettings = await services.userSettings.getSettings(companyId);
+  } catch (_) {}
+  final minimum = CompanyExpenseMarkup.minimum.read(companySettings);
+  return (
+    markup: ExpenseMarkup(
+      percent: defaultExpenseMarkupPercent(
+        companySettings: companySettings,
+        userSettings: userSettings,
+      ),
+      minimum: minimum == Decimal.zero
+          ? null
+          : minimumMarkupIn(
+              minimum,
+              companyCurrencyId: formatter.settings.currencyId,
+              invoiceCurrencyId: invoiceCurrencyId,
+              currencies: formatter.currencies,
+            ),
+    ),
+    offersMinimum: CompanyExpenseMarkup.minimum.isSeen(companySettings),
+  );
 }

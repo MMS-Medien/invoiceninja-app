@@ -5003,5 +5003,12 @@
   "assistant_dictate_nothing": "Не се слушна добро. Обидете се повторно со микрофонот.",
   "assistant_dictate_denied": "Диктирањето не е дозволено за Invoice Ninja.",
   "assistant_dictate_off": "Диктирањето е исклучено во поставките за тастатура на овој уред.",
-  "assistant_dictate_failed": "Диктирањето моментално не работи. Сè уште можете да пишувате."
+  "assistant_dictate_failed": "Диктирањето моментално не работи. Сè уште можете да пишувате.",
+  "minimum": "Минимум",
+  "minimum_markup": "Минимална маржа",
+  "minimum_markup_help": "Ако маржата е помала од минимумот, наместо неа се додава минимумот.",
+  "expense_markup_added_minimum": "Додадено со вашата маржа: :before → :after",
+  "expense_markup_added_minimum_mixed": "Додадено со вашата маржа.",
+  "expense_markup_own_in_use": "Компанијата сè уште нема стандардна маржа, па се користи вашата маржа од :percent.",
+  "use_for_everyone": "Користи за сите"
 }

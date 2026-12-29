@@ -5005,5 +5005,12 @@
   "assistant_dictate_nothing": "Nebylo rozumět. Zkuste to znovu pomocí mikrofonu.",
   "assistant_dictate_denied": "Diktování není pro Invoice Ninja povoleno.",
   "assistant_dictate_off": "Diktování je v nastavení klávesnice tohoto zařízení vypnuté.",
-  "assistant_dictate_failed": "Diktování teď nefunguje. Stále můžete psát."
+  "assistant_dictate_failed": "Diktování teď nefunguje. Stále můžete psát.",
+  "minimum": "Minimum",
+  "minimum_markup": "Minimální přirážka",
+  "minimum_markup_help": "Pokud je přirážka nižší než minimum, přičte se místo ní minimum.",
+  "expense_markup_added_minimum": "Přidáno s vaší přirážkou: :before → :after",
+  "expense_markup_added_minimum_mixed": "Přidáno s vaší přirážkou.",
+  "expense_markup_own_in_use": "Firma zatím nemá výchozí přirážku, proto se používá vaše vlastní přirážka :percent.",
+  "use_for_everyone": "Použít pro všechny"
 }

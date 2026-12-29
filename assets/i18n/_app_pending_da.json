@@ -4914,5 +4914,12 @@
   "assistant_dictate_nothing": "Det blev ikke opfanget. Brug mikrofonen for at prøve igen.",
   "assistant_dictate_denied": "Diktering er ikke tilladt for Invoice Ninja.",
   "assistant_dictate_off": "Diktering er slået fra i enhedens tastaturindstillinger.",
-  "assistant_dictate_failed": "Diktering virker ikke lige nu. Du kan stadig skrive."
+  "assistant_dictate_failed": "Diktering virker ikke lige nu. Du kan stadig skrive.",
+  "minimum": "Minimum",
+  "minimum_markup": "Minimumsavance",
+  "minimum_markup_help": "Hvis avancen er mindre end minimum, lægges minimum til i stedet.",
+  "expense_markup_added_minimum": "Tilføjet med din avance: :before → :after",
+  "expense_markup_added_minimum_mixed": "Tilføjet med din avance.",
+  "expense_markup_own_in_use": "Firmaet har ingen standardavance endnu, så din egen avance på :percent bruges.",
+  "use_for_everyone": "Brug til alle"
 }

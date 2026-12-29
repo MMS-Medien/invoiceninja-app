@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:admin/ui/features/settings/widgets/global_hotkeys_section.dart';
+import 'package:admin/data/models/domain/company.dart';
 import 'package:admin/data/models/domain/enabled_modules.dart';
 import 'package:admin/l10n/localization.dart';
 import 'package:admin/ui/features/settings/settings_search_catalog.dart';
@@ -384,6 +385,46 @@ void main() {
 
     // Overview's Web App card renders only for a self-hosted owner or admin
     // on a server that is not white-labeled (`webAppDefaultSectionShown`).
+    test('Minimum markup only once the server has sent the setting', () {
+      final l10n = bundledLocalization();
+      bool offered(Company? company, String key) => searchSettings(
+        l10n.lookup(key),
+        l10n,
+        scope: SettingsSearchScope.from(
+          const AuthSession(
+            baseUrl: 'https://in.example.com',
+            isHosted: true,
+            accountId: 'a1',
+            companies: [
+              AuthCompany(
+                id: 'c1',
+                name: 'Acme',
+                displayName: 'Acme',
+                permissions: '',
+                isAdmin: true,
+                isOwner: true,
+                enabledModules: 32767,
+              ),
+            ],
+            currentCompanyId: 'c1',
+          ),
+          SettingsLevelController(),
+          company: company,
+          serverVersion: '99.0.0',
+        ),
+      ).any((h) => h.fieldKey == key);
+      const older = Company(id: 'c1');
+      const newer = Company(
+        id: 'c1',
+        rawSettings: {'minimum_expense_markup': 0},
+      );
+      expect(offered(newer, 'minimum_markup'), isTrue);
+      // Whatever the version says: only the key itself counts.
+      expect(offered(older, 'minimum_markup'), isFalse);
+      expect(offered(null, 'minimum_markup'), isFalse);
+      expect(offered(older, 'default_markup'), isTrue);
+    });
+
     test('Web App only where its card renders', () {
       final l10n = bundledLocalization();
       bool offered(SettingsSearchScope? scope) =>

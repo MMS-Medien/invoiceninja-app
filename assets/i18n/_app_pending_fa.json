@@ -5010,5 +5010,12 @@
   "assistant_dictate_nothing": "متوجه نشدم. برای تلاش دوباره از میکروفون استفاده کنید.",
   "assistant_dictate_denied": "دیکته برای Invoice Ninja مجاز نیست.",
   "assistant_dictate_off": "دیکته در تنظیمات صفحه‌کلید این دستگاه خاموش است.",
-  "assistant_dictate_failed": "دیکته در حال حاضر کار نمی‌کند. همچنان می‌توانید تایپ کنید."
+  "assistant_dictate_failed": "دیکته در حال حاضر کار نمی‌کند. همچنان می‌توانید تایپ کنید.",
+  "minimum": "حداقل",
+  "minimum_markup": "حداقل افزایش قیمت",
+  "minimum_markup_help": "اگر افزایش قیمت کمتر از حداقل باشد، به جای آن حداقل اضافه می‌شود.",
+  "expense_markup_added_minimum": "با افزایش قیمت شما اضافه شد: :before → :after",
+  "expense_markup_added_minimum_mixed": "با افزایش قیمت شما اضافه شد.",
+  "expense_markup_own_in_use": "شرکت هنوز مقدار پیش‌فرضی ندارد، بنابراین افزایش قیمت :percent خود شما استفاده می‌شود.",
+  "use_for_everyone": "استفاده برای همه"
 }

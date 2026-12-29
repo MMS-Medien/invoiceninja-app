@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:logging/logging.dart';
 
 import 'package:admin/data/models/domain/company.dart';
-import 'package:admin/data/models/domain/company_settings.dart';
 import 'package:admin/ui/features/settings/view_models/settings_draft_view_model.dart';
 
 final _log = Logger('PlanGatedSettingsCheck');
@@ -47,8 +46,8 @@ mixin PlanGatedSettingsCheck on SettingsDraftViewModel {
   Future<void> Function()? get sendNow;
 
   /// A comparable form of the plan-gated settings this page edits — equal for
-  /// two blobs that mean the same.
-  String planGatedFingerprint(CompanySettings settings);
+  /// two companies whose settings mean the same.
+  String planGatedFingerprint(Company company);
 
   bool _droppedByPlan = false;
 
@@ -58,8 +57,8 @@ mixin PlanGatedSettingsCheck on SettingsDraftViewModel {
   @override
   Future<Company> performSave(Company draft) async {
     _droppedByPlan = false;
-    final baseline = initialValue?.settings ?? const CompanySettings();
-    final sent = planGatedFingerprint(draft.settings);
+    final baseline = initialValue ?? const Company();
+    final sent = planGatedFingerprint(draft);
     final changed = planGatedFingerprint(baseline) != sent;
     final saved = await super.performSave(draft);
     final send = sendNow;
@@ -72,7 +71,7 @@ mixin PlanGatedSettingsCheck on SettingsDraftViewModel {
       }
       if (await repo.hasUnacceptedEdit(companyId)) return saved;
       final stored = await repo.get(companyId);
-      if (stored == null || planGatedFingerprint(stored.settings) == sent) {
+      if (stored == null || planGatedFingerprint(stored) == sent) {
         return saved;
       }
       _log.info('The server dropped a plan-gated setting from $companyId');

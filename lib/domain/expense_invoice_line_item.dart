@@ -2,6 +2,7 @@ import 'package:decimal/decimal.dart';
 
 import 'package:admin/data/models/domain/billing/line_item.dart';
 import 'package:admin/data/models/domain/expense.dart';
+import 'package:admin/domain/expenses/expense_markup.dart';
 import 'package:admin/domain/product_tax_categories.dart';
 import 'package:admin/utils/formatting.dart';
 
@@ -38,13 +39,14 @@ import 'package:admin/utils/formatting.dart';
 /// does for "Invoice expense" — the line then shows them under the company's
 /// `product1..4` labels, an expense line being a product row.
 ///
-/// [markupPercent] is the markup the user bills expenses at: the `cost` is
-/// `base × fx × (1 + markup / 100)`, on whichever base the invoice's tax mode
-/// takes (gross or net). The tax rates are left as they are, so the tax
+/// [markup] is the markup the user bills expenses at: the `cost` is
+/// `base × fx` plus the higher of the markup's percent of it and its minimum
+/// ([ExpenseMarkup.priceOf]), on whichever base the invoice's tax mode takes
+/// (gross or net). The tax rates are left as they are, so the tax
 /// scales with the marked-up price — tax is charged on the full billed
 /// price. A by-amount tax's rate is still reconstructed against the expense's
 /// own (unmarked-up) net, which is what keeps it the same *rate*: the line
-/// then totals the marked-up gross. A zero or negative markup changes
+/// then totals the marked-up gross. No markup, or a negative one, changes
 /// nothing, so the line is exactly what it is without one.
 ///
 /// A marked-up cost is rounded to [precision], the invoice currency's
@@ -55,7 +57,7 @@ import 'package:admin/utils/formatting.dart';
 LineItem expenseInvoiceLineItem(
   Expense expense, {
   required bool invoiceInclusive,
-  Decimal? markupPercent,
+  ExpenseMarkup? markup,
   int precision = 2,
 }) {
   final hasConversion =
@@ -63,10 +65,10 @@ LineItem expenseInvoiceLineItem(
       expense.foreignAmount > Decimal.zero;
   final fx = hasConversion ? expense.effectiveExchangeRate : Decimal.one;
   final base = invoiceInclusive ? expense.grossAmount : expense.netAmount;
-  final markup = markupPercent ?? Decimal.zero;
-  final cost = markup > Decimal.zero
-      ? (base * fx * (Decimal.one + _percent(markup))).round(scale: precision)
-      : base * fx;
+  final cost = (markup ?? ExpenseMarkup.none).priceOf(
+    base * fx,
+    precision: precision,
+  );
   final item = emptyLineItem().copyWith(
     expenseId: expense.id,
     // Physical Goods, as React's expense line is — and what the server gives
@@ -103,9 +105,6 @@ LineItem expenseInvoiceLineItem(
     taxRate3: rateFor(expense.taxRate3, expense.taxAmount3),
   );
 }
-
-Decimal _percent(Decimal value) =>
-    (value / Decimal.fromInt(100)).toDecimal(scaleOnInfinitePrecision: 10);
 
 /// The largest expense markup, in percent, [parseExpenseMarkupPercent] takes.
 final Decimal kMaxExpenseMarkupPercent = Decimal.fromInt(1000);

@@ -14,6 +14,7 @@ import 'package:admin/data/models/domain/enabled_modules.dart';
 import 'package:admin/data/repositories/auth/auth_session.dart';
 import 'package:admin/domain/assistant/assistant_availability.dart';
 import 'package:admin/domain/companion_apps.dart';
+import 'package:admin/domain/expenses/company_expense_markup.dart';
 import 'package:admin/domain/file_name_pattern.dart';
 import 'package:admin/domain/terminal/terminal_eligibility.dart';
 import 'package:admin/domain/web_app_default.dart';
@@ -740,6 +741,9 @@ bool _documentsPublicByDefaultShown(SettingsSearchScope? scope) =>
 bool _mailWebhooksShown(SettingsSearchScope? scope) =>
     scope?.supportsMailWebhooks ?? true;
 
+bool _minimumMarkupShown(SettingsSearchScope? scope) =>
+    scope?.hasMinimumMarkup ?? true;
+
 bool _optionalQuoteItemsShown(SettingsSearchScope? scope) =>
     scope?.supportsOptionalQuoteItems ?? true;
 
@@ -953,7 +957,13 @@ const kSettingsSearchCatalog = <String, List<SettingsSearchTab>>{
     ),
   ],
   'tags': [SettingsSearchTab('', kTagsSearchKeys)],
-  'expense_settings': [SettingsSearchTab('', kExpenseSettingsSearchKeys)],
+  'expense_settings': [
+    SettingsSearchTab(
+      '',
+      kExpenseSettingsSearchKeys,
+      keyGates: {'minimum_markup': _minimumMarkupShown},
+    ),
+  ],
   // With only Quotes on, the shell renders the Quotes body at the bare path
   // and `/quotes` resolves to that same single page.
   'workflow_settings': [
@@ -1549,6 +1559,7 @@ class SettingsSearchScope {
     this.showsChromeExtension = true,
     this.supportsDocumentsPublicByDefault = true,
     this.supportsOptionalQuoteItems = true,
+    this.hasMinimumMarkup = true,
     this.supportsMailWebhooks = true,
     this.supportsDefaultTaskDescriptionOverride = true,
     this.supportsFileNamePatterns = true,
@@ -1602,6 +1613,10 @@ class SettingsSearchScope {
       supportsOptionalQuoteItems: optionalQuoteItemsSettingSupported(
         company,
         serverVersion: serverVersion,
+      ),
+      // As Expense Settings shows the field; null (not loaded yet) hides it.
+      hasMinimumMarkup: CompanyExpenseMarkup.minimum.isSeen(
+        company?.rawSettings,
       ),
       supportsDefaultTaskDescriptionOverride:
           defaultTaskDescriptionOverrideSupportedOn(
@@ -1705,6 +1720,10 @@ class SettingsSearchScope {
   /// Whether Workflow Settings → Quotes shows "Optional items on quotes"
   /// (`optionalQuoteItemsSettingSupported`).
   final bool supportsOptionalQuoteItems;
+
+  /// Whether the server has the company's minimum markup, the one case
+  /// Expense Settings shows it (`CompanyExpenseMarkup.isSeen`).
+  final bool hasMinimumMarkup;
 
   /// Email Settings shows the Webhook Signing Key fields
   /// ([ServerFeatures.mailWebhooks]).

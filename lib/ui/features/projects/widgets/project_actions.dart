@@ -1,9 +1,7 @@
-import 'package:decimal/decimal.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:uuid/uuid.dart';
 
-import 'package:admin/app/expense_lines_pref.dart';
 import 'package:admin/app/router.dart';
 import 'package:admin/app/services.dart';
 import 'package:admin/app/task_lines_pref.dart';
@@ -14,6 +12,7 @@ import 'package:admin/data/models/domain/project.dart';
 import 'package:admin/domain/billing/invoice_line_grouping.dart';
 import 'package:admin/data/models/domain/task.dart';
 import 'package:admin/domain/entity_type.dart';
+import 'package:admin/domain/expenses/expense_markup.dart';
 import 'package:admin/domain/quick_create.dart';
 import 'package:admin/domain/run_template.dart';
 import 'package:admin/l10n/localization.dart';
@@ -499,7 +498,6 @@ class ProjectActions {
           invoiceInclusive: inclusive,
           labels: labels,
           expenseLabels: expenseLabels,
-          markup: await readExpenseMarkupDefault(services, companyId),
         );
         if (!context.mounted) return;
         if (built.lines.isEmpty) {
@@ -615,7 +613,6 @@ class ProjectActions {
     required bool invoiceInclusive,
     required TaskNoteLabels labels,
     required ExpenseLineLabels expenseLabels,
-    Decimal? markup,
     InvoiceAppendContext existing = InvoiceAppendContext.empty,
   }) async {
     final company = await services.company.get(companyId);
@@ -655,7 +652,7 @@ class ProjectActions {
         companyId,
         project.id,
       );
-      List<LineItem> lines(Decimal? markupPercent) => projectInvoiceLineItems(
+      List<LineItem> lines(ExpenseMarkup markup) => projectInvoiceLineItems(
         tasks: tasks,
         expenses: expenses,
         invoiceInclusive: invoiceInclusive,
@@ -675,7 +672,7 @@ class ProjectActions {
         noProjectLabel: labels.noProject,
         unassignedLabel: labels.unassigned,
         unknownPersonLabel: labels.unknownPerson,
-        markupPercent: markupPercent,
+        markup: markup,
         precision: billing.precision,
         expenseGrouping: billing.grouping,
         categoryNames: billing.categoryNames,
@@ -686,22 +683,21 @@ class ProjectActions {
         unnamedVendorLabel: expenseLabels.unnamedVendor,
         noDateLabel: expenseLabels.noDate,
       );
-      final made = lines(markup);
+      final made = lines(billing.defaultMarkup);
       out.addAll(made);
-      plain.addAll(lines(null));
+      plain.addAll(lines(ExpenseMarkup.none));
       final ids = {for (final l in made) l.expenseId};
       billed.addAll(expenses.where((e) => ids.contains(e.id)));
     }
     return _ProjectLines(
       lines: out,
       plain: plain,
-      markup: markup,
       billing: billing,
       mixedCurrencies: expensesInMixedCurrencies(billed),
     );
   }
 
-  /// A new invoice of [built]'s lines, saying so when the user's default
+  /// A new invoice of [built]'s lines, saying so when the default
   /// markup went on its expense lines, with Remove (as Invoice expense).
   static void _goNewInvoice(
     BuildContext context,
@@ -711,7 +707,7 @@ class ProjectActions {
   ) {
     final removal = ExpenseMarkupNotice.attach(
       draft: draft,
-      markup: built.markup,
+      markup: built.billing.defaultMarkup,
       marked: built.lines,
       plain: built.plain,
     );
@@ -719,7 +715,7 @@ class ProjectActions {
     if (removal != null) {
       notice.show(
         removal: removal,
-        markup: built.markup!,
+        markup: built.billing.defaultMarkup,
         billing: built.billing,
         marked: built.lines,
         plain: built.plain,
@@ -758,7 +754,6 @@ class ProjectActions {
       invoiceInclusive: inclusive,
       labels: labels,
       expenseLabels: expenseLabels,
-      markup: await readExpenseMarkupDefault(services, companyId),
     );
     if (!context.mounted) return;
     if (built.lines.isEmpty) {
@@ -834,7 +829,6 @@ class ProjectActions {
       invoiceInclusive: target.usesInclusiveTaxes,
       labels: labels,
       expenseLabels: expenseLabels,
-      markup: await readExpenseMarkupDefault(services, companyId),
       existing: existing,
     );
     if (!context.mounted) return;
@@ -863,7 +857,7 @@ class ProjectActions {
     );
     final removal = ExpenseMarkupNotice.attach(
       draft: draft,
-      markup: built.markup,
+      markup: built.billing.defaultMarkup,
       marked: built.lines,
       plain: built.plain,
     );
@@ -881,7 +875,7 @@ class ProjectActions {
         if (removal != null) {
           notice.show(
             removal: removal,
-            markup: built.markup!,
+            markup: built.billing.defaultMarkup,
             billing: built.billing,
             marked: built.lines,
             plain: built.plain,
@@ -933,7 +927,6 @@ class _ProjectLines {
   const _ProjectLines({
     required this.lines,
     required this.plain,
-    required this.markup,
     required this.billing,
     this.mixedCurrencies = false,
   });
@@ -943,6 +936,5 @@ class _ProjectLines {
   final bool mixedCurrencies;
   final List<LineItem> lines;
   final List<LineItem> plain;
-  final Decimal? markup;
   final ExpenseBillingContext billing;
 }

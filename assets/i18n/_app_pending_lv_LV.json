@@ -5008,5 +5008,12 @@
   "assistant_dictate_nothing": "Neizdevās saklausīt. Mēģiniet vēlreiz ar mikrofonu.",
   "assistant_dictate_denied": "Diktēšana nav atļauta lietotnei Invoice Ninja.",
   "assistant_dictate_off": "Diktēšana ir izslēgta šīs ierīces tastatūras iestatījumos.",
-  "assistant_dictate_failed": "Diktēšana pašlaik nedarbojas. Jūs joprojām varat rakstīt."
+  "assistant_dictate_failed": "Diktēšana pašlaik nedarbojas. Jūs joprojām varat rakstīt.",
+  "minimum": "Minimums",
+  "minimum_markup": "Minimālais uzcenojums",
+  "minimum_markup_help": "Ja uzcenojums ir mazāks par minimumu, tā vietā tiek pieskaitīts minimums.",
+  "expense_markup_added_minimum": "Pievienots ar jūsu uzcenojumu: :before → :after",
+  "expense_markup_added_minimum_mixed": "Pievienots ar jūsu uzcenojumu.",
+  "expense_markup_own_in_use": "Uzņēmumam vēl nav noklusējuma uzcenojuma, tāpēc tiek izmantots jūsu :percent uzcenojums.",
+  "use_for_everyone": "Izmantot visiem"
 }
