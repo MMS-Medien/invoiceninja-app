@@ -26,6 +26,7 @@ import 'package:admin/app/design_tokens.dart';
 import 'package:admin/app/entity_links.dart';
 import 'package:admin/app/router.dart';
 import 'package:admin/app/env.dart';
+import 'package:admin/app/money_brief_controller.dart';
 import 'package:admin/app/review_prompt_controller.dart';
 import 'package:admin/app/services.dart';
 import 'package:admin/app/shortcuts/key_binding.dart';
@@ -992,8 +993,22 @@ class _CommandPaletteState extends State<_CommandPalette> {
     if (words.isEmpty) return const [];
     final l10n = Localization.of(context);
     if (l10n == null) return const [];
-    final company = context.read<Services>().auth.session.value?.currentCompany;
+    final session = context.read<Services>().auth.session.value;
+    final company = session?.currentCompany;
     return [
+      // The daily money brief, which has no place in the side menu
+      // (docs/money-brief.md).
+      if (MoneyBriefController.mayOpen(session) &&
+          fieldsMatchEveryWord(words, [
+            l10n.lookup('money_brief'),
+            l10n.lookup('daily_money_brief'),
+          ]))
+        SearchResult(
+          group: kReportsSearchGroup,
+          name: l10n.lookup('money_brief'),
+          id: '',
+          path: kMoneyBriefRoute,
+        ),
       for (final definition in reportsInGalleryOrder(availableReports(company)))
         if (fieldsMatchEveryWord(words, [l10n.lookup(definition.labelKey)]))
           SearchResult(

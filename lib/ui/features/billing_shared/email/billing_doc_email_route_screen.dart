@@ -32,6 +32,7 @@ class BillingDocEmailRouteScreen extends StatefulWidget {
     required this.type,
     required this.id,
     this.initialTemplate,
+    this.closeTo,
   });
 
   final BillingDocType type;
@@ -39,6 +40,9 @@ class BillingDocEmailRouteScreen extends StatefulWidget {
 
   /// `?template=` — see [BillingDocEmailScreen.initialTemplate].
   final String? initialTemplate;
+
+  /// See [BillingDocEmailScreen.closeTo].
+  final String? closeTo;
 
   @override
   State<BillingDocEmailRouteScreen> createState() =>
@@ -178,6 +182,7 @@ class _BillingDocEmailRouteScreenState
     pdfFetcher: pdfFetcher,
     pdfRevision: pdfRevision,
     initialTemplate: widget.initialTemplate,
+    closeTo: widget.closeTo,
     // Its words need the company's date format.
     draftDate: _formatter == null ? null : draftDate,
     onUseToday: onUseToday,

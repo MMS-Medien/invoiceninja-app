@@ -19,6 +19,7 @@ import 'package:admin/domain/expense_invoice_line_item.dart';
 import 'package:admin/domain/expenses/expense_markup.dart';
 import 'package:admin/domain/expenses/expense_line_text.dart';
 import 'package:admin/domain/product_tax_categories.dart';
+import 'package:admin/domain/tasks/billable_hours.dart';
 import 'package:admin/domain/tasks/task_invoice_notes.dart';
 import 'package:admin/domain/tasks/task_rate.dart';
 import 'package:admin/domain/tasks/task_schedule.dart';
@@ -100,13 +101,10 @@ Decimal taskBillableHours(Task task, {DateTime? now}) {
         e.start != null &&
         !isTimeEntryBooking(e, now: at, dueDate: task.dueDate),
   );
-  if (logged || seconds > 0) return _hours(seconds);
-  if (task.estimatedSeconds > 0) return _hours(task.estimatedSeconds);
+  if (logged || seconds > 0) return billableHoursOf(seconds);
+  if (task.estimatedSeconds > 0) return billableHoursOf(task.estimatedSeconds);
   return Decimal.one;
 }
-
-Decimal _hours(int seconds) =>
-    Decimal.parse((seconds / 3600).toStringAsFixed(3));
 
 LineItem taskToLineItem(
   Task task, {
@@ -529,7 +527,7 @@ List<_TaskSlice> _daySlices(Task task, DateTime now) {
     for (final MapEntry(key: day, value: entries) in byDay.entries)
       // A day whose time rounds to no hours (a stray second) is no line: it
       // would print 0.000 at 0.00; the task's last day keeps its total.
-      if (_hours(
+      if (billableHoursOf(
             task.copyWith(timeLog: entries).billableDuration(now).inSeconds,
           ) >
           Decimal.zero)

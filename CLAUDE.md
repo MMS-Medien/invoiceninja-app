@@ -532,6 +532,7 @@ Panels are ordered and hidden per user — `DashboardKind.panelKinds` is the reg
 - **Panel internals** (synced arrangement, band placement, re-read before acting, Outstanding windows, refetch on outbox drain, `DashboardRecordRow`, no `LayoutBuilder` under `IntrinsicHeight`, the task-calendar panel, per-entry load, the Invoices / Quotes strips, Most recent ties, Hide empty panels) → `docs/dashboard-panels.md`
 - **Unknown is not zero (`ValueSectionState`): placeholder, dash + Retry, or the value.** → `docs/dashboard-panels.md`
 - **The narrow `+` is a FAB opening a create sheet on the root navigator; the wide bar draws the same creates as buttons; `quickCreateEntities` gates both — create route, module (payments ride the invoices bit), `create_<entity>` (transactions are `bank_transaction`).** → `docs/dashboard-panels.md`
+- **The money brief (`/brief`) shows a figure only when the device can be sure of it, never adds two currencies, calls a client reminded only once the reminder has gone, and keeps its order while it is on screen; its message goes only for something new.** → `docs/money-brief.md`
 
 ## Detail screens
 

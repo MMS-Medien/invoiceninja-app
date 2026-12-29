@@ -435,6 +435,29 @@ class InvoiceDao extends BaseEntityDao<$InvoicesTable, InvoiceRow>
     ),
   );
 
+  /// Unpaid invoices with a date to pay by, the soonest first, archived ones
+  /// included: they are still owed. [limit] of them.
+  Future<List<InvoiceRow>> owedByDue({
+    required String companyId,
+    required int limit,
+  }) =>
+      (select(invoices)
+            ..where(
+              (e) =>
+                  e.companyId.equals(companyId) &
+                  e.isDeleted.equals(false) &
+                  _unpaid &
+                  (e.dueDate.equals('') & e.partialDueDate.equals('')).not(),
+            )
+            ..orderBy([(_) => OrderingTerm(expression: _firstDue)])
+            ..limit(limit))
+          .get();
+
+  static const _firstDue = CustomExpression<String>(
+    "MIN(COALESCE(NULLIF(partial_due_date, ''), due_date), "
+    "COALESCE(NULLIF(due_date, ''), partial_due_date))",
+  );
+
   /// Drafts begun before [createdBefore] (epoch seconds).
   Future<RecordSums> sumDrafts({
     required String companyId,

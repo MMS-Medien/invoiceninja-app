@@ -20,11 +20,13 @@ class LandedMutation {
     this.companyId = '',
     this.entityId = '',
     this.taskSession,
+    this.emailTemplate = '',
   });
 
   /// Built from an outbox row's columns. [payload] is decoded only for a
   /// `create` / `update`, the two kinds whose save query (`__save_query`) can
-  /// carry an action — a "mark paid" or "mark sent" on the edit screen.
+  /// carry an action — a "mark paid" or "mark sent" on the edit screen — and
+  /// for an email's template.
   factory LandedMutation.fromRow({
     required String entityType,
     required String mutationKind,
@@ -55,6 +57,14 @@ class LandedMutation {
         // An unreadable payload carries no save query.
       }
     }
+    var template = '';
+    if (mutationKind == MutationKind.emailEntity.wireName) {
+      try {
+        if (jsonDecode(payload) case {'template': final String t}) template = t;
+      } on FormatException {
+        // Sent, but not known as what.
+      }
+    }
     return LandedMutation(
       entityType: entityType,
       mutationKind: mutationKind,
@@ -67,6 +77,7 @@ class LandedMutation {
       companyId: companyId,
       entityId: entityId,
       taskSession: session,
+      emailTemplate: template,
     );
   }
 
@@ -101,6 +112,10 @@ class LandedMutation {
   /// it — null for any other row, and for a task left with a timer running.
   /// What tells a timer stop from any other task save (`classifyReviewWin`).
   final LandedTaskSession? taskSession;
+
+  /// The template an email went out on, blank for any other row — how the
+  /// money brief knows a reminder from the invoice's first email.
+  final String emailTemplate;
 
   /// [mutationKind] as a [MutationKind]; null for a wire name this build
   /// doesn't know. Not `MutationKind.tryParse`, which answers only the core

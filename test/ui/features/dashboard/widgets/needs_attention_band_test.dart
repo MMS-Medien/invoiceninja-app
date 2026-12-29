@@ -152,6 +152,7 @@ void main() {
     double width = 1160,
     double textScale = 1,
     ListDensityController? density,
+    VoidCallback? onOpenBrief,
   }) async {
     tester.view.physicalSize = Size(width, 1400);
     tester.view.devicePixelRatio = 1;
@@ -193,6 +194,7 @@ void main() {
               onQuoteTap: (q) => opened.add('quote:${q.id}'),
               onViewAll: viewAll.add,
               onRetry: () => retries++,
+              onOpenBrief: onOpenBrief,
             ),
           ),
         ),
@@ -1152,6 +1154,50 @@ void main() {
 
       expect(tester.takeException(), isNull);
       expect(find.byType(DashboardRecordRow), findsNWidgets(6));
+    });
+  });
+
+  group('the money brief', () {
+    final link = find.byKey(const ValueKey('attention_money_brief'));
+
+    for (final (name, compact, width) in [
+      ('columns', false, 1160.0),
+      ('tabs', false, 520.0),
+      ('the phone body', true, 390.0),
+    ]) {
+      testWidgets('one link to it, in $name', (tester) async {
+        var briefs = 0;
+        await pumpBand(
+          tester,
+          attention: attention(
+            pastDue: [late1],
+            upcoming: [soon],
+            quotes: [expiring],
+          ),
+          compact: compact,
+          width: width,
+          onOpenBrief: () => briefs++,
+        );
+        expect(link, findsOneWidget);
+        await tester.tap(link);
+        expect(briefs, 1);
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    testWidgets('a day with nothing to report still has it', (tester) async {
+      await pumpBand(
+        tester,
+        attention: attention(pastDue: [], upcoming: [], quotes: []),
+        state: ListSectionState.empty,
+        onOpenBrief: () {},
+      );
+      expect(link, findsOneWidget);
+    });
+
+    testWidgets('none for a user who may not open it', (tester) async {
+      await pumpBand(tester, attention: attention(pastDue: [late1]));
+      expect(link, findsNothing);
     });
   });
 }

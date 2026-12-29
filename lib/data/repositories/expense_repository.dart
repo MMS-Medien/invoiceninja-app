@@ -162,6 +162,18 @@ class ExpenseRepository extends BaseEntityRepository<Expense, ExpenseApi>
       .watchReviewWindow(companyId: companyId, fromIso: fromIso)
       .map((rows) => rows.map(_fromRow).toList(growable: false));
 
+  /// `ExpenseDao.toInvoice`.
+  Future<List<Expense>> toInvoice({
+    required String companyId,
+    required int limit,
+  }) async => [
+    for (final row in await db.expenseDao.toInvoice(
+      companyId: companyId,
+      limit: limit,
+    ))
+      _fromRow(row),
+  ];
+
   /// [ids] as the device holds them, whatever their state or date.
   Future<List<Expense>> byIds({
     required String companyId,

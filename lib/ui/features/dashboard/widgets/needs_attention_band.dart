@@ -104,6 +104,7 @@ class NeedsAttentionBand extends StatefulWidget {
     required this.onInvoiceTap,
     required this.onQuoteTap,
     required this.onViewAll,
+    this.onOpenBrief,
     required this.onRetry,
     this.rowLimit = kAttentionRows,
     this.failedSaves = 0,
@@ -134,6 +135,9 @@ class NeedsAttentionBand extends StatefulWidget {
 
   /// "View all" for the selected tab — the matching filtered list.
   final void Function(AttentionTab tab) onViewAll;
+
+  /// Opens the daily money brief; null for a user it is not for.
+  final VoidCallback? onOpenBrief;
 
   /// Retry the past-due fetch.
   final VoidCallback onRetry;
@@ -257,6 +261,7 @@ class _NeedsAttentionBandState extends State<NeedsAttentionBand> {
           if (used < maxSlots) const SizedBox.shrink(),
         ],
       ),
+      if (widget.onOpenBrief != null) _briefFooter(context),
     ]);
   }
 
@@ -354,7 +359,10 @@ class _NeedsAttentionBandState extends State<NeedsAttentionBand> {
           children: _rows(context, selected, limit: widget.rowLimit),
         ),
       ),
-      if (!linkInStrip) _footer(context, selected),
+      if (!linkInStrip)
+        _footer(context, selected)
+      else if (widget.onOpenBrief != null)
+        _briefFooter(context),
     ]);
   }
 
@@ -408,41 +416,57 @@ class _NeedsAttentionBandState extends State<NeedsAttentionBand> {
             ?alert,
             _withMenu(
               context,
-              Padding(
-                padding: _statePadding(context),
-                child: Wrap(
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  spacing: InSpacing.sm,
-                  runSpacing: 4,
-                  children: [
-                    Icon(
-                      Icons.check_circle_outline,
-                      size: 18,
-                      color: tokens.paid,
-                    ),
-                    Text(
-                      context.tr('nothing_past_due'),
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: tokens.ink,
-                        fontWeight: FontWeight.w600,
+              _withBrief(
+                context,
+                Padding(
+                  padding: _statePadding(context),
+                  child: Wrap(
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: InSpacing.sm,
+                    runSpacing: 4,
+                    children: [
+                      Icon(
+                        Icons.check_circle_outline,
+                        size: 18,
+                        color: tokens.paid,
                       ),
-                    ),
-                    if (next != null && nextOn != null)
-                      LinkText(
-                        label:
-                            '${context.tr('next_due')}: '
-                            '${_identity(next.number, next.clientName)} · '
-                            '${dueText(context, nextOn, widget.today)}',
-                        onTap: () => widget.onInvoiceTap(next),
-                        style: TextStyle(fontSize: 13, color: tokens.ink2),
+                      Text(
+                        context.tr('nothing_past_due'),
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          color: tokens.ink,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
-                  ],
+                      if (next != null && nextOn != null)
+                        LinkText(
+                          label:
+                              '${context.tr('next_due')}: '
+                              '${_identity(next.number, next.clientName)} · '
+                              '${dueText(context, nextOn, widget.today)}',
+                          onTap: () => widget.onInvoiceTap(next),
+                          style: TextStyle(fontSize: 13, color: tokens.ink2),
+                        ),
+                    ],
+                  ),
                 ),
               ),
             ),
           ],
         ),
       ),
+    );
+  }
+
+  /// [child] with the way into the money brief at its end, for the one line of
+  /// a day with nothing to report: payments and work to invoice are there.
+  Widget _withBrief(BuildContext context, Widget child) {
+    if (widget.onOpenBrief == null) return child;
+    return Row(
+      children: [
+        Expanded(child: child),
+        _briefLink(context),
+        if (_menu(context) == null) SizedBox(width: InSpacing.lg(context) - 6),
+      ],
     );
   }
 
@@ -719,6 +743,27 @@ class _NeedsAttentionBandState extends State<NeedsAttentionBand> {
   // ---------------------------------------------------------------------------
   // Footer
 
+  /// The way into the money brief (docs/money-brief.md).
+  Widget _briefLink(BuildContext context) => DashboardCardFooterLink(
+    key: const ValueKey('attention_money_brief'),
+    label: context.tr('money_brief'),
+    onTap: widget.onOpenBrief,
+    touchFloor: true,
+  );
+
+  /// Under lists that each have a View All of their own.
+  Widget _briefFooter(BuildContext context) => Container(
+    decoration: BoxDecoration(
+      border: Border(top: BorderSide(color: context.inTheme.border)),
+    ),
+    padding: EdgeInsets.symmetric(
+      horizontal: InSpacing.lg(context) - 6,
+      vertical: 4,
+    ),
+    alignment: AlignmentDirectional.centerEnd,
+    child: _briefLink(context),
+  );
+
   Widget _footer(BuildContext context, AttentionTab tab) {
     final tokens = context.inTheme;
     final a = widget.attention;
@@ -757,6 +802,7 @@ class _NeedsAttentionBandState extends State<NeedsAttentionBand> {
             )
           else
             const Spacer(),
+          if (widget.onOpenBrief != null) _briefLink(context),
           DashboardCardFooterLink(
             label: '${context.tr('view_all')} ($count)',
             onTap: () => widget.onViewAll(tab),

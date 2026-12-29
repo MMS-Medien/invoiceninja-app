@@ -70,6 +70,7 @@ class MobileDashboardBody extends StatelessWidget {
     this.failedSaves,
     this.onReviewFailedSaves,
     required this.onAttentionViewAll,
+    this.onOpenBrief,
     required this.onOpenCard,
     required this.onInvoiceTap,
     required this.onAllUpcomingInvoices,
@@ -117,6 +118,7 @@ class MobileDashboardBody extends StatelessWidget {
 
   /// The band's "View all" for the selected tab.
   final void Function(AttentionTab tab) onAttentionViewAll;
+  final VoidCallback? onOpenBrief;
 
   /// Open the entity list relevant to a tapped configured card.
   final void Function(DashboardCardConfig) onOpenCard;
@@ -221,6 +223,7 @@ class MobileDashboardBody extends StatelessWidget {
             onInvoiceTap: onInvoiceTap,
             onQuoteTap: onQuoteTap,
             onViewAll: onAttentionViewAll,
+            onOpenBrief: onOpenBrief,
           ),
           if (showFigures) ...[
             sectionListenable(

@@ -342,6 +342,30 @@ class InvoiceRepository extends BaseEntityRepository<Invoice, InvoiceApi>
   /// At most [limit] rows, decoded: the payment form's invoice picker used to
   /// hold the newest thousand unpaid and thousand drafts, and every write to
   /// the table decoded them all again (docs/entering-a-payment.md).
+  /// `InvoiceDao.owedByDue`.
+  Future<List<Invoice>> owedByDue({
+    required String companyId,
+    required int limit,
+  }) async => [
+    for (final row in await db.invoiceDao.owedByDue(
+      companyId: companyId,
+      limit: limit,
+    ))
+      _fromRow(row),
+  ];
+
+  /// [ids] as the device holds them, whatever their state.
+  Future<List<Invoice>> byIds({
+    required String companyId,
+    required Set<String> ids,
+  }) async => [
+    for (final row in await db.invoiceDao.getByIds(
+      companyId: companyId,
+      ids: ids,
+    ))
+      _fromRow(row),
+  ];
+
   Stream<List<Invoice>> watchPayable({
     required String companyId,
     String? clientId,

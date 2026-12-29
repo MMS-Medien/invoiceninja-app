@@ -29,7 +29,7 @@ import 'package:admin/ui/features/expenses/views/expense_edit_screen.dart';
 import 'package:admin/ui/features/expenses/views/expense_list_screen.dart';
 import 'package:admin/ui/features/expenses/review/review_inbox_screen.dart';
 import 'package:admin/app/entity_links.dart'
-    show kExpenseReviewRoute, kTimeCheckRoute;
+    show kExpenseReviewRoute, kMoneyBriefRoute, kTimeCheckRoute;
 import 'package:admin/ui/features/tasks/time_check/time_check_screen.dart';
 import 'package:admin/domain/tasks/time_check_prefs.dart'
     show kTimeCheckShipped;
@@ -599,6 +599,9 @@ final kWiredEntityModules = <EntityModuleSpec>[
           type: BillingDocType.invoice,
           id: state.pathParameters['id']!,
           initialTemplate: state.uri.queryParameters['template'],
+          closeTo: state.uri.queryParameters['from'] == 'brief'
+              ? kMoneyBriefRoute
+              : null,
         ),
       ),
     ],
@@ -656,6 +659,9 @@ final kWiredEntityModules = <EntityModuleSpec>[
           type: BillingDocType.quote,
           id: state.pathParameters['id']!,
           initialTemplate: state.uri.queryParameters['template'],
+          closeTo: state.uri.queryParameters['from'] == 'brief'
+              ? kMoneyBriefRoute
+              : null,
         ),
       ),
     ],

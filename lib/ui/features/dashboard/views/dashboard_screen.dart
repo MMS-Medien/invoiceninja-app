@@ -8,7 +8,9 @@ import 'package:admin/app/review_inbox_controller.dart';
 import 'package:admin/ui/features/dashboard/widgets/review_inbox_card.dart';
 import 'package:admin/ui/features/tasks/timer_panel/timer_panel.dart';
 import 'package:admin/app/design_tokens.dart';
+import 'package:admin/app/entity_links.dart' show kMoneyBriefRoute;
 import 'package:admin/app/env.dart';
+import 'package:admin/app/money_brief_controller.dart';
 import 'package:admin/app/services.dart';
 import 'package:admin/app/shared_file_intake.dart';
 import 'package:admin/data/models/domain/dashboard/dashboard_activity.dart';
@@ -26,8 +28,6 @@ import 'package:admin/domain/list_status_tabs.dart' show kBadgeModeFilterKey;
 import 'package:admin/domain/quick_create.dart';
 import 'package:admin/l10n/localization.dart';
 import 'package:admin/ui/core/adaptive.dart';
-import 'package:admin/ui/core/detail/entity_quick_actions.dart'
-    show findActionItem;
 import 'package:admin/ui/core/list/deep_link_filter_intent.dart';
 import 'package:admin/ui/core/list/invoice_kpi_intents.dart';
 import 'package:admin/ui/core/list/master_detail_layout.dart';
@@ -40,9 +40,9 @@ import 'package:admin/ui/features/activity/activity_deep_link.dart';
 import 'package:admin/ui/features/clients/view_models/client_edit_view_model.dart';
 import 'package:admin/ui/features/clients/widgets/client_limit.dart';
 import 'package:admin/ui/features/clients/widgets/edit/business_card_review.dart';
-import 'package:admin/ui/features/dashboard/helpers/attention_record_verdict.dart';
 import 'package:admin/ui/features/dashboard/helpers/card_deep_link.dart';
 import 'package:admin/ui/features/dashboard/helpers/enabled_panel_kinds.dart';
+import 'package:admin/ui/features/dashboard/helpers/attention_acts.dart';
 import 'package:admin/ui/features/dashboard/helpers/needs_attention.dart';
 import 'package:admin/ui/features/dashboard/view_models/dashboard_view_model.dart';
 import 'package:admin/ui/features/dashboard/widgets/billing_pipeline_card.dart';
@@ -71,7 +71,6 @@ import 'package:admin/ui/features/dashboard/widgets/upcoming_invoices_card.dart'
 import 'package:admin/ui/features/dashboard/widgets/upcoming_quotes_card.dart';
 import 'package:admin/ui/features/dashboard/widgets/upcoming_recurring_invoices_card.dart';
 import 'package:admin/ui/features/invoices/widgets/invoice_actions.dart';
-import 'package:admin/ui/features/quotes/widgets/quote_actions.dart';
 import 'package:admin/ui/features/shell/widgets/app_drawer.dart';
 import 'package:admin/ui/features/terminal/views/tap_to_pay_enable_screen.dart';
 import 'package:admin/utils/formatting.dart';
@@ -503,6 +502,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
   /// The band's "View all" for [tab]: the list of exactly what that tab
   /// counts. The two "soon" tabs carry the same seven-day window the band
   /// used (`kAttentionSoonDays`).
+  /// The daily money brief, for a user who may see invoices.
+  VoidCallback? get _openBrief =>
+      MoneyBriefController.mayOpen(_services.auth.session.value)
+      ? () => context.go(kMoneyBriefRoute)
+      : null;
+
   void _viewAllAttention(AttentionTab tab) {
     final today = _vm.today;
     final window =
@@ -821,6 +826,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       failedSaves: _failedSaves,
       onReviewFailedSaves: () => _safeNavigate('/sync/outbox'),
       onAttentionViewAll: _viewAllAttention,
+      onOpenBrief: _openBrief,
       onOpenCard: _openConfiguredCard,
       onInvoiceTap: _navInvoice,
       onAllUpcomingInvoices: () =>
@@ -903,123 +909,25 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  /// Runs [action] on the invoice [row] names — on the invoice **as it is
-  /// now**, not as the dashboard last listed it.
-  ///
-  /// The row is the server's past-due list, cached, while every action screen
-  /// reads the local database — and the app loads invoices a page at a time, so
-  /// an old overdue invoice is exactly the one that may never have been
-  /// browsed to. Acting on the row meant a Send Email screen reading "No
-  /// records found" and a payment form with a blank invoice. And between that
-  /// fetch and this tap the invoice may have been paid. So: fetch it, look at
-  /// it, then act or say why not.
-  Future<void> _actOnInvoice(
-    DashboardInvoiceRow row,
-    InvoiceAction action,
-  ) async {
-    if (!await _services.unsavedChangesGuard.confirmIfDirty(context)) return;
-    final companyId = _companyId;
-    final vm = _vm;
-    try {
-      // Both swallow a failed fetch and leave whatever is cached, which is
-      // what makes the offline case fall through to the verdict below.
-      await _services.invoices.refreshByIds(
-        companyId: companyId,
-        ids: [row.id],
+  Future<void> _actOnInvoice(DashboardInvoiceRow row, InvoiceAction action) =>
+      actOnAttentionInvoice(
+        context,
+        _services,
+        invoiceId: row.id,
+        clientId: row.clientId,
+        action: action,
+        template: nextInvoiceReminderTemplate(row),
+        onResolved: (_) => unawaited(_vm.refresh()),
       );
-      if (row.clientId.isNotEmpty) {
-        await _services.clients.ensureLoaded(
-          companyId: companyId,
-          id: row.clientId,
-        );
-      }
-    } catch (_) {
-      // Decided by what is on the device.
-    }
-    final invoice = await _services.invoices
-        .watch(companyId: companyId, id: row.id)
-        .first;
-    if (!mounted || companyId != _companyId) return;
-    switch (invoiceVerdict(invoice)) {
-      case AttentionVerdict.unavailable:
-        Notify.warning(context, context.tr('connect_to_load_record'));
-        return;
-      case AttentionVerdict.resolved:
-        Notify.info(context, context.tr('no_longer_owed'));
-        unawaited(vm.refresh());
-        return;
-      case AttentionVerdict.act:
-        break;
-    }
-    final item = findActionItem<InvoiceAction>(
-      InvoiceActions.itemsFor(context, invoice!, (_) {}),
-      action,
-    );
-    if (item == null || !item.enabled) {
-      Notify.warning(context, context.tr('action_not_available'));
-      return;
-    }
-    if (action == InvoiceAction.sendEmail) {
-      // Open on the reminder, not on the "here is your invoice" email the
-      // composer otherwise starts with.
-      context.go(
-        '/invoices/${invoice.id}/email?view=full'
-        '&template=${nextInvoiceReminderTemplate(row)}',
-      );
-      return;
-    }
-    await InvoiceActions.dispatch(
-      context,
-      _services,
-      companyId,
-      invoice,
-      action,
-    );
-  }
 
   /// A reminder for a quote about to lapse — see [_actOnInvoice].
-  Future<void> _remindQuote(DashboardQuoteRow row) async {
-    if (!await _services.unsavedChangesGuard.confirmIfDirty(context)) return;
-    final companyId = _companyId;
-    final vm = _vm;
-    try {
-      await _services.quotes.refreshByIds(companyId: companyId, ids: [row.id]);
-      if (row.clientId.isNotEmpty) {
-        await _services.clients.ensureLoaded(
-          companyId: companyId,
-          id: row.clientId,
-        );
-      }
-    } catch (_) {
-      // Decided by what is on the device.
-    }
-    final quote = await _services.quotes
-        .watch(companyId: companyId, id: row.id)
-        .first;
-    if (!mounted || companyId != _companyId) return;
-    switch (quoteVerdict(quote)) {
-      case AttentionVerdict.unavailable:
-        Notify.warning(context, context.tr('connect_to_load_record'));
-        return;
-      case AttentionVerdict.resolved:
-        Notify.info(context, context.tr('no_longer_open_quote'));
-        unawaited(vm.refresh());
-        return;
-      case AttentionVerdict.act:
-        break;
-    }
-    final item = findActionItem<QuoteAction>(
-      QuoteActions.itemsFor(context, quote!, (_) {}),
-      QuoteAction.sendEmail,
-    );
-    if (item == null || !item.enabled) {
-      Notify.warning(context, context.tr('action_not_available'));
-      return;
-    }
-    context.go(
-      '/quotes/${quote.id}/email?view=full&template=$kQuoteReminderTemplate',
-    );
-  }
+  Future<void> _remindQuote(DashboardQuoteRow row) => remindAttentionQuote(
+    context,
+    _services,
+    quoteId: row.id,
+    clientId: row.clientId,
+    onResolved: () => unawaited(_vm.refresh()),
+  );
 
   // Row navigation shared by the band and every list card. A row is one
   // target and opens its record; the client is a tap further on, from there.
@@ -1143,6 +1051,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             onInvoiceTap: _navInvoice,
             onQuoteTap: _navQuote,
             onViewAll: _viewAllAttention,
+            onOpenBrief: _openBrief,
           ),
         ),
       ),

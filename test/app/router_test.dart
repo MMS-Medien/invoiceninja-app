@@ -117,6 +117,10 @@ void main() {
       expect(companySafeLocation('/dashboard', _testRoots), '/dashboard');
     });
 
+    test('keeps the money brief: it is of whichever company is open', () {
+      expect(companySafeLocation('/brief', _testRoots), '/brief');
+    });
+
     test('passes /clients (list) through unchanged', () {
       expect(companySafeLocation('/clients', _testRoots), '/clients');
     });

@@ -13,6 +13,8 @@ import 'package:admin/app/list_density_controller.dart';
 import 'package:admin/app/resync_controller.dart';
 import 'package:admin/app/menu_bar/menu_bar_timer_host.dart';
 import 'package:admin/app/env.dart';
+import 'package:admin/app/money_brief_scheduler.dart';
+import 'package:admin/ui/features/settings/widgets/money_brief_section.dart';
 import 'package:admin/app/services.dart';
 import 'package:admin/app/expense_lines_pref.dart';
 import 'package:admin/app/task_lines_pref.dart';
@@ -194,6 +196,12 @@ const kDeviceSettingsTimeTrackingSearchKeys = <String>[
   ...kGlobalHotkeysSearchKeys,
 ];
 
+/// Notifications tab: the daily money brief. Not on the web, where nothing
+/// can show while the page is closed.
+const kDeviceSettingsNotificationsSearchKeys = <String>[
+  ...kMoneyBriefSearchKeys,
+];
+
 /// The tab slugs below the bare URL, in display order — the `:tab(…)`
 /// alternation `settings_routes.dart` registers. The first tab (Appearance)
 /// is the bare `/settings/device_settings`.
@@ -203,6 +211,7 @@ const kDeviceSettingsTabSlugs = <String>[
   'forms',
   'data',
   'time_tracking',
+  'notifications',
 ];
 
 /// Whether [company] sends by PEPPOL — the one case the Hide Peppol Sent
@@ -226,17 +235,19 @@ class _TabDef {
   final String? shortLabelKey;
 }
 
-const _kTabs = <_TabDef>[
-  _TabDef(slug: '', labelKey: 'appearance'),
-  _TabDef(slug: 'security', labelKey: 'security'),
-  _TabDef(slug: 'phone', labelKey: 'phone'),
-  _TabDef(slug: 'forms', labelKey: 'forms'),
-  _TabDef(slug: 'data', labelKey: 'data'),
-  _TabDef(
+final _kTabs = <_TabDef>[
+  const _TabDef(slug: '', labelKey: 'appearance'),
+  const _TabDef(slug: 'security', labelKey: 'security'),
+  const _TabDef(slug: 'phone', labelKey: 'phone'),
+  const _TabDef(slug: 'forms', labelKey: 'forms'),
+  const _TabDef(slug: 'data', labelKey: 'data'),
+  const _TabDef(
     slug: 'time_tracking',
     labelKey: 'time_tracking',
     shortLabelKey: 'time',
   ),
+  if (MoneyBriefScheduler.offered)
+    const _TabDef(slug: 'notifications', labelKey: 'notifications'),
 ];
 
 /// Settings → Device Settings: the device-local, no-save controls. Unlike most
@@ -246,7 +257,7 @@ const _kTabs = <_TabDef>[
 /// (`AppearanceSyncController`); the accent colour is server-synced per
 /// company and lives on User Details → Preferences with the save bar.
 ///
-/// Six URL-driven tabs (`docs/settings-screens.md` § Device Settings is
+/// Seven URL-driven tabs (six on the web) (`docs/settings-screens.md` § Device Settings is
 /// tabbed, and every tab opens with a card that always renders):
 ///
 /// * `/settings/device_settings` → Appearance (default).
@@ -255,6 +266,7 @@ const _kTabs = <_TabDef>[
 /// * `/settings/device_settings/forms` → Forms.
 /// * `/settings/device_settings/data` → Data.
 /// * `/settings/device_settings/time_tracking` → Time Tracking.
+/// * `/settings/device_settings/notifications` → Notifications.
 ///
 /// Pairs with `tabbedSettingsRoutePair(...)` in `settings_routes.dart`, so the
 /// tab is the route — restored on restart like every tabbed settings screen's.
@@ -365,13 +377,14 @@ class _DeviceSettingsScreenState extends State<DeviceSettingsScreen>
       // is ever empty when the platform-gated cards hide themselves.
       body: TabBarView(
         controller: _controller,
-        children: const [
-          _AppearanceTab(),
-          _SecurityTab(),
-          _PhoneTab(),
-          _FormsTab(),
-          _DataTab(),
-          _TimeTrackingTab(),
+        children: [
+          const _AppearanceTab(),
+          const _SecurityTab(),
+          const _PhoneTab(),
+          const _FormsTab(),
+          const _DataTab(),
+          const _TimeTrackingTab(),
+          if (MoneyBriefScheduler.offered) const _NotificationsTab(),
         ],
       ),
     );
@@ -628,6 +641,15 @@ class _TimeTrackingTab extends StatelessWidget {
       ],
     );
   }
+}
+
+/// The daily money brief.
+class _NotificationsTab extends StatelessWidget {
+  const _NotificationsTab();
+
+  @override
+  Widget build(BuildContext context) =>
+      const SettingsFormShell(sections: [MoneyBriefSection()]);
 }
 
 /// Sync and the kept copies, then where a desktop download is written.

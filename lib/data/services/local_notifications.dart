@@ -18,6 +18,9 @@ class LocalNotificationAction {
   final String label;
 }
 
+/// What the user can switch off on its own in Android's settings.
+enum LocalNotificationChannel { timeTracking, moneyBrief }
+
 /// What the user did with a notification: [actionId] null for a tap on it.
 class LocalNotificationResponse {
   const LocalNotificationResponse({required this.payload, this.actionId});
@@ -64,6 +67,7 @@ class LocalNotifications {
   static bool get offered => kRemindersShipped && !kIsWeb;
 
   static const _channelId = 'time_tracking';
+  static const _briefChannelId = 'money_brief';
 
   /// Darwin categories, one per set of buttons: their ids are the
   /// notification's [category].
@@ -74,21 +78,26 @@ class LocalNotifications {
     required String channelName,
     required String channelDescription,
     required Map<String, List<LocalNotificationAction>> categories,
+    String briefChannelName = '',
   }) => _starting ??= _start(
+    briefChannelName: briefChannelName,
     channelName: channelName,
     channelDescription: channelDescription,
     categories: categories,
   );
 
+  late String _briefChannelName;
   late String _channelName;
   late String _channelDescription;
   Map<String, List<LocalNotificationAction>> _categories = const {};
 
   Future<void> _start({
+    required String briefChannelName,
     required String channelName,
     required String channelDescription,
     required Map<String, List<LocalNotificationAction>> categories,
   }) async {
+    _briefChannelName = briefChannelName;
     _channelName = channelName;
     _channelDescription = channelDescription;
     _categories = categories;
@@ -212,13 +221,17 @@ class LocalNotifications {
     }
   }
 
-  NotificationDetails _details(String? category) {
+  NotificationDetails _details(
+    String? category,
+    LocalNotificationChannel channel,
+  ) {
     final actions = _categories[category] ?? const [];
+    final isBrief = channel == LocalNotificationChannel.moneyBrief;
     return NotificationDetails(
       android: AndroidNotificationDetails(
-        _channelId,
-        _channelName,
-        channelDescription: _channelDescription,
+        isBrief ? _briefChannelId : _channelId,
+        isBrief ? _briefChannelName : _channelName,
+        channelDescription: isBrief ? null : _channelDescription,
         actions: [
           for (final a in actions)
             AndroidNotificationAction(a.id, a.label, showsUserInterface: true),
@@ -248,6 +261,7 @@ class LocalNotifications {
     required String body,
     required String payload,
     String? category,
+    LocalNotificationChannel channel = LocalNotificationChannel.timeTracking,
   }) async {
     if (!_ready) return false;
     try {
@@ -255,7 +269,7 @@ class LocalNotifications {
         id: id,
         title: title,
         body: body,
-        notificationDetails: _details(category),
+        notificationDetails: _details(category, channel),
         payload: payload,
       );
       return true;
@@ -275,6 +289,7 @@ class LocalNotifications {
     required String body,
     required String payload,
     String? category,
+    LocalNotificationChannel channel = LocalNotificationChannel.timeTracking,
   }) async {
     await cancel(id);
     if (!_ready) return;
@@ -290,6 +305,7 @@ class LocalNotifications {
             body: body,
             payload: payload,
             category: category,
+            channel: channel,
           ),
         );
       });
@@ -299,7 +315,7 @@ class LocalNotifications {
       await _plugin.zonedSchedule(
         id: id,
         scheduledDate: tz.TZDateTime.from(at.toUtc(), tz.UTC),
-        notificationDetails: _details(category),
+        notificationDetails: _details(category, channel),
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
         title: title,
         body: body,
@@ -312,7 +328,7 @@ class LocalNotifications {
 
   Future<void> cancel(int id) async {
     _held.remove(id)?.cancel();
-    if (!_ready) return;
+    // Before the start as well: what an earlier run scheduled is still there.
     try {
       await _plugin.cancel(id: id);
     } catch (_) {

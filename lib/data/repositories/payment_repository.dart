@@ -11,6 +11,7 @@ import 'package:admin/data/db/dao/billing_extra_filters.dart';
 import 'package:admin/data/db/dao/payment_dao.dart';
 import 'package:admin/data/models/api/document_api_model.dart';
 import 'package:admin/data/models/api/payment_api_model.dart';
+import 'package:admin/data/models/value/date.dart';
 import 'package:admin/data/models/domain/payment.dart';
 import 'package:admin/data/repositories/_repository_helpers.dart';
 import 'package:admin/data/repositories/ensure_loaded_outcome.dart';
@@ -235,6 +236,32 @@ class PaymentRepository extends BaseEntityRepository<Payment, PaymentApi>
         .watchForInvoice(companyId: companyId, invoiceId: invoiceId)
         .map((rows) => rows.map(_fromRow).toList(growable: false));
   }
+
+  /// `PaymentDao.datedSince`.
+  Future<List<Payment>> datedSince({
+    required String companyId,
+    required Date from,
+    required int limit,
+  }) async => [
+    for (final row in await db.paymentDao.datedSince(
+      companyId: companyId,
+      from: from,
+      limit: limit,
+    ))
+      _fromRow(row),
+  ];
+
+  /// [ids] as the device holds them, whatever their state.
+  Future<List<Payment>> byIds({
+    required String companyId,
+    required Set<String> ids,
+  }) async => [
+    for (final row in await db.paymentDao.getByIds(
+      companyId: companyId,
+      ids: ids,
+    ))
+      _fromRow(row),
+  ];
 
   @override
   Stream<Payment?> watchByRealId({

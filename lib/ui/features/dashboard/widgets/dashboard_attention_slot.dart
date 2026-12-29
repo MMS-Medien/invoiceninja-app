@@ -42,6 +42,7 @@ class DashboardAttentionSlot extends StatelessWidget {
     required this.onInvoiceTap,
     required this.onQuoteTap,
     required this.onViewAll,
+    this.onOpenBrief,
     this.failedSaves,
     this.onReviewFailedSaves,
   });
@@ -56,6 +57,7 @@ class DashboardAttentionSlot extends StatelessWidget {
   final void Function(DashboardInvoiceRow row) onInvoiceTap;
   final void Function(DashboardQuoteRow row) onQuoteTap;
   final void Function(AttentionTab tab) onViewAll;
+  final VoidCallback? onOpenBrief;
 
   /// How many changes are waiting on the user after failing to save. Must be a
   /// stream the host built once — one made in `build` re-subscribes on every
@@ -98,6 +100,7 @@ class DashboardAttentionSlot extends StatelessWidget {
                   onInvoiceTap: onInvoiceTap,
                   onQuoteTap: onQuoteTap,
                   onViewAll: onViewAll,
+                  onOpenBrief: onOpenBrief,
                   onRetry: () => vm.retry(DashboardKind.pastDue),
                   failedSaves: failed,
                   onReviewFailedSaves: onReviewFailedSaves,

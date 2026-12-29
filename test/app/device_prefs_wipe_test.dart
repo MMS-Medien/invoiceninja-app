@@ -653,6 +653,28 @@ final Map<PrefKey<Object>, _Probe> _probes = {
     ),
     (s) => s.devicePrefs.read(DevicePrefKeys.focusFilterHandled) == null,
   ),
+  // The brief's log and snoozes name the account's records
+  // (docs/money-brief.md).
+  DevicePrefKeys.moneyBrief: _Probe(
+    (s) => s.moneyBrief.choices.set('{"on":true}'),
+    (s) => s.moneyBrief.choices.value.isEmpty,
+  ),
+  DevicePrefKeys.moneyBriefSnoozes: _Probe(
+    (s) => s.moneyBrief.snoozed.set('{"co":{"c":"2027-03-16"}}'),
+    (s) => s.moneyBrief.snoozed.value.isEmpty,
+  ),
+  DevicePrefKeys.moneyBriefSends: _Probe(
+    (s) => s.moneyBrief.sent.set('{"co":{}}'),
+    (s) => s.moneyBrief.sent.value.isEmpty,
+  ),
+  DevicePrefKeys.moneyBriefMessages: _Probe(
+    (s) => s.moneyBrief.messages.set('{"co":{}}'),
+    (s) => s.moneyBrief.messages.value.isEmpty,
+  ),
+  DevicePrefKeys.moneyBriefOfferHidden: _Probe(
+    (s) => s.moneyBrief.offerHidden.set(true),
+    (s) => !s.moneyBrief.offerHidden.value,
+  ),
   DevicePrefKeys.productPickerSort: _Probe(
     (s) => s.devicePrefs.write(DevicePrefKeys.productPickerSort, 'custom2'),
     (s) => s.devicePrefs.read(DevicePrefKeys.productPickerSort) == null,

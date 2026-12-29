@@ -34,6 +34,7 @@ Future<void> startTrackingNotifications(
   return notifications.start(
     channelName: tr('time_tracking_reminders'),
     channelDescription: tr('time_tracking_reminders_help'),
+    briefChannelName: tr('daily_money_brief'),
     categories: {
       LocalNotifications.startCategory: [
         LocalNotificationAction('start_timer', tr('start_timer')),

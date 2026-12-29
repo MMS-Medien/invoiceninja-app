@@ -91,6 +91,7 @@ class FakeNotifications extends Fake implements LocalNotifications {
     required String channelName,
     required String channelDescription,
     required Map<String, List<LocalNotificationAction>> categories,
+    String briefChannelName = '',
   }) async => started = true;
 
   @override

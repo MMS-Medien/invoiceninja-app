@@ -1456,6 +1456,14 @@ class Formatter {
     return DateFormat.E(locale).format(DateTime(day.year, day.month, day.day));
   }
 
+  /// [day]'s weekday in full, in the company's locale: `Tuesday`.
+  String weekday(Date day) {
+    final locale = settings.locale.isEmpty ? null : settings.locale;
+    return DateFormat.EEEE(
+      locale,
+    ).format(DateTime(day.year, day.month, day.day));
+  }
+
   /// `MMM d - MMM d, yyyy` range, year suppressed for the current year.
   String dateRange(String startIso, String endIso) {
     final start = DateTime.tryParse(startIso)?.toLocal();

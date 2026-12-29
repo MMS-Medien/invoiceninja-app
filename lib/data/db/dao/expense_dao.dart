@@ -169,6 +169,21 @@ class ExpenseDao extends BaseEntityDao<$ExpensesTable, ExpenseRow>
     );
   }
 
+  /// Active expenses waiting to be billed to a client.
+  Future<List<ExpenseRow>> toInvoice({
+    required String companyId,
+    required int limit,
+  }) =>
+      (select(expenses)
+            ..where(
+              (e) =>
+                  badgeBaseFilter(companyId) &
+                  expenseClientStatusFilter(e, 'pending')! &
+                  e.clientId.equals('').not(),
+            )
+            ..limit(limit))
+          .get();
+
   /// Windowed list watch. Filters: state (active/archived/deleted), free-text
   /// search across number + public_notes + private_notes (via payload JSON
   /// extract). Sort field is one of [ExpenseFieldIds].

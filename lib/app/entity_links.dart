@@ -46,6 +46,10 @@ bool entityTypeHasRecordRoute(EntityType type) =>
 /// entity route.
 const String kDashboardDeepLinkPath = '/dashboard';
 
+/// The daily money brief (docs/money-brief.md): a page of the open company,
+/// beside the dashboard. Its message and the widgets open it.
+const String kMoneyBriefRoute = '/brief';
+
 /// Device Settings' Time tab, where the Running timer card is: a long-press
 /// on Android's Quick Settings tile opens it (`DeepLinkReceiverActivity`,
 /// docs/timer-everywhere.md). The one settings page a link may name; it
@@ -361,8 +365,8 @@ String? parseCalendarCompleteLink(Uri uri) {
 ///
 /// `<route>` must be `<routePath>`, `<routePath>/new`, `<routePath>/<id>` or
 /// `<routePath>/<id>/edit` for a registered, non-`disabled` entity,
-/// `/invoices/<id>/email` ([kEmailLinkRoots]), [kDashboardDeepLinkPath], or
-/// the template gallery (`/gallery`, `/gallery/<id>`, `/gallery/set/<s-id>`).
+/// `/invoices/<id>/email` ([kEmailLinkRoots]), [kDashboardDeepLinkPath],
+/// [kMoneyBriefRoute], or the template gallery (`/gallery`, `/gallery/<id>`, `/gallery/set/<s-id>`).
 ///
 /// Deliberately NOT checked here: whether the entity's module is enabled for
 /// the active company. The router's own redirect already bounces a module-off
@@ -375,6 +379,11 @@ DeepLinkTarget? parseAppDeepLink(Uri uri, EntityRegistry registry) {
   // The one non-entity destination a link may name: the home-screen Business
   // snapshot widget opens it.
   if (route == kDashboardDeepLinkPath) {
+    return (path: route, companyId: _companyIdFrom(uri), listFilter: null);
+  }
+
+  // The money brief: its message and the Needs Attention widget open it.
+  if (route == kMoneyBriefRoute) {
     return (path: route, companyId: _companyIdFrom(uri), listFilter: null);
   }
 

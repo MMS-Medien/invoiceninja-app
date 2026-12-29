@@ -136,6 +136,23 @@ void main() {
     }
   });
 
+  test("the money brief's log and snoozes are never handed back", () {
+    // docs/money-brief.md § What the device remembers: they name the
+    // account's clients and invoices.
+    for (final key in <PrefKey<Object>>[
+      DevicePrefKeys.moneyBriefSnoozes,
+      DevicePrefKeys.moneyBriefSends,
+      DevicePrefKeys.moneyBriefMessages,
+    ]) {
+      expect(key.scope, PrefScope.account, reason: key.name);
+      expect(
+        DevicePrefKeys.keptForReturningUser,
+        isNot(contains(key.name)),
+        reason: key.name,
+      );
+    }
+  });
+
   test('every nav_state column v12 carries lands on a key of that name', () {
     expect(names, containsAll(kNavStatePrefColumns));
   });

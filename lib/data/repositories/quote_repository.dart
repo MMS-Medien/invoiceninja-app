@@ -206,6 +206,44 @@ class QuoteRepository extends BaseEntityRepository<Quote, QuoteApi>
         .map((rows) => rows.map(_fromRow).toList(growable: false));
   }
 
+  /// `QuoteDao.unanswered`.
+  Future<List<Quote>> unanswered({
+    required String companyId,
+    required Date from,
+    required Date to,
+  }) async => [
+    for (final row in await db.quoteDao.unanswered(
+      companyId: companyId,
+      from: from,
+      to: to,
+    ))
+      _fromRow(row),
+  ];
+
+  /// `QuoteDao.approvedToInvoice`.
+  Future<List<Quote>> approvedToInvoice({
+    required String companyId,
+    required int limit,
+  }) async => [
+    for (final row in await db.quoteDao.approvedToInvoice(
+      companyId: companyId,
+      limit: limit,
+    ))
+      _fromRow(row),
+  ];
+
+  /// [ids] as the device holds them, whatever their state.
+  Future<List<Quote>> byIds({
+    required String companyId,
+    required Set<String> ids,
+  }) async => [
+    for (final row in await db.quoteDao.getByIds(
+      companyId: companyId,
+      ids: ids,
+    ))
+      _fromRow(row),
+  ];
+
   @override
   Stream<Quote?> watchByRealId({
     required String companyId,

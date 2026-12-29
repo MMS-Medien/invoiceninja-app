@@ -128,6 +128,7 @@ the honest default.
 | Past-due invoices card | ✅ | ✅ | ✅ | ✅ | v2: the Past Due tab of the needs-attention band |
 | Needs-attention auto-detected items | ✅ | ✅ | ✅ | ✅ | |
 | Needs-attention band leading the page — Past Due · Due Soon · Quotes Expiring with exact counts: side by side on desktop (all visible at once, a long list running over two or three columns), tabs that switch rows in place on a phone; "N changes could not be saved" alert | — | — | ✅ | | |
+| Daily money brief — who to remind about late invoices today, one client at a time, then quotes, work to invoice and what is due; an optional morning message on this device | — | — | ✅ | | `docs/money-brief.md` |
 | Act from a dashboard row — Remind (opens the next unsent reminder), Enter Payment, Call; the record is re-read first, so a row paid elsewhere says so | — | — | ✅ | | |
 | Activity feed (recent entity changes) | ✅ | ✅ | ✅ | ✅ | |
 | Global activity feed screen (day-grouped, filterable) | ❌ | 🟡 | ✅ | | |

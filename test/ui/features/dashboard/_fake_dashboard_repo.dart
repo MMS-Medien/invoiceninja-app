@@ -302,11 +302,11 @@ class FakeDashboardRepo extends DashboardRepository {
   @override
   Future<void> refreshUpcomingInvoices(String c, {Duration? maxAge}) async {}
   @override
-  Future<void> refreshRecentPayments(String c) async {}
+  Future<void> refreshRecentPayments(String c, {Duration? maxAge}) async {}
   @override
   Future<void> refreshExpiredQuotes(String c) async {}
   @override
-  Future<void> refreshUpcomingQuotes(String c) async {}
+  Future<void> refreshUpcomingQuotes(String c, {Duration? maxAge}) async {}
   @override
   Future<void> refreshUpcomingRecurring(String c) async {}
 }

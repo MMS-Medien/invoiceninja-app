@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:material_ui/material_ui.dart';
 
 // The gated-slug sets now live in the central gate module; re-exported here
@@ -1099,6 +1100,12 @@ const kSettingsSearchCatalog = <String, List<SettingsSearchTab>>{
       titleKey: 'time_tracking',
       keyGates: _kDeviceSettingsKeyGates,
     ),
+    if (!kIsWeb)
+      SettingsSearchTab(
+        'notifications',
+        kDeviceSettingsNotificationsSearchKeys,
+        titleKey: 'notifications',
+      ),
   ],
   'keyboard_shortcuts': [SettingsSearchTab('', kKeyboardShortcutsSearchKeys)],
   // Every tab but General is company-scope only (`invoice_design_shell.dart`).

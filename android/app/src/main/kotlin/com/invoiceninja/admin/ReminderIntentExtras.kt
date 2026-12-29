@@ -3,7 +3,8 @@ package com.invoiceninja.admin
 import android.content.Intent
 
 /**
- * What a time-tracking reminder's tap or button (flutter_local_notifications)
+ * What the tap of a time-tracking reminder or of the money brief's message
+ * (docs/money-brief.md), or a reminder's button (flutter_local_notifications),
  * may keep on the intent that opens [MainActivity], which strips every other
  * extra (`MainActivity.sanitize`): the plugin reads its response from these.
  *
@@ -27,6 +28,9 @@ object ReminderIntentExtras {
 
   private val actions = setOf("SELECT_NOTIFICATION", "SELECT_FOREGROUND_NOTIFICATION")
   private val payloads = setOf("start", "log", "budget", "away")
+
+  /** The money brief's: `MoneyBriefScheduler.payloadPrefix` and a company's id. */
+  private val brief = Regex("money_brief:[A-Za-z0-9]{1,64}")
   private val buttons = setOf("start_timer", "later", "not_today", "log_time")
 
   /**
@@ -36,8 +40,8 @@ object ReminderIntentExtras {
   fun keep(action: String?, read: (String) -> Any?): Map<String, Any> {
     if (action !in actions) return emptyMap()
     val payload = read("payload") as? String
-    if (payload !in payloads) return emptyMap()
-    val out = mutableMapOf<String, Any>("payload" to payload!!)
+    if (payload == null || (payload !in payloads && !brief.matches(payload))) return emptyMap()
+    val out = mutableMapOf<String, Any>("payload" to payload)
     (read("actionId") as? String)?.let { if (it in buttons) out["actionId"] = it }
     (read("notificationId") as? Int)?.let { out["notificationId"] = it }
     (read("cancelNotification") as? Boolean)?.let { out["cancelNotification"] = it }

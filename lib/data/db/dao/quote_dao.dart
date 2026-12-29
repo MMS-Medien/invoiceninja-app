@@ -165,6 +165,36 @@ class QuoteDao extends BaseEntityDao<$QuotesTable, QuoteRow>
     ),
   );
 
+  /// Active quotes sent and not answered that end from [from] to [to].
+  Future<List<QuoteRow>> unanswered({
+    required String companyId,
+    required Date from,
+    required Date to,
+  }) =>
+      (select(quotes)..where(
+            (q) =>
+                badgeBaseFilter(companyId) &
+                q.statusId.equals('2') &
+                q.invoiceId.equals('') &
+                q.dueDate.isBetweenValues(from.toIso(), to.toIso()),
+          ))
+          .get();
+
+  /// Active quotes approved and on no invoice.
+  Future<List<QuoteRow>> approvedToInvoice({
+    required String companyId,
+    required int limit,
+  }) =>
+      (select(quotes)
+            ..where(
+              (q) =>
+                  badgeBaseFilter(companyId) &
+                  q.statusId.equals('3') &
+                  q.invoiceId.equals(''),
+            )
+            ..limit(limit))
+          .get();
+
   Stream<List<QuoteRow>> watchPage({
     required String companyId,
     required int offset,

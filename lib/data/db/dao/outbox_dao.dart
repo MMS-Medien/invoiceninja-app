@@ -1176,6 +1176,18 @@ class OutboxDao extends DatabaseAccessor<AppDatabase> with _$OutboxDaoMixin {
             ..orderBy([(o) => OrderingTerm(expression: o.id)]))
           .watch();
 
+  /// The emails of [companyId]'s documents that have not left this device for
+  /// certain — queued, being sent, unconfirmed or failed — oldest first.
+  Future<List<OutboxRow>> unsentEmails({required String companyId}) =>
+      (select(outbox)
+            ..where(
+              (o) =>
+                  o.companyId.equals(companyId) &
+                  o.mutationKind.equals(MutationKind.emailEntity.wireName),
+            )
+            ..orderBy([(o) => OrderingTerm(expression: o.id)]))
+          .get();
+
   /// Which of [ids] (records of [entityType]) have a change on this device
   /// the server hasn't confirmed — pending, in flight, unconfirmed, or
   /// failed (`dead` is still unsynced work) — or are named in the payload of

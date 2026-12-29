@@ -565,7 +565,9 @@ else
       --es payload "$3" ${button[@]+"${button[@]}"} --es notificationTag none \
       --es forged x >/dev/null
   }
+  # `money_brief:` is the daily brief's message (docs/money-brief.md).
   for case_ in 'SELECT_NOTIFICATION start ' 'SELECT_NOTIFICATION log ' \
+    'SELECT_NOTIFICATION money_brief:Wpmbk5ezJn ' \
     'SELECT_FOREGROUND_NOTIFICATION start start_timer' \
     'SELECT_FOREGROUND_NOTIFICATION start later' \
     'SELECT_FOREGROUND_NOTIFICATION start not_today' \

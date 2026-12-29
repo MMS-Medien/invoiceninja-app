@@ -384,6 +384,13 @@ void main() {
       expect(parse('invoiceninja://app/invoices/abc/email/x'), isNull);
     });
 
+    test('parses the money brief, with its company', () {
+      final target = parse('invoiceninja://app/brief?company=Xrtq1oa8Aq');
+      expect(target?.path, kMoneyBriefRoute);
+      expect(target?.companyId, 'Xrtq1oa8Aq');
+      expect(parse('invoiceninja://app/brief/x'), isNull);
+    });
+
     test('parses the dashboard', () {
       final target = parse('invoiceninja://app/dashboard?company=Xrtq1oa8Aq');
       expect(target?.path, '/dashboard');

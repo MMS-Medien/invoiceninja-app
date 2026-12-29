@@ -53,6 +53,8 @@ import 'package:admin/ui/features/tasks/views/calendar_connection_complete_scree
 import 'package:admin/ui/core/utils/router_state.dart';
 import 'package:admin/ui/core/fold_geometry.dart';
 import 'package:admin/app/sidebar_controller.dart';
+import 'package:admin/app/money_brief_controller.dart';
+import 'package:admin/ui/features/money_brief/views/money_brief_screen.dart';
 
 // `entityRecordPath` lives in the `entity_links` leaf so link building can
 // reach it without importing this file (and, transitively, every screen).
@@ -1346,6 +1348,16 @@ StatefulShellBranch _buildFixedBranch(FixedBranchKind kind) {
           GoRoute(
             path: '/dashboard',
             builder: (context, state) => const DashboardScreen(),
+          ),
+          GoRoute(
+            path: kMoneyBriefRoute,
+            redirect: (context, state) {
+              final session = context.read<Services>().auth.session.value;
+              return session == null || MoneyBriefController.mayOpen(session)
+                  ? null
+                  : defaultPostLoginRoute(session);
+            },
+            builder: (context, state) => const MoneyBriefScreen(),
           ),
         ],
       );

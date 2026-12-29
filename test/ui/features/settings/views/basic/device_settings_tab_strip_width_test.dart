@@ -1,6 +1,7 @@
 // Device Settings' tab strip on a phone, in the app's own font
-// (docs/settings-screens.md § Device Settings is tabbed): all six tabs in
-// view. "Time Tracking" as the sixth was cut to "Time T" on every phone.
+// (docs/settings-screens.md § Device Settings is tabbed): the first six in
+// view, and the seventh, Notifications, a scroll away. "Time Tracking" as the
+// sixth was cut to "Time T" on every phone.
 
 import 'dart:io';
 
@@ -33,7 +34,9 @@ void main() {
         .load();
   });
 
-  testWidgets('six tabs, all in view from a 390 px phone up', (tester) async {
+  testWidgets('the first six tabs are in view from a 390 px phone up', (
+    tester,
+  ) async {
     final fixture = await buildFixture(
       companies: const [FakeCompany(id: 'co1', name: 'Acme')],
       closeStreamsSynchronously: true,
@@ -79,12 +82,18 @@ void main() {
       }
       final bar = find.byType(TabBar);
       final tabs = tester.widget<TabBar>(bar).tabs.cast<Tab>();
-      expect(tabs, hasLength(6));
-      expect(tabs.last.text, width < 600 ? 'Time' : 'Time Tracking');
+      expect(tabs, hasLength(7));
+      expect(tabs.last.text, 'Notifications');
+      expect(tabs[5].text, width < 600 ? 'Time' : 'Time Tracking');
       final strip = tester.state<ScrollableState>(
         find.descendant(of: bar, matching: find.byType(Scrollable)),
       );
-      expect(strip.position.maxScrollExtent, 0, reason: 'at $width px');
+      expect(strip.position.pixels, 0);
+      expect(
+        tester.getRect(find.text(tabs[5].text!)).right,
+        lessThanOrEqualTo(tester.getRect(bar).right),
+        reason: 'at $width px',
+      );
     }
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(milliseconds: 1));

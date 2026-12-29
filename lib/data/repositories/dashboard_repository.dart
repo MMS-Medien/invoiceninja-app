@@ -896,12 +896,14 @@ class DashboardRepository {
         maxAge: maxAge,
       );
 
-  Future<void> refreshRecentPayments(String companyId) => _refresh(
-    companyId: companyId,
-    kind: DashboardKind.recentPayments,
-    filterHash: kDashboardListFilterHash,
-    fetch: api.fetchRecentPayments,
-  );
+  Future<void> refreshRecentPayments(String companyId, {Duration? maxAge}) =>
+      _refresh(
+        companyId: companyId,
+        kind: DashboardKind.recentPayments,
+        filterHash: kDashboardListFilterHash,
+        fetch: api.fetchRecentPayments,
+        maxAge: maxAge,
+      );
 
   Future<void> refreshExpiredQuotes(String companyId) => _refresh(
     companyId: companyId,
@@ -910,12 +912,43 @@ class DashboardRepository {
     fetch: api.fetchExpiredQuotes,
   );
 
-  Future<void> refreshUpcomingQuotes(String companyId) => _refresh(
-    companyId: companyId,
-    kind: DashboardKind.upcomingQuotes,
-    filterHash: kDashboardListFilterHash,
-    fetch: api.fetchUpcomingQuotes,
-  );
+  Future<void> refreshUpcomingQuotes(String companyId, {Duration? maxAge}) =>
+      _refresh(
+        companyId: companyId,
+        kind: DashboardKind.upcomingQuotes,
+        filterHash: kDashboardListFilterHash,
+        fetch: api.fetchUpcomingQuotes,
+        maxAge: maxAge,
+      );
+
+  /// A cached list as the server sent it, whether it is every record there is,
+  /// and when it was fetched; null while none is cached. The money brief reads
+  /// more of a row than the panels' own models keep.
+  Future<({List<Map<String, dynamic>> rows, bool whole, DateTime at})?> rawList(
+    String companyId,
+    String kind,
+  ) async {
+    final row = await _dao.read(
+      companyId: companyId,
+      kind: kind,
+      filterHash: kDashboardListFilterHash,
+    );
+    if (row == null) return null;
+    final json = jsonDecode(row.payload);
+    final list = json is Map ? json['rows'] : json;
+    final total = json is Map ? json['total'] : null;
+    if (list is! List) return null;
+    return (
+      rows: [
+        for (final r in list)
+          if (r is Map<String, dynamic>) r,
+      ],
+      whole: total is int
+          ? total == list.length
+          : list.length < kDashboardListPageSize,
+      at: DateTime.fromMillisecondsSinceEpoch(row.fetchedAt),
+    );
+  }
 
   Future<void> refreshUpcomingRecurring(String companyId) => _refresh(
     companyId: companyId,

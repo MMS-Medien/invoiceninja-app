@@ -127,7 +127,7 @@ class DashboardInvoiceRow {
       for (final raw in invitations) {
         if (raw is! Map) continue;
         if ((raw['sent_date'] ?? '').toString().isNotEmpty) wasSent = true;
-        final viewed = _localDay(raw['viewed_date']);
+        final viewed = localDayOf(raw['viewed_date']);
         if (viewed != null &&
             (lastViewed == null || viewed.compareTo(lastViewed) > 0)) {
           lastViewed = viewed;
@@ -400,7 +400,7 @@ Date? _latest(List<Date?> dates) {
 /// Not `Date.tryParse`, which keeps the UTC calendar date verbatim: a portal
 /// view at 23:30 UTC is the next morning for a user east of Greenwich, and
 /// "viewed Oct 2" would name a day they did not live it on.
-Date? _localDay(Object? raw) {
+Date? localDayOf(Object? raw) {
   final text = (raw ?? '').toString();
   if (text.isEmpty) return null;
   final parsed = DateTime.tryParse('${text.replaceFirst(' ', 'T')}Z');

@@ -100,6 +100,7 @@ class BillingDocEmailScreen extends StatefulWidget {
     required this.onReactivate,
     required this.pdfFetcher,
     this.pdfRevision,
+    this.closeTo,
     this.initialTemplate,
     this.draftDate,
     this.onUseToday,
@@ -121,6 +122,10 @@ class BillingDocEmailScreen extends StatefulWidget {
   /// start with a trip to the picker. Ignored unless it is one this document
   /// type offers; the picker stays free to change it.
   final String? initialTemplate;
+
+  /// Where it goes once sent or closed, when a list opened it to work through
+  /// (the money brief): null goes back to the record.
+  final String? closeTo;
 
   final Services services;
   final String companyId;
@@ -785,7 +790,9 @@ class _BillingDocEmailScreenState extends State<BillingDocEmailScreen> {
   /// Pop back to the detail screen; fall back to a `go` when the screen was
   /// reached by a direct deep link / restored route (nothing to pop).
   void _doPop() {
-    if (context.canPop()) {
+    if (widget.closeTo case final to?) {
+      context.go(to);
+    } else if (context.canPop()) {
       context.pop();
     } else {
       context.go('/${widget.type.pluralLabelKey}/${widget.entityId}');

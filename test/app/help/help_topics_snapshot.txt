@@ -23,6 +23,7 @@ app.@keyboard_shortcuts
 app.@quick_create
 app.@welcome
 app.@whats_new
+brief
 calendar_connection.complete
 clients
 clients.@add_comment
@@ -553,6 +554,10 @@ settings.device_settings.menu_counters_help_pointer
 settings.device_settings.menu_counters_help_touch
 settings.device_settings.menu_item_order
 settings.device_settings.menu_item_order_help
+settings.device_settings.notifications
+settings.device_settings.notifications.brief_settings_help
+settings.device_settings.notifications.brief_show_details
+settings.device_settings.notifications.daily_money_brief
 settings.device_settings.open_purchase_orders
 settings.device_settings.out_of_stock
 settings.device_settings.over_budget

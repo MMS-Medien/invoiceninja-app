@@ -1047,6 +1047,42 @@ abstract final class DevicePrefKeys {
     PrefScope.account,
   );
 
+  /// The daily money brief's choices (`MoneyBriefPrefs`): off until turned on.
+  static const moneyBrief = PrefKey<String>(
+    'money_brief_json',
+    PrefCodec.string,
+    PrefScope.account,
+  );
+
+  /// The clients put off in it, each until a day (`BriefSnoozes`).
+  static const moneyBriefSnoozes = PrefKey<String>(
+    'money_brief_snoozes_json',
+    PrefCodec.string,
+    PrefScope.account,
+  );
+
+  /// The reminders this device sent (`ReminderSends`): the server doesn't
+  /// stamp one sent by hand.
+  static const moneyBriefSends = PrefKey<String>(
+    'money_brief_sends_json',
+    PrefCodec.string,
+    PrefScope.account,
+  );
+
+  /// What its messages have said, and those on their way (`BriefMessageLog`).
+  static const moneyBriefMessages = PrefKey<String>(
+    'money_brief_messages_json',
+    PrefCodec.string,
+    PrefScope.account,
+  );
+
+  /// Whether its "Get this in the morning?" was turned down.
+  static const moneyBriefOfferHidden = PrefKey<bool>(
+    'money_brief_offer_hidden',
+    PrefCodec.boolean,
+    PrefScope.account,
+  );
+
   /// In the order they were added; append new keys at the end.
   static const List<PrefKey<Object>> all = [
     locale,
@@ -1158,6 +1194,11 @@ abstract final class DevicePrefKeys {
     autoTimesheetsReminded,
     trialAssistant,
     trialGallery,
+    moneyBrief,
+    moneyBriefSnoozes,
+    moneyBriefSends,
+    moneyBriefMessages,
+    moneyBriefOfferHidden,
   ];
 
   /// The account preferences a sign-out keeps aside for the SAME user's
@@ -1198,6 +1239,8 @@ abstract final class DevicePrefKeys {
     autoTimesheetsExcludedApps.name,
     autoTimesheetsRetentionDays.name,
     autoTimesheetsDiscoveryHidden.name,
+    moneyBrief.name,
+    moneyBriefOfferHidden.name,
   };
 
   /// The rows a data wipe leaves in place: the [PrefScope.device] keys and the

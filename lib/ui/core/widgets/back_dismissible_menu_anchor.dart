@@ -47,6 +47,7 @@ class BackDismissibleMenuAnchor extends StatefulWidget {
     this.childFocusNode,
     this.controller,
     this.clearOfAnchor = false,
+    this.onShowing,
   });
 
   /// Passed through to [MenuAnchor.menuChildren].
@@ -87,6 +88,9 @@ class BackDismissibleMenuAnchor extends StatefulWidget {
   /// the blue Save button showing above it.
   final bool clearOfAnchor;
 
+  /// Told as the menu opens and closes, for a list that holds still under it.
+  final ValueChanged<bool>? onShowing;
+
   @override
   State<BackDismissibleMenuAnchor> createState() =>
       _BackDismissibleMenuAnchorState();
@@ -118,9 +122,15 @@ class _BackDismissibleMenuAnchorState extends State<BackDismissibleMenuAnchor> {
   /// ([BackDismissibleMenuAnchor.clearOfAnchor]), measured as it opens.
   double? _maxHeight;
 
+  bool _showing = false;
+
   void _onOpen() {
     if (widget.clearOfAnchor) _measure();
     _claim();
+    if (!_showing) {
+      _showing = true;
+      widget.onShowing?.call(true);
+    }
   }
 
   void _measure() {
@@ -169,6 +179,10 @@ class _BackDismissibleMenuAnchorState extends State<BackDismissibleMenuAnchor> {
     // its parent once it has no callbacks left.
     _child?.removeCallback(_onBack);
     _child = null;
+    if (_showing) {
+      _showing = false;
+      widget.onShowing?.call(false);
+    }
   }
 
   Future<bool> _onBack() async {

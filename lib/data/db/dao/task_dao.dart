@@ -306,6 +306,24 @@ class TaskDao extends BaseEntityDao<$TasksTable, TaskRow> with _$TaskDaoMixin {
     );
   }
 
+  /// Active stopped tasks of a client that are on no invoice: where time to
+  /// bill is looked for (the money brief). [limit] of them.
+  Future<List<TaskRow>> uninvoiced({
+    required String companyId,
+    required int limit,
+  }) =>
+      (select(tasks)
+            ..where(
+              (t) =>
+                  badgeBaseFilter(companyId) &
+                  t.invoiceId.equals('') &
+                  t.isRunning.equals(false) &
+                  t.clientId.equals('').not(),
+            )
+            ..orderBy([(t) => OrderingTerm.desc(t.updatedAt)])
+            ..limit(limit))
+          .get();
+
   Stream<List<TaskRow>> watchPage({
     required String companyId,
     required int offset,

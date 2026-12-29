@@ -43,6 +43,17 @@ class ReminderIntentExtrasTest {
     )
   }
 
+  /** Dropped, a tap on the morning message opened the app and not the brief. */
+  @Test
+  fun keepsTheMoneyBriefsTap() {
+    fun kept(payload: String) =
+      ReminderIntentExtras.keep("SELECT_NOTIFICATION", bundle("payload" to payload))
+    assertEquals(mapOf("payload" to "money_brief:Wpmbk5ezJn"), kept("money_brief:Wpmbk5ezJn"))
+    for (forged in listOf("money_brief:", "money_brief:a/b", "money_brief:a\nb", "xmoney_brief:a", "money_brief:" + "a".repeat(65))) {
+      assertEquals(emptyMap<String, Any>(), kept(forged))
+    }
+  }
+
   @Test
   fun keepsNothingForAnyOtherIntentOrValue() {
     assertEquals(emptyMap<String, Any>(), ReminderIntentExtras.keep("android.intent.action.MAIN", bundle("payload" to "log")))

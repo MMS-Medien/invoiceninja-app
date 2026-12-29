@@ -390,6 +390,11 @@ void main() {
         'auto_timesheets_logged_here_json',
         'auto_timesheets_reminder',
         'auto_timesheets_reminded',
+        'money_brief_json',
+        'money_brief_snoozes_json',
+        'money_brief_sends_json',
+        'money_brief_messages_json',
+        'money_brief_offer_hidden',
       };
       for (final key in DevicePrefKeys.all) {
         if (addedAfterV12.contains(key.name)) {

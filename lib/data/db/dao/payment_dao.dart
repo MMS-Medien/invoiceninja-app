@@ -242,6 +242,24 @@ class PaymentDao extends BaseEntityDao<$PaymentsTable, PaymentRow>
   /// JSON extract), optional status set, optional has-unapplied-funds chip
   /// (filters to rows where `applied < amount` — Decimal comparison via
   /// CAST). Sort field is one of [PaymentFieldIds].
+  /// Payments dated [from] or later, the newest first, archived ones included:
+  /// the money came in. [limit] of them.
+  Future<List<PaymentRow>> datedSince({
+    required String companyId,
+    required Date from,
+    required int limit,
+  }) =>
+      (select(payments)
+            ..where(
+              (p) =>
+                  p.companyId.equals(companyId) &
+                  p.isDeleted.equals(false) &
+                  p.date.isBiggerOrEqualValue(from.toIso()),
+            )
+            ..orderBy([(p) => OrderingTerm.desc(p.date)])
+            ..limit(limit))
+          .get();
+
   Stream<List<PaymentRow>> watchPage({
     required String companyId,
     required int offset,

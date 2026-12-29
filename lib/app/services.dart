@@ -37,6 +37,8 @@ import 'package:admin/app/script_fonts.dart';
 import 'package:admin/app/back_online_signal.dart';
 import 'package:admin/app/confirm_actions_controller.dart';
 import 'package:admin/app/mobile_app_promo_controller.dart';
+import 'package:admin/app/money_brief_controller.dart';
+import 'package:admin/app/money_brief_scheduler.dart';
 import 'package:admin/app/review_prompt_controller.dart';
 import 'package:admin/app/terminal_controller.dart';
 import 'package:admin/app/terminal_decline_notices.dart';
@@ -170,6 +172,7 @@ import 'package:admin/data/repositories/company_sync_dispatcher.dart';
 import 'package:admin/data/repositories/credit_repository.dart';
 import 'package:admin/data/repositories/dashboard_repository.dart';
 import 'package:admin/data/repositories/list_totals_repository.dart';
+import 'package:admin/data/repositories/money_brief_repository.dart';
 import 'package:admin/data/repositories/edit_draft_repository.dart';
 import 'package:admin/data/repositories/number_availability_repository.dart';
 import 'package:admin/data/repositories/design_repository.dart';
@@ -1768,6 +1771,41 @@ class Services implements SidebarBadgeContext {
   /// for a timer that crosses one in the background. Started only once the
   /// user turns a reminder on (`ReminderHost`).
   late final LocalNotifications localNotifications = LocalNotifications();
+
+  /// The daily money brief (docs/money-brief.md).
+  late final MoneyBriefController moneyBrief = MoneyBriefController(
+    store: devicePrefs,
+    repository: MoneyBriefRepository(
+      db: db,
+      dashboard: dashboard,
+      invoices: invoices,
+      quotes: quotes,
+      payments: payments,
+      tasks: tasks,
+      expenses: expenses,
+      clients: clients,
+      projects: projects,
+      groups: groupSettings,
+      companies: company,
+    ),
+    session: auth.session,
+    remindersOn: assistantRemindersOn,
+    realIds: db.idRemapDao.resolveAllAnyType,
+    landed: sync.landed,
+  );
+
+  /// Its morning messages, while the shell is mounted (`MoneyBriefHost`).
+  MoneyBriefScheduler? moneyBriefScheduler;
+
+  /// Takes them away with the session, those of an earlier run included.
+  Future<void> _endMoneyBrief() async {
+    final scheduler = moneyBriefScheduler;
+    if (scheduler != null) return scheduler.endSession();
+    if (!moneyBrief.prefs.on) return;
+    for (final id in MoneyBriefScheduler.ids) {
+      await localNotifications.cancel(id);
+    }
+  }
 
   /// The owners of the time-tracking preferences (Device Settings → Time
   /// Tracking, and Forms → Items → Task lines). One each, shared: the store
@@ -3662,6 +3700,8 @@ class Services implements SidebarBadgeContext {
       // stopped first, and nothing is indexed until a session starts
       // (docs/system-search.md § Privacy).
       await services.systemSearch?.endSession();
+      // The morning messages name the outgoing user's clients.
+      await services._endMoneyBrief();
       // The card reader's session belongs to the outgoing user's company.
       // Waits (bounded) for a card charge in flight to be answered first.
       await terminal.reset();
@@ -4915,6 +4955,9 @@ class Services implements SidebarBadgeContext {
         afterEmailing.prefs.copyWith(folderBookmark: bookmark),
       ),
     );
+    // Made now, not when the page first opens: it notes every reminder this
+    // device sends.
+    services.moneyBrief;
     services._releaseMemory = () {
       for (final repo in entities.repos.values) {
         repo.clearDecodedRows();

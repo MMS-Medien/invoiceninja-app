@@ -338,6 +338,18 @@ class TaskRepository extends BaseEntityRepository<Task, TaskApi>
       )
       .map((rows) => rows.map(_fromRow).toList(growable: false));
 
+  /// `TaskDao.uninvoiced`.
+  Future<List<Task>> uninvoiced({
+    required String companyId,
+    required int limit,
+  }) async => [
+    for (final row in await db.taskDao.uninvoiced(
+      companyId: companyId,
+      limit: limit,
+    ))
+      _fromRow(row),
+  ];
+
   /// The tasks that aren't [userId]'s own and can still hold time of theirs
   /// worked since [since] — see [TaskDao.othersChangedSince].
   Future<List<Task>> othersWorkedSince({

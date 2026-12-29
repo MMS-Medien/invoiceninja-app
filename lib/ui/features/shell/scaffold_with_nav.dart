@@ -17,7 +17,9 @@ import 'package:admin/app/shell_mounted_notifier.dart';
 import 'package:admin/app/assistant_controller.dart';
 import 'package:admin/app/help_panel_controller.dart';
 import 'package:admin/ui/features/help/open_help.dart';
+import 'package:admin/app/money_brief_scheduler.dart';
 import 'package:admin/app/services.dart';
+import 'package:admin/ui/features/money_brief/widgets/money_brief_host.dart';
 import 'package:admin/ui/features/assistant/assistant_host.dart';
 import 'package:admin/ui/features/assistant/assistant_return.dart';
 import 'package:admin/app/shortcut_hint_controller.dart';
@@ -657,7 +659,10 @@ class _ScaffoldWithNavState extends State<ScaffoldWithNav> {
   }
 
   Widget _reminders(Widget child) {
-    final shell = kRemindersShipped ? ReminderHost(child: child) : child;
+    final brief = MoneyBriefScheduler.offered
+        ? MoneyBriefHost(child: child)
+        : child;
+    final shell = kRemindersShipped ? ReminderHost(child: brief) : brief;
     return kAutoTimesheetsShipped && autoTimesheetsPlatformSupported
         ? TimesheetsReminderHost(child: shell)
         : shell;
