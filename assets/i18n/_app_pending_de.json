@@ -5005,5 +5005,11 @@
   "expense_markup_added_minimum": "Mit Ihrem Aufschlag hinzugefügt: :before → :after",
   "expense_markup_added_minimum_mixed": "Mit Ihrem Aufschlag hinzugefügt.",
   "expense_markup_own_in_use": "Die Firma hat noch keinen Standardaufschlag, daher wird Ihr eigener Aufschlag von :percent verwendet.",
-  "use_for_everyone": "Für alle verwenden"
+  "use_for_everyone": "Für alle verwenden",
+  "client_portal_restrict_to_contact": "Auf Kontakt beschränken",
+  "client_portal_restrict_to_contact_help": "Kontakte sehen nur Rechnungen, Angebote, Gutschriften und Zahlungen, bei denen sie Empfänger sind",
+  "e_invoice_seller_email": "Verkäufer-E-Mail in E-Rechnungen",
+  "e_invoice_seller_email_help": "Die E-Mail-Adresse, die in E-Rechnungen und E-Angeboten als Kontakt des Verkäufers steht",
+  "use_company_email": "Firmen-E-Mail verwenden",
+  "use_user_email": "Benutzer-E-Mail verwenden"
 }

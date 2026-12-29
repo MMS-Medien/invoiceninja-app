@@ -36,6 +36,7 @@ const kClientPortalSettingsSearchKeys = <String>[
   'mobile_version',
   'preference_product_notes_for_html_view',
   'enable_client_profile_update',
+  'client_portal_restrict_to_contact',
   'client_document_upload',
   'vendor_document_upload',
   'accept_purchase_order_number',
@@ -117,6 +118,11 @@ class ClientPortalScreen extends StatelessWidget {
           label: context.tr('enable_client_profile_update'),
           apiKey: 'enable_client_profile_update',
           subtitle: context.trIfDefined('enable_client_profile_update_help'),
+        ),
+        OverridableSwitchField(
+          label: context.tr('client_portal_restrict_to_contact'),
+          apiKey: 'client_portal_restrict_to_contact',
+          subtitle: context.tr('client_portal_restrict_to_contact_help'),
         ),
       ],
     );

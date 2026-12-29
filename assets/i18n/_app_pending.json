@@ -5011,5 +5011,11 @@
   "expense_markup_added_minimum": "Added with your markup: :before → :after",
   "expense_markup_added_minimum_mixed": "Added with your markup.",
   "expense_markup_own_in_use": "The company has no default yet, so your own :percent markup is used.",
-  "use_for_everyone": "Use for everyone"
+  "use_for_everyone": "Use for everyone",
+  "client_portal_restrict_to_contact": "Restrict to Contact",
+  "client_portal_restrict_to_contact_help": "Contacts only see invoices, quotes, credits and payments they are a recipient of",
+  "e_invoice_seller_email": "E-Invoice Seller Email",
+  "e_invoice_seller_email_help": "The email address used as the seller contact in e-invoices and e-quotes",
+  "use_company_email": "Use Company Email",
+  "use_user_email": "Use User Email"
 }

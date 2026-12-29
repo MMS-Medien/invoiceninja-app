@@ -344,6 +344,9 @@ abstract class CompanySettingsApi with _$CompanySettingsApi {
     String? clientPortalPrivacyPolicy,
     @JsonKey(name: 'client_portal_enable_uploads')
     bool? clientPortalEnableUploads,
+    // A contact sees only the documents they are a recipient of.
+    @JsonKey(name: 'client_portal_restrict_to_contact')
+    bool? clientPortalRestrictToContact,
     @JsonKey(name: 'client_portal_allow_under_payment')
     bool? clientPortalAllowUnderPayment,
     @JsonKey(name: 'client_portal_under_payment_minimum')
@@ -412,6 +415,8 @@ abstract class CompanySettingsApi with _$CompanySettingsApi {
     @JsonKey(name: 'enable_e_invoice') bool? enableEInvoice,
     @JsonKey(name: 'e_invoice_type') String? eInvoiceType,
     @JsonKey(name: 'e_quote_type') String? eQuoteType,
+    // Seller contact email in e-documents: `user` (default) or `company`.
+    @JsonKey(name: 'e_invoice_seller_email') String? eInvoiceSellerEmail,
     @JsonKey(name: 'merge_e_invoice_to_pdf') bool? mergeEInvoiceToPdf,
     @JsonKey(name: 'skip_automatic_email_with_peppol')
     bool? skipAutomaticEmailWithPeppol,
@@ -561,6 +566,7 @@ const Set<String> _settingsBoolKeys = {
   'enable_client_portal_tasks',
   'enable_client_portal_password',
   'client_portal_enable_uploads',
+  'client_portal_restrict_to_contact',
   'client_portal_allow_under_payment',
   'client_portal_allow_over_payment',
   'client_can_register',

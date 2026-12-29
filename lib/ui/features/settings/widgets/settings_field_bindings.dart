@@ -720,6 +720,10 @@ final Map<String, SettingsBinding> _bindings = <String, SettingsBinding>{
     read: (s) => s.clientPortalEnableUploads?.toString(),
     write: (s, v) => s.copyWith(clientPortalEnableUploads: _parseBool(v)),
   ),
+  'client_portal_restrict_to_contact': (
+    read: (s) => s.clientPortalRestrictToContact?.toString(),
+    write: (s, v) => s.copyWith(clientPortalRestrictToContact: _parseBool(v)),
+  ),
   // Default document visibility for new uploads. Company-scope only in
   // practice (the server reads it off the company), but it lives in
   // `settings` so it binds like any other cascade key.
@@ -952,6 +956,10 @@ final Map<String, SettingsBinding> _bindings = <String, SettingsBinding>{
   'e_quote_type': (
     read: (s) => s.eQuoteType,
     write: (s, v) => s.copyWith(eQuoteType: v),
+  ),
+  'e_invoice_seller_email': (
+    read: (s) => s.eInvoiceSellerEmail,
+    write: (s, v) => s.copyWith(eInvoiceSellerEmail: v),
   ),
   'merge_e_invoice_to_pdf': (
     read: (s) => s.mergeEInvoiceToPdf?.toString(),

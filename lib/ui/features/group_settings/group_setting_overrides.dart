@@ -525,6 +525,10 @@ const Map<String, SettingOverrideSpec> kSettingOverrideSpecs = {
     'enable_client_profile_update',
     'client_portal',
   ),
+  'client_portal_restrict_to_contact': SettingOverrideSpec(
+    'client_portal_restrict_to_contact',
+    'client_portal',
+  ),
   'client_portal_enable_uploads': SettingOverrideSpec(
     'client_document_upload',
     'client_portal',
@@ -639,6 +643,11 @@ const Map<String, SettingOverrideSpec> kSettingOverrideSpecs = {
   'enable_e_invoice': SettingOverrideSpec('enable_e_invoice', 'e_invoice'),
   'e_invoice_type': SettingOverrideSpec('e_invoice_type', 'e_invoice'),
   'e_quote_type': SettingOverrideSpec('e_quote_type', 'e_invoice'),
+  'e_invoice_seller_email': SettingOverrideSpec(
+    'e_invoice_seller_email',
+    'e_invoice',
+    OverrideValueKind.word,
+  ),
   'merge_e_invoice_to_pdf': SettingOverrideSpec(
     'merge_e_invoice_to_pdf',
     'e_invoice',

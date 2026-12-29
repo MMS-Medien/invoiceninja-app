@@ -17,6 +17,7 @@ void main() {
       'preference_product_notes_for_html_view',
       'enable_client_profile_update',
       'client_portal_enable_uploads',
+      'client_portal_restrict_to_contact',
       'vendor_portal_enable_uploads',
       'accept_client_input_quote_approval',
       // Settings tab — Legal
@@ -62,6 +63,7 @@ void main() {
         'enable_client_portal_password',
         'enable_client_profile_update',
         'client_portal_enable_uploads',
+        'client_portal_restrict_to_contact',
         'vendor_portal_enable_uploads',
         'accept_client_input_quote_approval',
         'show_pdfhtml_on_mobile',
