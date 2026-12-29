@@ -158,6 +158,31 @@ void main() {
       expect(await search('cafe'), isEmpty);
     });
 
+    test(
+      'the tag row keeps the products with any of the chosen tags',
+      () async {
+        Future<List<String>> tagged(Set<String> ids, {String? search}) async =>
+            [
+              for (final row
+                  in await db.productDao
+                      .watchPage(
+                        companyId: co,
+                        offset: 0,
+                        limit: 50,
+                        search: search,
+                        rankSearch: true,
+                        tagIds: ids,
+                      )
+                      .first)
+                row.id,
+            ];
+        expect(await tagged({'t1'}), ['cup', 'lid']);
+        expect(await tagged({'t1'}, search: 'lid'), ['lid']);
+        expect(await tagged({'t1', 'none'}), ['cup', 'lid']);
+        expect(await tagged({'none'}), isEmpty);
+      },
+    );
+
     test('the ids asked for are the server\'s', () async {
       await tag('tmp_1', 'Cafe new');
       expect(await db.productDao.tagIdsNamed(companyId: co, search: 'cafe x'), {

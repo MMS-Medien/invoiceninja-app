@@ -16,6 +16,7 @@ import 'package:admin/data/models/domain/expense_category.dart';
 import 'package:admin/data/models/domain/group_setting.dart';
 import 'package:admin/data/models/domain/product.dart';
 import 'package:admin/data/models/domain/project.dart';
+import 'package:admin/data/models/domain/tag.dart';
 import 'package:admin/data/models/domain/task.dart';
 import 'package:admin/data/models/value/currency.dart';
 import 'package:admin/data/prefs/device_pref_keys.dart';
@@ -26,6 +27,7 @@ import 'package:admin/domain/billing/invoice_line_grouping.dart';
 import 'package:admin/domain/date_placeholders.dart';
 import 'package:admin/domain/entity_state.dart';
 import 'package:admin/domain/expenses/expense_markup.dart';
+import 'package:admin/domain/entity_type.dart';
 import 'package:admin/l10n/localization.dart';
 import 'package:admin/ui/core/adaptive.dart';
 import 'package:admin/ui/core/utils/haptics.dart';
@@ -40,12 +42,14 @@ import 'package:admin/ui/features/billing_shared/add_unbilled/unbilled_line_item
 import 'package:admin/ui/features/billing_shared/line_item_editor/product_stock_label.dart';
 import 'package:admin/ui/features/billing_shared/line_item_picker/line_item_picker_result.dart';
 import 'package:admin/ui/features/billing_shared/line_item_picker/line_item_picker_summary.dart';
+import 'package:admin/ui/features/billing_shared/line_item_picker/product_tag_strip.dart';
 import 'package:admin/ui/features/billing_shared/line_item_picker/quick_product_dialog.dart';
 import 'package:admin/ui/features/expenses/widgets/expense_create_dialog.dart';
 import 'package:admin/utils/formatting.dart';
 import 'package:admin/utils/search_fold.dart';
 import 'package:collection/collection.dart';
 import 'package:decimal/decimal.dart';
+import 'package:flutter/foundation.dart' show setEquals;
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:admin/utils/number_label.dart';
@@ -57,6 +61,9 @@ const _kTaskPickerMode = 'uninvoiced';
 /// The same pair for the Expenses tab: billable and not yet invoiced — never
 /// `uninvoiced`, which also matches a non-billable overhead expense.
 const _kExpensePickerMode = 'pending';
+
+/// How many pages of products the picker lists.
+const _kProductPages = 4;
 
 /// Tabbed multi-select picker body for the billing-doc edit screens.
 ///
@@ -173,6 +180,12 @@ class _LineItemPickerBodyState extends State<LineItemPickerBody>
   bool _loadingProducts = true;
   List<Product> _products = const [];
   StreamSubscription<List<Product>>? _productSub;
+
+  /// The tags a product can carry, for the row beside the filter; none, no
+  /// row. [_selTags] are the ones the products are narrowed to.
+  List<Tag> _tags = const [];
+  final Set<String> _selTags = <String>{};
+  StreamSubscription<List<Tag>>? _tagSub;
 
   /// Whether this phone can scan a barcode (`docs/barcode-scanning.md`).
   bool _canScan = false;
@@ -291,6 +304,7 @@ class _LineItemPickerBodyState extends State<LineItemPickerBody>
       _loadExpenseDefaults(services);
     }
     _subscribeProducts(initial: true);
+    unawaited(_watchTags(services).catchError((_) {}));
     context.read<BarcodeScanner?>()?.isSupported().then((ok) {
       if (ok && mounted) setState(() => _canScan = true);
     });
@@ -499,6 +513,7 @@ class _LineItemPickerBodyState extends State<LineItemPickerBody>
   void dispose() {
     _productDebounce?.cancel();
     _productSub?.cancel();
+    _tagSub?.cancel();
     _filterCtl.removeListener(_onFilterChanged);
     _filterCtl.dispose();
     _tabCtl.dispose();
@@ -743,16 +758,32 @@ class _LineItemPickerBodyState extends State<LineItemPickerBody>
     // A multi-word search fetches page 1 per selective word — the server
     // matches `filter=` as one phrase (see `ensureSearchLoaded`).
     final products = services.products;
-    Future<bool> page1(String? term, {bool phrase = false}) =>
+    final tagIds = {..._selTags};
+    // A tag not yet on the server names nothing there.
+    final wireTagIds = {
+      for (final id in tagIds)
+        if (!id.startsWith('tmp_')) id,
+    };
+    Future<bool> load(int page, String? term, {bool phrase = false}) =>
         products.ensurePageLoaded(
           companyId: widget.companyId,
-          page: 1,
+          page: page,
           search: term,
           phraseOnWire: phrase,
+          extraFilters: {if (wireTagIds.isNotEmpty) 'tag_ids': wireTagIds},
         );
+    Future<bool> page1(String? term, {bool phrase = false}) =>
+        load(1, term, phrase: phrase);
     Future<void> fetch() async {
+      if (tagIds.isNotEmpty && wireTagIds.isEmpty) return;
       if (_productSearch.isEmpty) {
-        await page1(null);
+        // Everything with the chosen tags, up to what the list shows: they
+        // are picked to browse, and page 1 is only the 50 newest.
+        final pages = wireTagIds.isEmpty ? 1 : _kProductPages;
+        for (var page = 1; page <= pages; page++) {
+          final more = await load(page, null);
+          if (!more || !mounted || !setEquals(tagIds, _selTags)) return;
+        }
         return;
       }
       await ensureSearchLoaded(
@@ -776,7 +807,10 @@ class _LineItemPickerBodyState extends State<LineItemPickerBody>
           // typical pick-from-recent flow finds the product near the top.
           // A custom field's order is made here ([_inSortOrder]), so the
           // window is wide enough to hold a whole catalog.
-          loadedPages: _kProductCustomSorts.contains(_productSort) ? 20 : 4,
+          loadedPages: _kProductCustomSorts.contains(_productSort)
+              ? 20
+              : _kProductPages,
+          tagIds: tagIds,
         )
         .listen((rows) {
           if (!mounted) return;
@@ -786,6 +820,29 @@ class _LineItemPickerBodyState extends State<LineItemPickerBody>
             _tickScannedProduct();
           });
         });
+  }
+
+  // `async`, as [_fetchTagged] is.
+  Future<void> _watchTags(Services services) async {
+    _tagSub = services.tags
+        .watchAll(
+          companyId: widget.companyId,
+          entityType: EntityType.product.name,
+        )
+        .listen((tags) {
+          if (!mounted) return;
+          setState(() => _tags = tags);
+          // A chosen tag deleted meanwhile has no chip left to take it off.
+          final ids = {for (final t in tags) t.id};
+          if (_selTags.any((id) => !ids.contains(id))) {
+            _selectTags(() => _selTags.retainAll(ids));
+          }
+        }, onError: (_) {});
+  }
+
+  void _selectTags(VoidCallback change) {
+    setState(change);
+    _subscribeProducts();
   }
 
   // `async`, so a fake with no such method fails the future, not the caller.
@@ -1084,8 +1141,11 @@ class _LineItemPickerBodyState extends State<LineItemPickerBody>
     // from the list too (the expense strip holds a 40 px field, on a second
     // row with the minimum but on a phone, and grows with the text scale).
     final textScale = MediaQuery.textScalerOf(context).scale(1);
+    final activeTab = _tabs[_tabCtl.index.clamp(0, _tabs.length - 1)];
+    final showTags = activeTab == _TabKind.products && _tags.isNotEmpty;
     final chromeHeight =
         300.0 +
+        (showTags ? ProductTagStrip.heightOf(context) + 8 : 0) +
         (_selTasks.isNotEmpty ? 48.0 * textScale : 0) +
         (_selExpenses.isNotEmpty
             ? (_offersMinimum && !Breakpoints.isPhone(context) ? 100.0 : 56.0) *
@@ -1096,7 +1156,18 @@ class _LineItemPickerBodyState extends State<LineItemPickerBody>
       double.infinity,
     );
 
-    final activeTab = _tabs[_tabCtl.index.clamp(0, _tabs.length - 1)];
+    final tagStrip = Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: ProductTagStrip(
+        tags: _tags,
+        selected: _selTags,
+        color: tokens.surface,
+        onToggle: (id) => _selectTags(() {
+          if (!_selTags.remove(id)) _selTags.add(id);
+        }),
+        onClear: () => _selectTags(_selTags.clear),
+      ),
+    );
 
     final filterField = Padding(
       // Above the footer, the footer's own padding supplies the gap below.
@@ -1178,8 +1249,11 @@ class _LineItemPickerBodyState extends State<LineItemPickerBody>
           // size-to-content here). The `_tabCtl` listener already fires
           // `setState` on tab-index change, so the swap happens
           // automatically when the user taps a tab label.
+          if (showTags && !widget.filterAtBottom) tagStrip,
           _tabBody(activeTab, maxListHeight),
           Divider(height: 1, color: tokens.border),
+          // Beside the filter there too, in reach of a thumb.
+          if (showTags && widget.filterAtBottom) tagStrip,
           if (widget.filterAtBottom) filterField,
           if (_selTasks.isNotEmpty)
             TaskLinesStrip(
@@ -1229,10 +1303,12 @@ class _LineItemPickerBodyState extends State<LineItemPickerBody>
   /// Offer "Create «filter»" on the Products tab when the typed text names
   /// no existing product (invoiceninja/ui#3384) — not only when the list is
   /// empty: a search for "Web" that matches "Web Hosting" still wants a way
-  /// to make a product called "Web".
+  /// to make a product called "Web". Not while a tag is chosen: a product of
+  /// that name may be there without the tag.
   bool get _showCreateProduct {
     final q = foldSearchText(squashWhitespace(_filter));
     if (!_canCreateProducts || q.isEmpty || _loadingProducts) return false;
+    if (_selTags.isNotEmpty) return false;
     return !_products.any(
       (p) => foldSearchText(squashWhitespace(p.productKey)) == q,
     );
@@ -1322,6 +1398,8 @@ class _LineItemPickerBodyState extends State<LineItemPickerBody>
     unawaited(InHaptics.success());
     final productsTab = _tabs.indexOf(_TabKind.products);
     if (productsTab >= 0) _tabCtl.index = productsTab;
+    // The product scanned may not carry the chosen tags.
+    if (_selTags.isNotEmpty) _selectTags(_selTags.clear);
     setState(() => _pendingScan = code);
     _filterCtl.text = code;
     // The same code again finds its rows already loaded.

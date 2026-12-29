@@ -69,6 +69,7 @@ class _StubProductRepo implements ProductRepository {
     String? groupField,
     String? badgeModeId,
     bool rankSearch = false,
+    Set<String> tagIds = const {},
   }) => const Stream<List<Product>>.empty();
 
   @override

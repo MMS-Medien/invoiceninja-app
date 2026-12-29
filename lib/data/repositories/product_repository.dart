@@ -108,6 +108,8 @@ class ProductRepository extends BaseEntityRepository<Product, ProductApi>
     String? badgeModeId,
     // Best match first — the line-item pickers; see `ProductDao.watchPage`.
     bool rankSearch = false,
+    // Only products with any of these tags — the Add Items picker's tag row.
+    Set<String> tagIds = const {},
   }) {
     assert(
       loadedPages >= 1,
@@ -129,6 +131,7 @@ class ProductRepository extends BaseEntityRepository<Product, ProductApi>
           customValues4: customFilters[4] ?? const {},
           groupField: groupField,
           rankSearch: rankSearch,
+          tagIds: tagIds,
         )
         .map((rows) => rows.map(_fromRow).toList(growable: false));
   }

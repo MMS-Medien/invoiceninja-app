@@ -254,6 +254,7 @@ the honest default.
 | Billing-doc edit — items-section FAB → tabbed multi-select picker (Products / Tasks / Expenses; tasks client-scoped to uninvoiced, expenses to billable and uninvoiced (`client_status=pending`, never non-billable overhead), the filter in the query so an older unbilled row is not lost behind 250 newer billed ones; exclude already-attached; Select All per tab; projectId carry-over) — Tasks / Expenses on invoice / quote / credit / recurring, products only on a PO | 🟡 | 🟡 | ✅ | ✅ | React and v1 offer logged tasks and expenses on the invoice only |
 | Billing-doc edit — Add Items sorted by item, price or a product custom field (an article number), remembered | ❌ | ❌ | ✅ | | Beta feedback |
 | Billing-doc edit — the product pickers (Add Items, the line item table) also find a product by the name of its tag | ❌ | ❌ | ✅ | | invoiceninja discussion 13369 |
+| Billing-doc edit — Add Items has a row of product tags to tap, narrowing the products with the search | ❌ | ❌ | ✅ | | user feedback |
 | Editors — "Unsaved" and "Saved · 18:56" at the title, under it in a side pane and on a phone | ❌ | ❌ | ✅ | | invoiceninja/app#272; docs/after-saving.md |
 | Billing-doc edit — create a product from the items picker (`Create "<text>"`, prefilled dialog) | ✅ | — | ✅ | | |
 | Billing-doc edit — scan a product's barcode with the phone's camera in Add Items (the code searched like typed text; the one product whose key or custom field is the code ticked; iOS 16+ and store Android builds) | ❌ | ❌ | ✅ | | invoiceninja#2579, docs/barcode-scanning.md |

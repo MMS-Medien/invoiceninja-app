@@ -139,6 +139,17 @@ Add Items and the line item table find a product by the name of its tag (invoice
 
 The server's `filter=` reads no tag, so `ProductRepository.ensureTaggedLoaded` asks for the matching tags' products by `tag_ids`, page 1, and makes no request when no tag matches.
 
+## Add Items has a row of tags to tap
+
+`ProductTagStrip`, beside the picker's search (under it in the dialog, above it on the phone sheet, where the search sits by the thumb), shows the tags a product can carry — the same set as the Products list's Tags filter, global ones included — and only when there are any. Chosen tags are "any of these", as in that filter and the server's `tag_ids`, and apply together with the search (`ProductDao.watchPage(tagIds:)`, in SQL before the `LIMIT`; the list filters its decoded rows instead). Choosing a tag fetches its products by `tag_ids`, as many pages as the picker lists, not only page 1: a tag is tapped to browse.
+
+- The strip is outside the products list, so an empty result keeps it: it is the way back.
+- **No Create row while a tag is chosen:** a product of that name may exist without the tag.
+- A barcode scan clears the chosen tags, for the same reason.
+- The strip is in the search field's `TextFieldTapRegion`, so a click on a tag leaves the caret in the search.
+
+Tests: `line_item_picker_tags_test.dart`, `product_dao_search_test.dart` › tags.
+
 ## Every list search matches each word on its own
 
 **What shipped.** A user moving from the old desktop app reported that `s22 120hz` did not find "Samsung Galaxy S22 5G OLED 120Hz Screen (TCGJ)": the old app split the search into words, and this one matched the whole text as one phrase, so the words had to sit side by side in one field.

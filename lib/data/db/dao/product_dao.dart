@@ -171,17 +171,30 @@ class ProductDao extends BaseEntityDao<$ProductsTable, ProductRow>
             tags.isDeleted.equals(false) &
             searchLike(tags.name, word),
       );
-    final carried = named()
-      ..where(
-        const CustomExpression<bool>(
-          'tags.id IN (SELECT CASE tag.type '
-          "WHEN 'object' THEN json_extract(tag.value, '\$.id') "
-          'ELSE tag.value END FROM json_each(CASE '
-          'WHEN json_valid(products.payload) THEN products.payload '
-          "ELSE '{}' END, '\$.tags') AS tag)",
-        ),
-      );
+    final carried = named()..where(_carriesTag);
     return existsQuery(named()) & existsQuery(carried);
+  }
+
+  /// Whether the product of the row being read carries the tag of the row being
+  /// read, for a subquery over `tags`.
+  static const _carriesTag = CustomExpression<bool>(
+    'tags.id IN (SELECT CASE tag.type '
+    "WHEN 'object' THEN json_extract(tag.value, '\$.id') "
+    'ELSE tag.value END FROM json_each(CASE '
+    'WHEN json_valid(products.payload) THEN products.payload '
+    "ELSE '{}' END, '\$.tags') AS tag)",
+  );
+
+  /// Whether a product carries any of [tagIds], as the server's `tag_ids`.
+  Expression<bool> _hasAnyTag(Set<String> tagIds, {required String companyId}) {
+    final tags = attachedDatabase.tags;
+    return existsQuery(
+      selectOnly(tags)
+        ..addColumns([tags.id])
+        ..where(
+          tags.companyId.equals(companyId) & tags.id.isIn(tagIds) & _carriesTag,
+        ),
+    );
   }
 
   /// The server ids of the tags whose name holds any word of [search]: what
@@ -212,6 +225,9 @@ class ProductDao extends BaseEntityDao<$ProductsTable, ProductRow>
   /// rows whose product key alone holds every word
   /// of [search]: Tab / Enter takes the first row, so `s22` should land on
   /// the product keyed `S22` before one that only mentions it in its notes.
+  ///
+  /// [tagIds] keeps the products with any of these tags (the Add Items
+  /// picker's tag row). A list filters its decoded rows instead.
   Stream<List<ProductRow>> watchPage({
     required String companyId,
     required int offset,
@@ -227,6 +243,7 @@ class ProductDao extends BaseEntityDao<$ProductsTable, ProductRow>
     String? groupField,
     String? badgeModeId,
     bool rankSearch = false,
+    Set<String> tagIds = const {},
   }) {
     final q = select(products)..where((p) => p.companyId.equals(companyId));
     // Status-tab strip (#98): the SAME predicate the tab's count uses, so
@@ -259,6 +276,10 @@ class ProductDao extends BaseEntityDao<$ProductsTable, ProductRow>
           isDeleted: p.isDeleted,
         ),
       );
+    }
+
+    if (tagIds.isNotEmpty) {
+      q.where((_) => _hasAnyTag(tagIds, companyId: companyId));
     }
 
     if (search != null && search.isNotEmpty) {
