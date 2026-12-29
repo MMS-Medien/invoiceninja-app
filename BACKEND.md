@@ -4680,3 +4680,9 @@ Each was confirmed in the server source while fixing the app side (the app no lo
 - **Server:** `app/Services/EDocument/Standards/Peppol/PeppolTaxCalculator.php` (`getExemptionReasonMetadataForItem`) against `ZugferdEDocument::invoiceLineTradeTaxClassification` (since `531d336a79`). Read 2026-12-23, not run.
 - **What happens:** for a 0% line to a business in another EU country, ZUGFeRD tells goods (K) from services and digital products (AE). Peppol gives K, intra-community supply, for both, unless the line's category is Reverse Charge.
 - **Ask:** the same split on Peppol. The line's own tax category also stays Services or Physical Goods in both apps, which a German user (2026-12-23) read as the switch not having happened.
+
+## An email error stays on an invitation after a later send succeeds — **O (found 2026-12-29 from invoiceninja/app#279; read against v5-develop and v5.14.2, not probed)**
+
+`NinjaMailerJob::logMailError` writes `email_error` on the invitation when a send fails. On a later success `MailSentListener` writes only `sent_date` and `message_id`, so the old error is still sent to every client. Where a mail service reports back, its webhook sets `email_status`, which the app puts first; over plain SMTP nothing does, so the contact reads Error for good. **Fix:** `$invitation->email_error = null;` beside `message_id` in `MailSentListener::handle`.
+
+**Client status:** nothing to do. The invitation says nothing reliable about which came last, the error or the send, so the app shows what it is sent rather than guess and hide a real failure.
