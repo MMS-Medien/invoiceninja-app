@@ -5091,5 +5091,8 @@
   "widget_due_week_count": ":count سررسید تا ۷ روز",
   "widget_quotes_expiring_one": "۱ پیش‌فاکتور رو به انقضا",
   "widget_quotes_expiring_many": ":count پیش‌فاکتور رو به انقضا",
-  "use_default": "استفاده از پیش‌فرض"
+  "use_default": "استفاده از پیش‌فرض",
+  "send_with_these_dates": "با همین تاریخ‌ها ارسال شود؟",
+  "draft_due_date_passed": "تاریخ سررسید :date گذشته است",
+  "drafts_with_old_dates": "پیش‌نویس‌هایی با تاریخ قدیمی یا سررسید گذشته: :count"
 }

@@ -19,6 +19,7 @@ import 'package:admin/ui/core/widgets/empty_state.dart';
 import 'package:admin/ui/core/widgets/notify.dart';
 import 'package:admin/ui/features/billing_shared/billing_doc_type.dart';
 import 'package:admin/ui/features/billing_shared/email/billing_doc_email_screen.dart';
+import 'package:admin/ui/features/billing_shared/email/draft_date_check.dart';
 import 'package:admin/utils/formatting.dart';
 
 /// Route wrapper for `/<billing_doc>/:id/email`. Resolves the active
@@ -160,7 +161,8 @@ class _BillingDocEmailRouteScreenState
     pdfFetcher,
     required Object pdfRevision,
     Date? draftDate,
-    Future<void> Function()? onUseToday,
+    DraftDateProblem? dateProblem,
+    Future<bool> Function()? onUseToday,
   }) => BillingDocEmailScreen(
     services: _services,
     companyId: _companyId,
@@ -185,6 +187,7 @@ class _BillingDocEmailRouteScreenState
     closeTo: widget.closeTo,
     // Its words need the company's date format.
     draftDate: _formatter == null ? null : draftDate,
+    dateProblem: _formatter == null ? null : dateProblem,
     onUseToday: onUseToday,
     session: _services.auth.session,
   );
@@ -204,14 +207,8 @@ class _BillingDocEmailRouteScreenState
         )
       : null;
 
-  /// Dates the draft [e] today. The lock is asked of the date it has now: the
-  /// server asks it of the date it stored, so an invoice locked at the end of
-  /// its month is not let out by the new one.
-  Future<void> _useToday(
-    BuildContext context,
-    Invoice e,
-    DraftDates dates,
-  ) async {
+  /// Dates an invoice draft today, and says so when a lock is in the way.
+  Future<bool> _useToday(BuildContext context, Invoice e) async {
     final lock = await resolveInvoiceLockReason(
       settings: _services.settings,
       companyId: _companyId,
@@ -221,16 +218,10 @@ class _BillingDocEmailRouteScreenState
       if (context.mounted) {
         Notify.warning(context, context.tr(invoiceLockMessageKey(lock)));
       }
-      return;
+      return false;
     }
-    await _services.invoices.save(
-      companyId: _companyId,
-      invoice: e.copyWith(
-        date: dates.date,
-        dueDate: dates.dueDate,
-        partialDueDate: dates.partialDueDate,
-      ),
-    );
+    await InvoiceDraftDates(_services, _companyId).useToday(e);
+    return true;
   }
 
   bool _mayEdit(String permission) =>
@@ -252,7 +243,8 @@ class _BillingDocEmailRouteScreenState
       return _screen(
         pdfRevision: e,
         draftDate: dates == null ? null : e.date,
-        onUseToday: dates == null ? null : () => _useToday(context, e, dates),
+        dateProblem: InvoiceDraftDates(_services, _companyId).problemOf(e),
+        onUseToday: dates == null ? null : () => _useToday(context, e),
         invitations: e.invitations,
         isDirty: e.isDirty,
         clientId: e.clientId,
@@ -312,14 +304,11 @@ class _BillingDocEmailRouteScreenState
         draftDate: dates == null ? null : e.date,
         onUseToday: dates == null
             ? null
-            : () => _services.quotes.save(
-                companyId: _companyId,
-                quote: e.copyWith(
-                  date: dates.date,
-                  dueDate: dates.dueDate,
-                  partialDueDate: dates.partialDueDate,
-                ),
-              ),
+            : () async {
+                await QuoteDraftDates(_services, _companyId).useToday(e);
+                return true;
+              },
+        dateProblem: QuoteDraftDates(_services, _companyId).problemOf(e),
         invitations: e.invitations,
         isDirty: e.isDirty,
         clientId: e.clientId,

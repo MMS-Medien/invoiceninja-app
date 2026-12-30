@@ -4990,5 +4990,8 @@
   "widget_to_remind_count": ":count por recordar",
   "widget_due_week_count": ":count vencen en 7 días",
   "widget_quotes_expiring_one": "1 presupuesto por vencer",
-  "widget_quotes_expiring_many": ":count presupuestos por vencer"
+  "widget_quotes_expiring_many": ":count presupuestos por vencer",
+  "send_with_these_dates": "¿Enviar con estas fechas?",
+  "draft_due_date_passed": "La fecha de vencimiento, :date, ya ha pasado",
+  "drafts_with_old_dates": "Borradores con una fecha antigua o un vencimiento pasado: :count"
 }

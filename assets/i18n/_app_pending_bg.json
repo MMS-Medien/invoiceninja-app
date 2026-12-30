@@ -4989,5 +4989,8 @@
   "widget_to_remind_count": ":count за напомняне",
   "widget_due_week_count": ":count с падеж до 7 дни",
   "widget_quotes_expiring_one": "1 оферта изтича",
-  "widget_quotes_expiring_many": ":count оферти изтичат"
+  "widget_quotes_expiring_many": ":count оферти изтичат",
+  "send_with_these_dates": "Изпращане с тези дати?",
+  "draft_due_date_passed": "Крайният срок :date е изминал",
+  "drafts_with_old_dates": "Чернови със стара дата или изминал краен срок: :count"
 }

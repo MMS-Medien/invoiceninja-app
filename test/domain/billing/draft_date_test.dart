@@ -36,4 +36,48 @@ void main() {
     expect(draftDatesFrom(today, date: const Date(2026, 4, 1)), isNull);
     expect(draftDatesFrom(today, date: null), isNull);
   });
+
+  group('draftDateProblem', () {
+    const today = Date(2026, 3, 30);
+
+    test('nothing to ask about dates still to come, or none', () {
+      expect(draftDateProblem(today, date: today), isNull);
+      expect(
+        draftDateProblem(today, date: today, dueDate: today),
+        isNull,
+        reason: 'due today is not passed',
+      );
+      expect(draftDateProblem(today, date: null), isNull);
+    });
+
+    test('an old date, a passed due date, or both', () {
+      const old = Date(2026, 3, 1);
+      const due = Date(2026, 3, 29);
+      expect(
+        draftDateProblem(today, date: old, dueDate: const Date(2026, 4, 9)),
+        (oldDate: old, passedDue: null),
+      );
+      expect(draftDateProblem(today, date: today, dueDate: due), (
+        oldDate: null,
+        passedDue: due,
+      ));
+      expect(draftDateProblem(today, date: old, dueDate: due), (
+        oldDate: old,
+        passedDue: due,
+      ));
+    });
+
+    test("a deposit's due date counts too", () {
+      const deposit = Date(2026, 3, 20);
+      expect(
+        draftDateProblem(
+          today,
+          date: today,
+          dueDate: const Date(2026, 4, 20),
+          partialDueDate: deposit,
+        ),
+        (oldDate: null, passedDue: deposit),
+      );
+    });
+  });
 }

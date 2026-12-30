@@ -4990,5 +4990,8 @@
   "widget_to_remind_count": ":count a lembrar",
   "widget_due_week_count": ":count vencem em 7 dias",
   "widget_quotes_expiring_one": "1 orçamento a expirar",
-  "widget_quotes_expiring_many": ":count orçamentos a expirar"
+  "widget_quotes_expiring_many": ":count orçamentos a expirar",
+  "send_with_these_dates": "Enviar com estas datas?",
+  "draft_due_date_passed": "A data de vencimento, :date, já passou",
+  "drafts_with_old_dates": "Rascunhos com data antiga ou vencimento ultrapassado: :count"
 }

@@ -5076,5 +5076,8 @@
   "widget_to_remind_count": "要リマインド :count 件",
   "widget_due_week_count": "7 日以内に期限 :count 件",
   "widget_quotes_expiring_one": "期限間近の見積 1 件",
-  "widget_quotes_expiring_many": "期限間近の見積 :count 件"
+  "widget_quotes_expiring_many": "期限間近の見積 :count 件",
+  "send_with_these_dates": "この日付のまま送信しますか？",
+  "draft_due_date_passed": "支払期日（:date）を過ぎています",
+  "drafts_with_old_dates": "日付が古い、または支払期日を過ぎた下書き: :count"
 }

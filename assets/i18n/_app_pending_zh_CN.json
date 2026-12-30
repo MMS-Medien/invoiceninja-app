@@ -5087,5 +5087,8 @@
   "widget_to_remind_count": ":count 位待提醒",
   "widget_due_week_count": ":count 张 7 天内到期",
   "widget_quotes_expiring_one": "1 份报价即将过期",
-  "widget_quotes_expiring_many": ":count 份报价即将过期"
+  "widget_quotes_expiring_many": ":count 份报价即将过期",
+  "send_with_these_dates": "要按这些日期发送吗？",
+  "draft_due_date_passed": "到期日 :date 已过",
+  "drafts_with_old_dates": "日期较早或已过到期日的草稿：:count"
 }

@@ -5002,5 +5002,8 @@
   "widget_due_week_count": ":count jatuh tempo dalam 7 hari",
   "widget_quotes_expiring_one": "1 penawaran segera berakhir",
   "widget_quotes_expiring_many": ":count penawaran segera berakhir",
-  "use_default": "Gunakan default"
+  "use_default": "Gunakan default",
+  "send_with_these_dates": "Kirim dengan tanggal ini?",
+  "draft_due_date_passed": "Tanggal jatuh tempo, :date, sudah lewat",
+  "drafts_with_old_dates": "Draf dengan tanggal lama atau jatuh tempo yang sudah lewat: :count"
 }

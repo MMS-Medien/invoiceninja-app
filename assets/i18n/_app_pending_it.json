@@ -5077,5 +5077,8 @@
   "widget_to_remind_count": ":count da sollecitare",
   "widget_due_week_count": ":count in scadenza in 7 giorni",
   "widget_quotes_expiring_one": "1 preventivo in scadenza",
-  "widget_quotes_expiring_many": ":count preventivi in scadenza"
+  "widget_quotes_expiring_many": ":count preventivi in scadenza",
+  "send_with_these_dates": "Inviare con queste date?",
+  "draft_due_date_passed": "La data di scadenza, :date, è passata",
+  "drafts_with_old_dates": "Bozze con una data vecchia o una scadenza passata: :count"
 }

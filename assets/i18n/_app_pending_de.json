@@ -5078,5 +5078,8 @@
   "widget_to_remind_count": ":count zu erinnern",
   "widget_due_week_count": ":count fällig in 7 Tagen",
   "widget_quotes_expiring_one": "1 Angebot läuft ab",
-  "widget_quotes_expiring_many": ":count Angebote laufen ab"
+  "widget_quotes_expiring_many": ":count Angebote laufen ab",
+  "send_with_these_dates": "Mit diesen Daten senden?",
+  "draft_due_date_passed": "Das Fälligkeitsdatum :date ist bereits verstrichen",
+  "drafts_with_old_dates": "Entwürfe mit altem Datum oder verstrichenem Fälligkeitsdatum: :count"
 }

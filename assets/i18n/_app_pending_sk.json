@@ -4989,5 +4989,8 @@
   "widget_to_remind_count": ":count na pripomenutie",
   "widget_due_week_count": ":count splatných do 7 dní",
   "widget_quotes_expiring_one": "1 ponuka čoskoro vyprší",
-  "widget_quotes_expiring_many": "Čoskoro vypršiace ponuky: :count"
+  "widget_quotes_expiring_many": "Čoskoro vypršiace ponuky: :count",
+  "send_with_these_dates": "Odoslať s týmito dátumami?",
+  "draft_due_date_passed": "Dátum splatnosti :date už uplynul",
+  "drafts_with_old_dates": "Koncepty so starým dátumom alebo po splatnosti: :count"
 }

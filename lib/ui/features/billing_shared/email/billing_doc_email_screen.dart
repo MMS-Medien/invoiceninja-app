@@ -28,6 +28,8 @@ import 'package:admin/ui/features/billing_shared/billing_doc_type.dart';
 import 'package:admin/ui/features/billing_shared/email/billing_doc_email_sheet.dart'
     show BillingEmailTemplate;
 import 'package:admin/ui/features/billing_shared/email/email_preview_binding.dart';
+import 'package:admin/domain/billing/draft_date.dart';
+import 'package:admin/ui/features/billing_shared/email/draft_date_check.dart';
 import 'package:admin/ui/features/billing_shared/email/draft_date_note.dart';
 import 'package:admin/ui/features/billing_shared/email/labeled_field.dart';
 import 'package:admin/ui/features/billing_shared/email/saved_messages_dialog.dart';
@@ -103,6 +105,7 @@ class BillingDocEmailScreen extends StatefulWidget {
     this.closeTo,
     this.initialTemplate,
     this.draftDate,
+    this.dateProblem,
     this.onUseToday,
     this.session,
   });
@@ -114,7 +117,14 @@ class BillingDocEmailScreen extends StatefulWidget {
   /// The date of a draft dated before today, with [onUseToday] to move it;
   /// null for any other document.
   final Date? draftDate;
-  final Future<void> Function()? onUseToday;
+
+  /// False when it was refused, having said why.
+  final Future<bool> Function()? onUseToday;
+
+  /// What is out of date about a draft, asked about before it goes out; null
+  /// for a document already sent. Without [onUseToday] it can only be sent as
+  /// it is.
+  final DraftDateProblem? dateProblem;
 
   /// The template to open on, when the caller knows which one is wanted — the
   /// dashboard's Remind passes the next unsent reminder, where opening on the
@@ -683,6 +693,33 @@ class _BillingDocEmailScreenState extends State<BillingDocEmailScreen> {
     return html.isEmpty ? null : html;
   }
 
+  /// Asks about a draft's out-of-date dates. True to go on.
+  Future<bool> _datesSettled() async {
+    final problem = widget.dateProblem;
+    if (problem == null) return true;
+    final onUseToday = widget.onUseToday;
+    String write(Date d) => widget.formatter?.date(d.toIso()) ?? '';
+    final answer = await showDraftDateDialog(
+      context,
+      lines: [
+        if (problem.oldDate case final date?)
+          context.tr('draft_dated', {'date': write(date)}),
+        if (problem.passedDue case final date?)
+          widget.type == BillingDocType.quote
+              ? context.tr('quote_due_date_expired')
+              : context.tr('draft_due_date_passed', {'date': write(date)}),
+      ],
+      canUseToday: problem.oldDate != null && onUseToday != null,
+    );
+    if (answer != DraftDateAnswer.useToday) return answer != null;
+    try {
+      return await onUseToday!();
+    } on Object catch (e) {
+      if (mounted) Notify.error(context, context.tr('error'), error: e);
+      return false;
+    }
+  }
+
   Future<void> _send() async {
     if (_inFlight) return;
     // Before anything else: the CC gate (blur never fires on touch), then
@@ -690,6 +727,11 @@ class _BillingDocEmailScreenState extends State<BillingDocEmailScreen> {
     if (!_validateCc()) return;
     final body = _bodyOrNull();
     setState(() => _inFlight = true);
+    if (!await _datesSettled()) {
+      if (mounted) setState(() => _inFlight = false);
+      return;
+    }
+    if (!mounted) return;
     final messenger = ScaffoldMessenger.of(context);
     try {
       await widget.onSend(
@@ -731,6 +773,7 @@ class _BillingDocEmailScreenState extends State<BillingDocEmailScreen> {
       );
       if (!proceed || !mounted) return;
     }
+    if (!await _datesSettled() || !mounted) return;
     // Hold the in-flight guard across the picker so Send can't fire while the
     // schedule dialog is open (Schedule-then-Send double-commit).
     setState(() => _inFlight = true);

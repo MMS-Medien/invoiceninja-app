@@ -4992,5 +4992,8 @@
   "widget_to_remind_count": ":count muistutettavaa",
   "widget_due_week_count": ":count erääntyy 7 päivässä",
   "widget_quotes_expiring_one": "1 tarjous vanhenee",
-  "widget_quotes_expiring_many": ":count tarjousta vanhenee"
+  "widget_quotes_expiring_many": ":count tarjousta vanhenee",
+  "send_with_these_dates": "Lähetetäänkö näillä päivämäärillä?",
+  "draft_due_date_passed": "Eräpäivä :date on mennyt",
+  "drafts_with_old_dates": "Luonnokset, joissa on vanha päivämäärä tai mennyt eräpäivä: :count"
 }

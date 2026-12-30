@@ -4988,5 +4988,8 @@
   "widget_to_remind_count": ":count za podsećanje",
   "widget_due_week_count": ":count dospeva za 7 dana",
   "widget_quotes_expiring_one": "1 ponuda ističe",
-  "widget_quotes_expiring_many": "Ponude koje ističu: :count"
+  "widget_quotes_expiring_many": "Ponude koje ističu: :count",
+  "send_with_these_dates": "Poslati sa ovim datumima?",
+  "draft_due_date_passed": "Datum dospeća :date je prošao",
+  "drafts_with_old_dates": "Nacrti sa starim datumom ili prošlim dospećem: :count"
 }

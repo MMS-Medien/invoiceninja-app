@@ -4989,5 +4989,8 @@
   "widget_to_remind_count": ":count meelde tuletada",
   "widget_due_week_count": ":count tähtaeg 7 päeva jooksul",
   "widget_quotes_expiring_one": "1 pakkumine aegub",
-  "widget_quotes_expiring_many": ":count pakkumist aegub"
+  "widget_quotes_expiring_many": ":count pakkumist aegub",
+  "send_with_these_dates": "Kas saata nende kuupäevadega?",
+  "draft_due_date_passed": "Maksetähtaeg :date on möödunud",
+  "drafts_with_old_dates": "Vana kuupäeva või möödunud maksetähtajaga mustandid: :count"
 }

@@ -5060,5 +5060,8 @@
   "widget_to_remind_count": ":count att påminna",
   "widget_due_week_count": ":count förfaller inom 7 dagar",
   "widget_quotes_expiring_one": "1 offert går ut",
-  "widget_quotes_expiring_many": ":count offerter går ut"
+  "widget_quotes_expiring_many": ":count offerter går ut",
+  "send_with_these_dates": "Skicka med de här datumen?",
+  "draft_due_date_passed": "Förfallodatumet, :date, har passerat",
+  "drafts_with_old_dates": "Utkast med ett gammalt datum eller ett passerat förfallodatum: :count"
 }

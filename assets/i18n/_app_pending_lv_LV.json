@@ -5089,5 +5089,8 @@
   "widget_due_week_count": ":count termiņš 7 dienās",
   "widget_quotes_expiring_one": "1 piedāvājums drīz beigsies",
   "widget_quotes_expiring_many": "Piedāvājumi, kas drīz beigsies: :count",
-  "use_default": "Izmantot noklusējumu"
+  "use_default": "Izmantot noklusējumu",
+  "send_with_these_dates": "Vai sūtīt ar šiem datumiem?",
+  "draft_due_date_passed": "Apmaksas termiņš :date ir pagājis",
+  "drafts_with_old_dates": "Melnraksti ar vecu datumu vai pagājušu apmaksas termiņu: :count"
 }

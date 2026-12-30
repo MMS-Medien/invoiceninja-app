@@ -4951,5 +4951,8 @@
   "widget_to_remind_count": ":count cần nhắc",
   "widget_due_week_count": ":count đến hạn trong 7 ngày",
   "widget_quotes_expiring_one": "1 báo giá sắp hết hạn",
-  "widget_quotes_expiring_many": ":count báo giá sắp hết hạn"
+  "widget_quotes_expiring_many": ":count báo giá sắp hết hạn",
+  "send_with_these_dates": "Gửi với các ngày này?",
+  "draft_due_date_passed": "Ngày đến hạn :date đã qua",
+  "drafts_with_old_dates": "Bản nháp có ngày cũ hoặc đã quá ngày đến hạn: :count"
 }

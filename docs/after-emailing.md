@@ -117,3 +117,13 @@ failure's notice), `test/domain/after_emailing_test.dart`,
 `test/ui/features/after_emailing/after_emailing_host_test.dart`, the
 `device_prefs_wipe_test` probe, and `native_tests/apple`'s
 `NinjaFolderAccessTests`.
+
+## Only a draft's dates are asked about, before it is emailed
+
+A draft that carries a date before today, or a due date that has passed, asks **Send with these dates?** (invoiceninja/app#282): Cancel, Send anyway, or Use today's date. `draftDateProblem` (`lib/domain/billing/draft_date.dart`) decides, `showDraftDateDialog` asks.
+
+- **Never for a sent document.** Its dates are meant to be old, and every reminder would ask.
+- **Use today's date is offered only when it would work**: the date is old, the user may edit the record, and no invoice lock is in the way. It keeps the terms (`draftDatesFrom`), as the note at the top of the email screen does.
+- **From a list it is asked once, with a count** (`DraftDatesBulkCheck`), before the email is written; the drafts are dated only after, so cancelling the email changes nothing. One draft that may not be changed takes Use today's date away for all of them.
+- **A date that could not be saved sends nothing.**
+- Invoices and quotes only: a credit or a purchase order has no date a customer could pay late by.

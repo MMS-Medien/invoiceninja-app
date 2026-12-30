@@ -5085,5 +5085,8 @@
   "widget_due_week_count": ":count รายการครบกำหนดใน 7 วัน",
   "widget_quotes_expiring_one": "1 ใบเสนอราคาใกล้หมดอายุ",
   "widget_quotes_expiring_many": ":count ใบเสนอราคาใกล้หมดอายุ",
-  "use_default": "ใช้ค่าเริ่มต้น"
+  "use_default": "ใช้ค่าเริ่มต้น",
+  "send_with_these_dates": "ส่งโดยใช้วันที่เหล่านี้หรือไม่",
+  "draft_due_date_passed": "วันครบกำหนด :date ผ่านไปแล้ว",
+  "drafts_with_old_dates": "ฉบับร่างที่วันที่เก่าหรือเลยวันครบกำหนด: :count"
 }

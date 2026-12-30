@@ -4988,5 +4988,8 @@
   "widget_to_remind_count": ":count للتذكير",
   "widget_due_week_count": ":count مستحقة خلال 7 أيام",
   "widget_quotes_expiring_one": "عرض سعر واحد ينتهي قريبًا",
-  "widget_quotes_expiring_many": ":count عروض أسعار تنتهي قريبًا"
+  "widget_quotes_expiring_many": ":count عروض أسعار تنتهي قريبًا",
+  "send_with_these_dates": "هل تريد الإرسال بهذه التواريخ؟",
+  "draft_due_date_passed": "انقضى تاريخ الاستحقاق :date",
+  "drafts_with_old_dates": "مسودات بتاريخ قديم أو تاريخ استحقاق منقضٍ: :count"
 }

@@ -4988,5 +4988,8 @@
   "widget_to_remind_count": ":count ត្រូវរំលឹក",
   "widget_due_week_count": ":count ដល់កំណត់ក្នុង 7 ថ្ងៃ",
   "widget_quotes_expiring_one": "សម្រង់តម្លៃ 1 ជិតផុតកំណត់",
-  "widget_quotes_expiring_many": "សម្រង់តម្លៃ :count ជិតផុតកំណត់"
+  "widget_quotes_expiring_many": "សម្រង់តម្លៃ :count ជិតផុតកំណត់",
+  "send_with_these_dates": "ផ្ញើជាមួយកាលបរិច្ឆេទទាំងនេះឬ?",
+  "draft_due_date_passed": "ថ្ងៃផុតកំណត់ :date បានកន្លងផុតហើយ",
+  "drafts_with_old_dates": "សេចក្តីព្រាងដែលមានកាលបរិច្ឆេទចាស់ ឬហួសថ្ងៃផុតកំណត់៖ :count"
 }

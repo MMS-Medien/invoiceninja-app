@@ -5086,5 +5086,8 @@
   "widget_due_week_count": ":count splatných do 7 dní",
   "widget_quotes_expiring_one": "1 nabídka brzy vyprší",
   "widget_quotes_expiring_many": "Brzy vypršící nabídky: :count",
-  "use_default": "Použít výchozí"
+  "use_default": "Použít výchozí",
+  "send_with_these_dates": "Odeslat s těmito daty?",
+  "draft_due_date_passed": "Datum splatnosti :date již uplynulo",
+  "drafts_with_old_dates": "Koncepty se starým datem nebo po splatnosti: :count"
 }

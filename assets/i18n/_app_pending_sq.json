@@ -5085,5 +5085,8 @@
   "widget_due_week_count": ":count me afat brenda 7 ditësh",
   "widget_quotes_expiring_one": "1 ofertë skadon",
   "widget_quotes_expiring_many": ":count oferta skadojnë",
-  "use_default": "Përdor parazgjedhjen"
+  "use_default": "Përdor parazgjedhjen",
+  "send_with_these_dates": "Të dërgohet me këto data?",
+  "draft_due_date_passed": "Data e pagesës, :date, ka kaluar",
+  "drafts_with_old_dates": "Drafte me datë të vjetër ose me afat pagese të kaluar: :count"
 }

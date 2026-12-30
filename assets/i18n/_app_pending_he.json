@@ -4991,5 +4991,8 @@
   "widget_to_remind_count": ":count לתזכורת",
   "widget_due_week_count": ":count לתשלום ב-7 ימים",
   "widget_quotes_expiring_one": "הצעת מחיר אחת עומדת לפוג",
-  "widget_quotes_expiring_many": ":count הצעות מחיר עומדות לפוג"
+  "widget_quotes_expiring_many": ":count הצעות מחיר עומדות לפוג",
+  "send_with_these_dates": "לשלוח עם התאריכים האלה?",
+  "draft_due_date_passed": "מועד התשלום, :date, כבר עבר",
+  "drafts_with_old_dates": "טיוטות עם תאריך ישן או מועד תשלום שעבר: :count"
 }

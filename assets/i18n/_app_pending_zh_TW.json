@@ -4989,5 +4989,8 @@
   "widget_to_remind_count": ":count 位待提醒",
   "widget_due_week_count": ":count 張 7 天內到期",
   "widget_quotes_expiring_one": "1 份報價即將過期",
-  "widget_quotes_expiring_many": ":count 份報價即將過期"
+  "widget_quotes_expiring_many": ":count 份報價即將過期",
+  "send_with_these_dates": "要以這些日期傳送嗎？",
+  "draft_due_date_passed": "到期日 :date 已過",
+  "drafts_with_old_dates": "日期較早或已過到期日的草稿：:count"
 }

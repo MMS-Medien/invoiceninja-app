@@ -5062,5 +5062,8 @@
   "widget_to_remind_count": ":count de reamintit",
   "widget_due_week_count": ":count scadente în 7 zile",
   "widget_quotes_expiring_one": "1 ofertă expiră",
-  "widget_quotes_expiring_many": ":count oferte expiră"
+  "widget_quotes_expiring_many": ":count oferte expiră",
+  "send_with_these_dates": "Trimiteți cu aceste date?",
+  "draft_due_date_passed": "Data scadenței, :date, a trecut",
+  "drafts_with_old_dates": "Ciorne cu o dată veche sau cu scadența depășită: :count"
 }

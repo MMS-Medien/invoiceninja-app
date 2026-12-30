@@ -5086,5 +5086,8 @@
   "widget_due_week_count": "7 günde vadesi gelen: :count",
   "widget_quotes_expiring_one": "1 teklifin süresi doluyor",
   "widget_quotes_expiring_many": ":count teklifin süresi doluyor",
-  "use_default": "Varsayılanı kullan"
+  "use_default": "Varsayılanı kullan",
+  "send_with_these_dates": "Bu tarihlerle gönderilsin mi?",
+  "draft_due_date_passed": "Son ödeme tarihi :date geçti",
+  "drafts_with_old_dates": "Eski tarihli veya son ödeme tarihi geçmiş taslaklar: :count"
 }

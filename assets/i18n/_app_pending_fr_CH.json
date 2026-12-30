@@ -4993,5 +4993,8 @@
   "widget_to_remind_count": ":count à relancer",
   "widget_due_week_count": ":count à échéance sous 7 jours",
   "widget_quotes_expiring_one": "1 devis expire bientôt",
-  "widget_quotes_expiring_many": ":count devis expirent bientôt"
+  "widget_quotes_expiring_many": ":count devis expirent bientôt",
+  "send_with_these_dates": "Envoyer avec ces dates ?",
+  "draft_due_date_passed": "La date d’échéance, le :date, est passée",
+  "drafts_with_old_dates": "Brouillons avec une date ancienne ou une échéance passée : :count"
 }

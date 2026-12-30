@@ -4999,5 +4999,8 @@
   "widget_due_week_count": ":count vencen en 7 dies",
   "widget_quotes_expiring_one": "1 pressupost a punt de vèncer",
   "widget_quotes_expiring_many": ":count pressupostos a punt de vèncer",
-  "use_default": "Utilitza el valor per defecte"
+  "use_default": "Utilitza el valor per defecte",
+  "send_with_these_dates": "Voleu enviar-ho amb aquestes dates?",
+  "draft_due_date_passed": "La data de venciment, :date, ja ha passat",
+  "drafts_with_old_dates": "Esborranys amb una data antiga o un venciment passat: :count"
 }

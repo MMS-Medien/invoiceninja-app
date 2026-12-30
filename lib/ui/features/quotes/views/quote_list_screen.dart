@@ -15,6 +15,7 @@ import 'package:admin/ui/core/list/entity_list_screen_scaffold.dart';
 import 'package:admin/ui/core/list/entity_sort_filter_sheet.dart';
 import 'package:admin/ui/core/list/master_detail_layout.dart';
 import 'package:admin/ui/features/billing_shared/billing_doc_file_name.dart';
+import 'package:admin/ui/features/billing_shared/email/draft_date_check.dart';
 import 'package:admin/ui/features/billing_shared/email/recipient_email_fix.dart';
 import 'package:admin/ui/features/billing_shared/actions/billing_doc_bulk_pdf.dart';
 import 'package:admin/ui/features/billing_shared/billing_doc_type.dart';
@@ -53,6 +54,8 @@ class QuoteListScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final cid = clientId;
     final pid = projectId;
+    // One for the two steps of the Email bulk action below.
+    final draftDates = DraftDatesBulkCheck<Quote>(quoteDraftDates);
     return EntityListScreenScaffold<Quote, QuoteListViewModel>(
       titleKey: 'quotes',
       newRoute: '/quotes/new',
@@ -240,20 +243,24 @@ class QuoteListScreen extends StatelessWidget {
           nothingKey: 'nothing_to_email',
           // Before the compose sheet: nobody writes an email for documents
           // whose recipient has no address (invoiceninja/ui#3400).
-          preflight: (ctx, eligible) => preflightRecipientEmails<Quote>(
-            ctx,
-            ctx.read<Services>(),
-            companyId: ctx
-                .read<Services>()
-                .auth
-                .session
-                .value!
-                .currentCompanyId,
-            eligible: eligible,
-            clientIdOf: (d) => d.clientId,
-            invitationsOf: (d) => d.invitations,
-            numberOf: (d) => d.number,
-          ),
+          preflight: (ctx, eligible) async {
+            final kept = await preflightRecipientEmails<Quote>(
+              ctx,
+              ctx.read<Services>(),
+              companyId: ctx
+                  .read<Services>()
+                  .auth
+                  .session
+                  .value!
+                  .currentCompanyId,
+              eligible: eligible,
+              clientIdOf: (d) => d.clientId,
+              invitationsOf: (d) => d.invitations,
+              numberOf: (d) => d.number,
+            );
+            if (!ctx.mounted) return null;
+            return draftDates.preflight(ctx, kept);
+          },
           // A scheduled batch was not emailed. Both branches come back
           // through the same `applyArg`, so the message has to follow the
           // result rather than the action.
@@ -261,11 +268,14 @@ class QuoteListScreen extends StatelessWidget {
               (arg is BillingEmailResult && arg.scheduledFor != null)
               ? ('email_scheduled', 'emails_scheduled')
               : ('emailed_quote', 'emailed_quotes'),
-          prepare: (context) => showBillingDocEmailSheet(
+          prepare: (context) => draftDates.prepare(
             context,
-            entity: BillingDocType.quote,
-            entityNumber: '',
-            formatter: null,
+            (ctx) => showBillingDocEmailSheet(
+              ctx,
+              entity: BillingDocType.quote,
+              entityNumber: '',
+              formatter: null,
+            ),
           ),
         ),
         EntityListBulkAction(

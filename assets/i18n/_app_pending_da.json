@@ -4994,5 +4994,8 @@
   "widget_to_remind_count": ":count at påminde",
   "widget_due_week_count": ":count forfalder inden 7 dage",
   "widget_quotes_expiring_one": "1 tilbud udløber snart",
-  "widget_quotes_expiring_many": ":count tilbud udløber snart"
+  "widget_quotes_expiring_many": ":count tilbud udløber snart",
+  "send_with_these_dates": "Send med disse datoer?",
+  "draft_due_date_passed": "Forfaldsdatoen, :date, er overskredet",
+  "drafts_with_old_dates": "Kladder med en gammel dato eller en overskredet forfaldsdato: :count"
 }

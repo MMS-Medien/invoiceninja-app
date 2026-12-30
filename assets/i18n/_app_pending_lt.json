@@ -5030,5 +5030,8 @@
   "widget_to_remind_count": "Priminti: :count",
   "widget_due_week_count": ":count terminas per 7 dienas",
   "widget_quotes_expiring_one": "Baigia galioti 1 pasiūlymas",
-  "widget_quotes_expiring_many": "Baigia galioti pasiūlymų: :count"
+  "widget_quotes_expiring_many": "Baigia galioti pasiūlymų: :count",
+  "send_with_these_dates": "Siųsti su šiomis datomis?",
+  "draft_due_date_passed": "Mokėjimo terminas :date jau praėjo",
+  "drafts_with_old_dates": "Juodraščiai su sena data arba praėjusiu mokėjimo terminu: :count"
 }

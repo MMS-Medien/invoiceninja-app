@@ -5084,5 +5084,8 @@
   "widget_to_remind_count": ":count to remind",
   "widget_due_week_count": ":count due in 7 days",
   "widget_quotes_expiring_one": "1 quote expiring",
-  "widget_quotes_expiring_many": ":count quotes expiring"
+  "widget_quotes_expiring_many": ":count quotes expiring",
+  "send_with_these_dates": "Send with these dates?",
+  "draft_due_date_passed": "The due date, :date, has passed",
+  "drafts_with_old_dates": "Drafts with an old date or a passed due date: :count"
 }

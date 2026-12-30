@@ -5076,5 +5076,8 @@
   "widget_to_remind_count": ":count za opomniti",
   "widget_due_week_count": ":count zapade v 7 dneh",
   "widget_quotes_expiring_one": "1 ponudba kmalu poteče",
-  "widget_quotes_expiring_many": "Ponudbe, ki kmalu potečejo: :count"
+  "widget_quotes_expiring_many": "Ponudbe, ki kmalu potečejo: :count",
+  "send_with_these_dates": "Pošljem s temi datumi?",
+  "draft_due_date_passed": "Rok plačila :date je potekel",
+  "drafts_with_old_dates": "Osnutki s starim datumom ali pretečenim rokom plačila: :count"
 }

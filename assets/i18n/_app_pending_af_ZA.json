@@ -5002,5 +5002,8 @@
   "widget_due_week_count": ":count betaalbaar binne 7 dae",
   "widget_quotes_expiring_one": "1 kwotasie verval binnekort",
   "widget_quotes_expiring_many": ":count kwotasies verval binnekort",
-  "use_default": "Gebruik verstek"
+  "use_default": "Gebruik verstek",
+  "send_with_these_dates": "Stuur met hierdie datums?",
+  "draft_due_date_passed": "Die betaaldatum, :date, is verby",
+  "drafts_with_old_dates": "Konsepte met ’n ou datum of ’n verstreke betaaldatum: :count"
 }

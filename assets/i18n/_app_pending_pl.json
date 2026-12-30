@@ -4991,5 +4991,8 @@
   "widget_to_remind_count": ":count do przypomnienia",
   "widget_due_week_count": ":count z terminem w 7 dni",
   "widget_quotes_expiring_one": "1 oferta wygasa",
-  "widget_quotes_expiring_many": "Wygasające oferty: :count"
+  "widget_quotes_expiring_many": "Wygasające oferty: :count",
+  "send_with_these_dates": "Wysłać z tymi datami?",
+  "draft_due_date_passed": "Termin płatności :date już minął",
+  "drafts_with_old_dates": "Szkice ze starą datą lub po terminie płatności: :count"
 }

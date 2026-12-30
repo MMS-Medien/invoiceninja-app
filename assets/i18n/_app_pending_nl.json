@@ -5077,5 +5077,8 @@
   "widget_to_remind_count": ":count te herinneren",
   "widget_due_week_count": ":count vervallen binnen 7 dagen",
   "widget_quotes_expiring_one": "1 offerte verloopt",
-  "widget_quotes_expiring_many": ":count offertes verlopen"
+  "widget_quotes_expiring_many": ":count offertes verlopen",
+  "send_with_these_dates": "Verzenden met deze datums?",
+  "draft_due_date_passed": "De vervaldatum, :date, is verstreken",
+  "drafts_with_old_dates": "Concepten met een oude datum of een verstreken vervaldatum: :count"
 }

@@ -5085,5 +5085,8 @@
   "widget_due_week_count": ":count forfaller innen 7 dager",
   "widget_quotes_expiring_one": "1 tilbud utløper snart",
   "widget_quotes_expiring_many": ":count tilbud utløper snart",
-  "use_default": "Bruk standard"
+  "use_default": "Bruk standard",
+  "send_with_these_dates": "Sende med disse datoene?",
+  "draft_due_date_passed": "Forfallsdatoen, :date, er passert",
+  "drafts_with_old_dates": "Utkast med gammel dato eller passert forfallsdato: :count"
 }

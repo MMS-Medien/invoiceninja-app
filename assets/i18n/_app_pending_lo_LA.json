@@ -5076,5 +5076,8 @@
   "widget_to_remind_count": ":count ຕ້ອງເຕືອນ",
   "widget_due_week_count": ":count ຄົບກຳນົດໃນ 7 ມື້",
   "widget_quotes_expiring_one": "1 ໃບສະເໜີລາຄາໃກ້ໝົດອາຍຸ",
-  "widget_quotes_expiring_many": ":count ໃບສະເໜີລາຄາໃກ້ໝົດອາຍຸ"
+  "widget_quotes_expiring_many": ":count ໃບສະເໜີລາຄາໃກ້ໝົດອາຍຸ",
+  "send_with_these_dates": "ສົ່ງດ້ວຍວັນທີເຫຼົ່ານີ້ບໍ?",
+  "draft_due_date_passed": "ວັນຄົບກຳນົດ :date ໄດ້ຜ່ານໄປແລ້ວ",
+  "drafts_with_old_dates": "ສະບັບຮ່າງທີ່ມີວັນທີເກົ່າ ຫຼື ກາຍວັນຄົບກຳນົດ: :count"
 }

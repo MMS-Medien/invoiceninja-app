@@ -5084,5 +5084,8 @@
   "widget_due_week_count": ":count доспеваат за 7 дена",
   "widget_quotes_expiring_one": "1 понуда истекува",
   "widget_quotes_expiring_many": ":count понуди истекуваат",
-  "use_default": "Користи стандард"
+  "use_default": "Користи стандард",
+  "send_with_these_dates": "Да се испрати со овие датуми?",
+  "draft_due_date_passed": "Датумот на доспевање :date помина",
+  "drafts_with_old_dates": "Нацрти со стар датум или поминато доспевање: :count"
 }

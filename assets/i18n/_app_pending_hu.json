@@ -5027,5 +5027,8 @@
   "widget_to_remind_count": ":count emlékeztetendő",
   "widget_due_week_count": ":count esedékes 7 napon belül",
   "widget_quotes_expiring_one": "1 árajánlat lejár",
-  "widget_quotes_expiring_many": ":count árajánlat lejár"
+  "widget_quotes_expiring_many": ":count árajánlat lejár",
+  "send_with_these_dates": "Elküldi ezekkel a dátumokkal?",
+  "draft_due_date_passed": "A fizetési határidő (:date) lejárt",
+  "drafts_with_old_dates": "Régi dátumú vagy lejárt határidejű piszkozatok: :count"
 }

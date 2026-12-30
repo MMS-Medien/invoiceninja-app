@@ -5076,5 +5076,8 @@
   "widget_to_remind_count": "Напомнить: :count",
   "widget_due_week_count": "К оплате за 7 дней: :count",
   "widget_quotes_expiring_one": "Истекает 1 предложение",
-  "widget_quotes_expiring_many": "Истекает предложений: :count"
+  "widget_quotes_expiring_many": "Истекает предложений: :count",
+  "send_with_these_dates": "Отправить с этими датами?",
+  "draft_due_date_passed": "Срок оплаты :date уже прошёл",
+  "drafts_with_old_dates": "Черновики со старой датой или истёкшим сроком оплаты: :count"
 }

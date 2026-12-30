@@ -4989,5 +4989,8 @@
   "widget_to_remind_count": ":count για υπενθύμιση",
   "widget_due_week_count": ":count λήγουν σε 7 ημέρες",
   "widget_quotes_expiring_one": "1 προσφορά λήγει",
-  "widget_quotes_expiring_many": ":count προσφορές λήγουν"
+  "widget_quotes_expiring_many": ":count προσφορές λήγουν",
+  "send_with_these_dates": "Αποστολή με αυτές τις ημερομηνίες;",
+  "draft_due_date_passed": "Η ημερομηνία λήξης, :date, έχει παρέλθει",
+  "drafts_with_old_dates": "Πρόχειρα με παλιά ημερομηνία ή ημερομηνία λήξης που παρήλθε: :count"
 }

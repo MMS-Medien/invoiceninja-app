@@ -21,3 +21,28 @@ DraftDates? draftDatesFrom(
     partialDueDate: partialDueDate?.addDays(days),
   );
 }
+
+/// What is out of date about a draft about to be emailed: the [oldDate] it
+/// carries, when that is before today, and the [passedDue] date, when that is.
+typedef DraftDateProblem = ({Date? oldDate, Date? passedDue});
+
+/// What to ask about before a draft with these dates is emailed; null when
+/// there is nothing to. For a draft only: a sent invoice's dates are meant to
+/// be old, and its reminders would ask every time (invoiceninja/app#282).
+DraftDateProblem? draftDateProblem(
+  Date today, {
+  required Date? date,
+  Date? dueDate,
+  Date? partialDueDate,
+}) {
+  bool past(Date? d) => d != null && today.differenceInDays(d) > 0;
+  final oldDate = past(date) ? date : null;
+  // The deposit's comes first, so it is the one that has passed for longer.
+  final passedDue = past(partialDueDate)
+      ? partialDueDate
+      : past(dueDate)
+      ? dueDate
+      : null;
+  if (oldDate == null && passedDue == null) return null;
+  return (oldDate: oldDate, passedDue: passedDue);
+}
