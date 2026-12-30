@@ -1,5 +1,6 @@
 // What the morning message says (docs/money-brief.md § The morning message).
 
+import 'package:decimal/decimal.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -88,5 +89,34 @@ void main() {
     expect(quoteOnly.title, '1 quote expires tomorrow');
     // And from when that is.
     expect(quoteOnly.body, startsWith('As of yesterday'));
+  });
+
+  testWidgets('hours to invoice show two decimals at most', (tester) async {
+    late BuildContext context;
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: kTestLocalizationsDelegates,
+        supportedLocales: kTestSupportedLocales,
+        home: Builder(
+          builder: (c) {
+            context = c;
+            return const SizedBox.shrink();
+          },
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    String ready(String hours) => BriefWords(context, null, monday).ready(
+      BriefReadyRow(
+        clientId: 'a',
+        clientName: 'A',
+        hours: Decimal.parse(hours),
+      ),
+    );
+    expect(ready('26.167'), contains('26.17 hours'));
+    expect(ready('9.654'), contains('9.65 hours'));
+    expect(ready('12.5'), contains('12.5 hours'));
+    expect(ready('0.999'), contains('1 hour '));
+    expect(ready('0.003'), contains('0.003 hours'));
   });
 }

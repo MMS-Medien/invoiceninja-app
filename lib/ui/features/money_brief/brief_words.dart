@@ -154,7 +154,11 @@ class BriefWords {
 
   /// `12.5 hours, 1 expense to invoice`.
   String ready(BriefReadyRow r) {
-    final hours = r.hours;
+    // To two decimals, as a project's hours are (invoiceninja/app#277); a
+    // figure that rounds to nothing keeps them all.
+    var hours = r.hours;
+    final rounded = hours?.round(scale: 2);
+    if (rounded != Decimal.zero) hours = rounded;
     return tr('brief_to_invoice', {
       'what': [
         if (hours != null)
