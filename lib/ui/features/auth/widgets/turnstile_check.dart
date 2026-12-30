@@ -24,11 +24,17 @@ const String kTurnstileSiteKey = '0x4AAAAAAAO8cuP69uruzdUz';
 /// Without `.html`: the hosted site's Worker answers that with a redirect here.
 const String kTurnstilePage = 'https://admin.invoicing.co/turnstile';
 
+/// Forces [turnstileAvailable] in a test: the web smoke test runs in a real
+/// browser, which would load Cloudflare's script and wait on its answer.
+@visibleForTesting
+bool? debugTurnstileAvailable;
+
 /// Whether this device can show Cloudflare's Turnstile: a web view on iOS,
 /// Android, macOS and Windows, or the page itself on the web. Not Linux, which
 /// has no web view the app ships, so email signup goes to the browser there
 /// (docs/signup-turnstile.md).
 bool get turnstileAvailable {
+  if (debugTurnstileAvailable case final forced?) return forced;
   if (kIsWeb) return true;
   if (isWindowsWebView) return true;
   return defaultTargetPlatform == TargetPlatform.iOS ||

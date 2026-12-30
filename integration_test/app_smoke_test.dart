@@ -27,6 +27,7 @@ import 'package:admin/main.dart';
 import 'package:admin/ui/features/auth/views/lock_screen.dart';
 import 'package:admin/ui/features/auth/views/login_screen.dart';
 import 'package:admin/ui/features/auth/views/setup_wizard_screen.dart';
+import 'package:admin/ui/features/auth/widgets/turnstile_check.dart';
 import 'package:admin/ui/features/dashboard/views/dashboard_screen.dart';
 import 'package:admin/ui/features/reports/views/reports_gallery_screen.dart';
 
@@ -481,6 +482,11 @@ void main() {
   );
 
   testWidgets('login submit + refresh land on /dashboard', (tester) async {
+    // This page counts as the hosted service, whose login waits for
+    // Cloudflare's check: the real one, over the network, in this browser.
+    debugTurnstileAvailable = false;
+    addTearDown(() => debugTurnstileAvailable = null);
+
     final db = AppDatabase(await openInMemoryExecutor());
     addTearDown(db.close);
 
@@ -564,14 +570,7 @@ void main() {
     await _pumpUntilFound(tester, input('login_password'));
     await tester.enterText(input('login_password'), 'hunter2');
     await tester.tap(find.byKey(const ValueKey('login_submit')));
-    // This page counts as the hosted service, so the login first gives
-    // Cloudflare's check 20 seconds, or two minutes more if it asks something,
-    // and then goes without it (`TurnstileTokens.take`).
-    await _pumpUntilFound(
-      tester,
-      find.byType(DashboardScreen),
-      timeout: const Duration(seconds: 160),
-    );
+    await _pumpUntilFound(tester, find.byType(DashboardScreen));
 
     expect(find.byType(DashboardScreen), findsOneWidget);
   });
