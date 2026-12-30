@@ -415,6 +415,8 @@ String settingValueText(
           : l?.formatter?.settings.enableMilitaryTime ?? false;
       return formatSendTimeHour(h, military: military);
     case OverrideValueKind.gateways:
+      // '0' is the server's word for "none offered".
+      if (s.trim() == '0') return tr('no_gateways_offered_here');
       final byId = <String, CompanyGateway>{
         for (final g in l?.gateways ?? const <CompanyGateway>[]) g.id: g,
       };

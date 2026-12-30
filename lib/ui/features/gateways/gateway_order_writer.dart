@@ -72,6 +72,11 @@ List<CompanyGateway> gatewaysInScopeOrder(
   return out;
 }
 
+/// The `company_gateway_ids` value that offers exactly [ids], in that order.
+/// None is `'0'`, never `''`: the server reads a blank as nothing set here,
+/// which hands the client every inherited gateway back.
+String gatewayIdsCsv(Iterable<String> ids) => ids.isEmpty ? '0' : ids.join(',');
+
 /// Persist [csv] (the new comma-separated `companyGatewayIds`) to whichever
 /// scope is currently active.
 ///

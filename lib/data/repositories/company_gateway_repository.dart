@@ -277,15 +277,41 @@ class CompanyGatewayRepository
     required String companyId,
     required String tempId,
     required CompanyGatewayApi serverResponse,
-  }) => applyCreateResponseTemplate(
-    companyId: companyId,
-    tempId: tempId,
-    realId: serverResponse.id,
-    companion: _apiToCompanion(serverResponse, companyId),
-    upsert: db.companyGatewayDao.upsert,
-    deleteById: (id) =>
-        db.companyGatewayDao.deleteById(companyId: companyId, id: id),
-  );
+  }) async {
+    await applyCreateResponseTemplate(
+      companyId: companyId,
+      tempId: tempId,
+      realId: serverResponse.id,
+      companion: _apiToCompanion(serverResponse, companyId),
+      upsert: db.companyGatewayDao.upsert,
+      deleteById: (id) =>
+          db.companyGatewayDao.deleteById(companyId: companyId, id: id),
+    );
+    await _addToCompanyList(companyId, serverResponse.id);
+  }
+
+  /// The server puts a new gateway at the end of the company's own list, where
+  /// there is one (`CompanyGatewayRepository::addGatewayToCompanyGatewayIds`,
+  /// the same length test), and says so only in the next `/refresh`. Without
+  /// it here, a company settings save before then sends the old list back, and
+  /// the new gateway is offered to nobody.
+  Future<void> _addToCompanyList(String companyId, String id) =>
+      db.transaction(() async {
+        final row = await db.companiesDao.byId(companyId);
+        if (row == null) return;
+        final Object? settings;
+        try {
+          settings = jsonDecode(row.settings);
+        } on FormatException {
+          return;
+        }
+        if (settings is! Map<String, dynamic>) return;
+        final csv = settings['company_gateway_ids']?.toString() ?? '';
+        if (csv.length <= 2 || csv.split(',').contains(id)) return;
+        settings['company_gateway_ids'] = '$csv,$id';
+        await (db.update(db.companies)..where((c) => c.id.equals(companyId)))
+            .write(CompaniesCompanion(settings: Value(jsonEncode(settings))));
+      });
 
   @override
   Future<void> applyUpdateResponse({

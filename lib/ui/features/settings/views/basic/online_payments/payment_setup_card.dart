@@ -48,10 +48,12 @@ class PaymentSetupCard extends StatefulWidget {
 class _PaymentSetupCardState extends State<PaymentSetupCard> {
   Stream<List<CompanyGateway>>? _gateways;
   String? _companyId;
+  StreamSubscription<Object?>? _targetSub;
 
-  /// The scope's gateway order (a CSV of ids), once resolved. Until then
-  /// the names read in Drift's order.
-  List<String> _order = const [];
+  /// The scope's gateway list (a CSV of ids), null until it is resolved. At
+  /// company scope it only orders the names; for a client or group it is
+  /// what they are offered, so nothing is named before it is known.
+  String? _csv;
 
   @override
   void didChangeDependencies() {
@@ -69,7 +71,27 @@ class _PaymentSetupCardState extends State<PaymentSetupCard> {
             states: const {EntityState.active},
           );
     final scope = context.read<SettingsLevelController?>();
-    if (scope != null) unawaited(_resolveOrder(services, scope));
+    if (scope == null) return;
+    unawaited(_resolveOrder(services, scope));
+    // The gateways page saves as it is left, so the list can change just
+    // after this card is back: follow the record it is kept on.
+    final targetId = scope.targetId;
+    unawaited(_targetSub?.cancel());
+    _targetSub = companyId.isEmpty || targetId == null
+        ? null
+        : (scope.isClient
+                  ? services.clients.watch(companyId: companyId, id: targetId)
+                  : services.groupSettings.watchByRealId(
+                      companyId: companyId,
+                      id: targetId,
+                    ))
+              .listen((_) => unawaited(_resolveOrder(services, scope)));
+  }
+
+  @override
+  void dispose() {
+    unawaited(_targetSub?.cancel());
+    super.dispose();
   }
 
   Future<void> _resolveOrder(
@@ -79,35 +101,31 @@ class _PaymentSetupCardState extends State<PaymentSetupCard> {
     try {
       final resolved = await resolveGatewayOrder(services, scope);
       if (!mounted) return;
-      setState(
-        () => _order = resolved.csv
-            .split(',')
-            .where((s) => s.isNotEmpty)
-            .toList(growable: false),
-      );
+      setState(() => _csv = resolved.csv);
     } catch (_) {
-      // The order only sorts the names; Drift's order is a fine fallback.
+      if (mounted) setState(() => _csv = '');
     }
-  }
-
-  List<CompanyGateway> _ordered(List<CompanyGateway> rows) {
-    if (_order.isEmpty) return rows;
-    final byId = {for (final g in rows) g.id: g};
-    return [
-      for (final id in _order)
-        if (byId.containsKey(id)) byId.remove(id)!,
-      ...byId.values,
-    ];
   }
 
   @override
   Widget build(BuildContext context) {
     final statics = context.read<Services>().statics;
+    final level = context.watch<SettingsLevelController?>();
+    final isCompany = level == null || level.isCompany;
     return StreamBuilder<List<CompanyGateway>>(
       stream: _gateways,
       builder: (context, snap) {
-        final rows = snap.data == null ? null : _ordered(snap.data!);
+        final all = snap.data;
+        final csv = _csv;
+        final rows = all == null
+            ? null
+            : isCompany
+            ? orderGatewaysByCsv(all, csv ?? '')
+            : csv == null
+            ? null
+            : gatewaysInScopeOrder(all, csv);
         return PaymentSetupSection(
+          noneOffered: rows != null && rows.isEmpty && all!.isNotEmpty,
           gatewayNames: rows == null
               ? null
               : [
@@ -132,10 +150,14 @@ class PaymentSetupSection extends StatelessWidget {
     super.key,
     required this.gatewayNames,
     required this.paymentTypeIds,
+    this.noneOffered = false,
   });
 
   final List<String>? gatewayNames;
   final Iterable<String> paymentTypeIds;
+
+  /// The company has gateways, but this client or group is offered none.
+  final bool noneOffered;
 
   @override
   Widget build(BuildContext context) {
@@ -173,7 +195,11 @@ class PaymentSetupSection extends StatelessWidget {
         return SettingsNavRow(
           icon: Icons.account_balance_wallet_outlined,
           title: title,
-          status: context.tr('no_gateways_for_reorder_subtitle'),
+          status: context.tr(
+            noneOffered
+                ? 'no_gateways_offered_here'
+                : 'no_gateways_for_reorder_subtitle',
+          ),
           onTap: open,
         );
       }

@@ -191,19 +191,16 @@ void main() {
     expect(find.text('TYPES'), findsOneWidget);
   });
 
-  testWidgets('group scope: only the display-order row, and no warning', (
+  testWidgets('group scope: only the gateways row, and no warning', (
     tester,
   ) async {
     final level = SettingsLevelController()
       ..setLevel(SettingsLevel.group, targetId: 'g1', targetName: 'VIP');
     await _pump(tester, gateways: const [], level: level);
 
-    expect(find.text('Gateway display order'), findsOneWidget);
+    expect(find.text('Payment gateways offered'), findsOneWidget);
     expect(
-      find.text(
-        'No gateways configured. Add one at company scope to set a portal '
-        'order.',
-      ),
+      find.text("Add a payment gateway in the company's settings first."),
       findsOneWidget,
     );
     expect(find.text('Payment Types'), findsNothing);

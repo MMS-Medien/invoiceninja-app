@@ -1,5 +1,7 @@
 import 'dart:async';
+import 'dart:math' as math;
 
+import 'package:logging/logging.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -17,14 +19,18 @@ import 'package:admin/ui/features/settings/state/settings_level_controller.dart'
 import 'package:admin/ui/features/settings/widgets/settings_scope_banner.dart';
 import 'package:admin/ui/core/fold_geometry.dart';
 
-/// Read-only, inline-reorder gateway list shown at non-company scopes.
-/// Company scope continues to use `CompanyGatewayListScreen`'s CRUD list.
+final _log = Logger('GatewayReorderScreen');
+
+/// Which of the company's gateways a client or group is offered, and in what
+/// order. Company scope continues to use `CompanyGatewayListScreen`'s CRUD
+/// list, where a gateway is turned off by archiving it.
 ///
 /// What this screen owns:
 ///   * the scope banner (delegated to `SettingsScopeBanner`),
-///   * a `ReorderableListView` with drag handles,
+///   * a `ReorderableListView` with drag handles and Remove on every row,
+///   * the gateways left out, below it, each with Add,
 ///   * debounced save through `writeGatewayOrder(...)`,
-///   * the inheritance hint until the user makes their first explicit drop,
+///   * the line that says whose gateways these are,
 ///   * a "Reset to default" AppBar action that clears the scope's override.
 ///
 /// Reads are sourced from `services.companyGateways.watchPage(...)` with
@@ -39,29 +45,29 @@ class GatewayReorderScreen extends StatefulWidget {
 
 class _GatewayReorderScreenState extends State<GatewayReorderScreen> {
   static const _kDebounce = Duration(milliseconds: 250);
+  static const _kMaxWidth = 720.0;
 
   late final Services _services;
-  late final SettingsLevelController _scope;
+
+  /// The scope this screen was opened on, copied: a change made just before
+  /// the scope is left still belongs to the client or group it was made for.
+  final SettingsLevelController _scope = SettingsLevelController();
   late final String _companyId;
 
   /// Source-of-truth gateway rows from the repo. The reordered display
-  /// list is materialized from this + `_resolution.csv` on each rebuild.
-  List<CompanyGateway> _gateways = const [];
+  /// list is materialized from this + `_resolution.csv` on each rebuild. Null
+  /// until Drift first answers.
+  List<CompanyGateway>? _gateways;
 
   /// The current scope's resolved order + override state, refreshed
-  /// whenever the underlying entity emits.
-  GatewayOrderResolution _resolution = const GatewayOrderResolution(
-    csv: '',
-    isOverriding: false,
-  );
+  /// after each save. Null until it is first known: nothing is listed before
+  /// then, or every gateway would show as offered for a moment, and a Remove
+  /// tapped there would save the wrong list.
+  GatewayOrderResolution? _resolution;
 
-  /// User-driven local override of the displayed order between the last
-  /// committed save and the next one. Cleared on save / reset.
+  /// The gateways offered after the user's latest change, in order, until it
+  /// is saved. Empty means none. Cleared on save / reset.
   List<String>? _pendingOrder;
-
-  /// Hides the inheritance hint after the user's first explicit drop.
-  /// Re-enabled on reset.
-  bool _hintDismissed = false;
 
   StreamSubscription<List<CompanyGateway>>? _gatewaysSub;
   Timer? _saveDebounce;
@@ -71,7 +77,12 @@ class _GatewayReorderScreenState extends State<GatewayReorderScreen> {
   void initState() {
     super.initState();
     _services = context.read<Services>();
-    _scope = context.read<SettingsLevelController>();
+    final scope = context.read<SettingsLevelController>();
+    _scope.setLevel(
+      scope.level,
+      targetId: scope.targetId,
+      targetName: scope.targetName,
+    );
     _companyId = _services.auth.session.value!.currentCompanyId;
     _subscribeGateways();
     _resolveOrder();
@@ -99,21 +110,35 @@ class _GatewayReorderScreenState extends State<GatewayReorderScreen> {
   @override
   void dispose() {
     _gatewaysSub?.cancel();
+    final pending = _pendingOrder;
+    if ((_saveDebounce?.isActive ?? false) && pending != null) {
+      // Leaving within the debounce: the change is still saved.
+      unawaited(
+        writeGatewayOrder(_services, _scope, gatewayIdsCsv(pending)).catchError(
+          (Object e, StackTrace st) {
+            _log.warning('gateway list not saved on leaving', e, st);
+          },
+        ),
+      );
+    }
     _saveDebounce?.cancel();
     super.dispose();
   }
 
   /// Build the displayed gateway sequence. Priority:
-  ///   1. User's in-flight `_pendingOrder` from the latest drop, if any.
+  ///   1. User's in-flight `_pendingOrder` from the latest change, if any.
   ///   2. The resolved scope-or-inherited CSV from `_resolution`.
   ///   3. Whatever Drift returned (already sorted by the list VM's default).
   ///
   /// Only the gateways the CSV names ([gatewaysInScopeOrder]): it is the
-  /// scope's whitelist, and a drop saves exactly what is shown here.
+  /// scope's whitelist, and a change saves exactly what is shown here.
   List<CompanyGateway> get _orderedGateways {
-    if (_gateways.isEmpty) return const [];
-    final csvSource = _pendingOrder?.join(',') ?? _resolution.csv;
-    return gatewaysInScopeOrder(_gateways, csvSource);
+    final gateways = _gateways;
+    final resolution = _resolution;
+    if (gateways == null || resolution == null) return const [];
+    final pending = _pendingOrder;
+    final csvSource = pending == null ? resolution.csv : gatewayIdsCsv(pending);
+    return gatewaysInScopeOrder(gateways, csvSource);
   }
 
   void _onReorder(int oldIndex, int newIndex) {
@@ -122,10 +147,18 @@ class _GatewayReorderScreenState extends State<GatewayReorderScreen> {
     final next = List<CompanyGateway>.from(ordered);
     final moved = next.removeAt(oldIndex);
     next.insert(newIndex, moved);
-    setState(() {
-      _pendingOrder = next.map((g) => g.id).toList();
-      _hintDismissed = true;
-    });
+    _change(next);
+  }
+
+  void _remove(CompanyGateway gateway) => _change([
+    for (final g in _orderedGateways)
+      if (g.id != gateway.id) g,
+  ]);
+
+  void _add(CompanyGateway gateway) => _change([..._orderedGateways, gateway]);
+
+  void _change(List<CompanyGateway> offered) {
+    setState(() => _pendingOrder = [for (final g in offered) g.id]);
     _scheduleSave();
   }
 
@@ -139,7 +172,7 @@ class _GatewayReorderScreenState extends State<GatewayReorderScreen> {
     if (pending == null) return;
     setState(() => _saving = true);
     try {
-      await writeGatewayOrder(_services, _scope, pending.join(','));
+      await writeGatewayOrder(_services, _scope, gatewayIdsCsv(pending));
       // Resolve again — the just-written value should now appear as the
       // active override, flipping `isOverriding` to true.
       await _resolveOrder();
@@ -166,7 +199,9 @@ class _GatewayReorderScreenState extends State<GatewayReorderScreen> {
       anchorPoint: foldAnchorPoint(context),
       builder: (ctx) => AlertDialog(
         title: Text(ctx.tr('reset_gateway_order')),
-        content: Text(ctx.tr('reset_gateway_order_confirm')),
+        content: Text(
+          ctx.tr('reset_gateway_order_confirm', {'name': _targetName(ctx)}),
+        ),
         actions: [
           TextButton(
             style: TextButton.styleFrom(minimumSize: const Size(64, 40)),
@@ -180,16 +215,17 @@ class _GatewayReorderScreenState extends State<GatewayReorderScreen> {
         ],
       ),
     );
-    if (confirmed != true) return;
-    setState(() => _saving = true);
+    if (confirmed != true || !mounted) return;
+    // A change still waiting to be saved would put the list back.
+    _saveDebounce?.cancel();
+    setState(() {
+      _pendingOrder = null;
+      _saving = true;
+    });
     try {
       await clearGatewayOrderOverride(_services, _scope);
       await _resolveOrder();
       if (!mounted) return;
-      setState(() {
-        _pendingOrder = null;
-        _hintDismissed = false;
-      });
       Notify.success(context, context.tr('order_saved'));
     } catch (e) {
       if (mounted) Notify.error(context, e.toString());
@@ -198,26 +234,34 @@ class _GatewayReorderScreenState extends State<GatewayReorderScreen> {
     }
   }
 
+  /// The client or group this is about, by name.
+  String _targetName(BuildContext context) {
+    final name = _scope.targetName?.trim() ?? '';
+    if (name.isNotEmpty) return name;
+    return context.tr(_scope.isGroup ? 'group' : 'client');
+  }
+
   @override
   Widget build(BuildContext context) {
+    final gateways = _gateways;
+    final resolution = _resolution;
     final ordered = _orderedGateways;
-    final showHint =
-        !_hintDismissed && !_resolution.isOverriding && _pendingOrder == null;
+    final offeredIds = {for (final g in ordered) g.id};
+    final notOffered = [
+      for (final g in gateways ?? const <CompanyGateway>[])
+        if (!offeredIds.contains(g.id)) g,
+    ];
+    final isOverriding = resolution?.isOverriding ?? false;
     return Scaffold(
       appBar: AppBar(
         title: Text(context.tr('gateway_display_order')),
         actions: [
-          IconButton(
-            tooltip: context.tr('gateway_order_what_is_this'),
-            icon: const Icon(Icons.help_outline),
-            // Reveal the explanatory hint banner (was a dead no-op onPressed).
-            onPressed: () => setState(() => _hintDismissed = false),
-          ),
-          if (_resolution.isOverriding)
+          if (isOverriding)
             TextButton(
               style: TextButton.styleFrom(minimumSize: const Size(64, 40)),
               onPressed: _saving ? null : _onReset,
-              child: Text(context.tr('reset_gateway_order')),
+              // The short word: the full one leaves a phone no title.
+              child: Text(context.tr('reset')),
             ),
           if (_saving)
             Padding(
@@ -235,64 +279,170 @@ class _GatewayReorderScreenState extends State<GatewayReorderScreen> {
       body: Column(
         children: [
           const SettingsScopeBanner(),
-          if (showHint) _InheritanceHint(resolution: _resolution),
-          Expanded(
-            child: _gateways.isEmpty
-                ? const _EmptyState()
-                : ordered.isEmpty
-                // The company has gateways, but this scope's list offers
-                // none of them ('0', or only ids no longer active): saying
-                // "No gateways yet" there would send the user off to add one.
-                ? _NoneOfferedState(isOverriding: _resolution.isOverriding)
-                : ReorderableListView.builder(
-                    padding: const EdgeInsets.symmetric(vertical: InSpacing.sm),
-                    buildDefaultDragHandles: false,
-                    itemCount: ordered.length,
-                    onReorderItem: _onReorder,
-                    itemBuilder: (context, i) {
-                      final g = ordered[i];
-                      return _ReorderRow(
-                        key: ValueKey(g.id),
-                        gateway: g,
-                        index: i,
-                      );
-                    },
-                  ),
-          ),
+          if (gateways == null || resolution == null)
+            const Spacer()
+          else if (gateways.isEmpty)
+            const Expanded(child: _EmptyState())
+          else ...[
+            if (ordered.isEmpty)
+              const _NoneOfferedStrip()
+            else
+              _SourceStrip(
+                name: _targetName(context),
+                isOwn: isOverriding || _pendingOrder != null,
+                groupName: resolution.inheritedSourceLabel,
+              ),
+            Expanded(
+              child: LayoutBuilder(
+                builder: (context, constraints) => _list(
+                  // The settings column's width, start-aligned; padding
+                  // rather than a narrower list, so the pane still
+                  // scrolls wherever the pointer is.
+                  padding: EdgeInsetsDirectional.only(
+                    top: InSpacing.sm,
+                    bottom: InSpacing.xl,
+                    end: math.max(0, constraints.maxWidth - _kMaxWidth),
+                  ).resolve(Directionality.of(context)),
+                  ordered: ordered,
+                  notOffered: notOffered,
+                ),
+              ),
+            ),
+          ],
         ],
       ),
     );
   }
+
+  Widget _list({
+    required EdgeInsets padding,
+    required List<CompanyGateway> ordered,
+    required List<CompanyGateway> notOffered,
+  }) {
+    final rest = [
+      if (notOffered.isNotEmpty) const _NotOfferedHeading(),
+      for (final g in notOffered)
+        _GatewayRow(
+          key: ValueKey('not-offered-${g.id}'),
+          gateway: g,
+          onAdd: () => _add(g),
+        ),
+    ];
+    if (ordered.isEmpty) {
+      return ListView(
+        addAutomaticKeepAlives: false,
+        padding: padding,
+        children: rest,
+      );
+    }
+    return ReorderableListView.builder(
+      padding: padding,
+      buildDefaultDragHandles: false,
+      itemCount: ordered.length,
+      onReorderItem: _onReorder,
+      footer: rest.isEmpty
+          ? null
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: rest,
+            ),
+      itemBuilder: (context, i) {
+        final g = ordered[i];
+        return _GatewayRow(
+          key: ValueKey(g.id),
+          gateway: g,
+          index: i,
+          onRemove: () => _remove(g),
+        );
+      },
+    );
+  }
 }
 
-class _InheritanceHint extends StatelessWidget {
-  const _InheritanceHint({required this.resolution});
-  final GatewayOrderResolution resolution;
+/// Whose gateways these are, by name: inherited, or this client's or group's
+/// own list, which a gateway added to the company later does not join by
+/// itself. The name says that Remove touches nobody else.
+class _SourceStrip extends StatelessWidget {
+  const _SourceStrip({
+    required this.name,
+    required this.isOwn,
+    required this.groupName,
+  });
+
+  final String name;
+  final bool isOwn;
+
+  /// The group the list comes from; null when it is the company's.
+  final String? groupName;
 
   @override
   Widget build(BuildContext context) {
     final tokens = context.inTheme;
-    final namedSource = resolution.inheritedSourceLabel;
-    final text = namedSource != null && namedSource.isNotEmpty
-        ? context.tr('gateway_order_inherits_from_group_named', {
-            'name': namedSource,
-          })
-        : context.tr('gateway_order_inherits_from_company');
+    final group = groupName ?? '';
+    return _Strip(
+      icon: Icons.info_outline,
+      iconColor: tokens.ink3,
+      color: tokens.surfaceAlt,
+      text: isOwn
+          ? context.tr('gateway_order_own', {'name': name})
+          : group.isNotEmpty
+          ? context.tr('gateway_order_inherits_from_group_named', {
+              'name': name,
+              'group': group,
+            })
+          : context.tr('gateway_order_inherits_from_company', {'name': name}),
+    );
+  }
+}
+
+/// The company has gateways, but this scope offers none of them ('0', or only
+/// ids no longer active), so its invoices can't be paid online
+/// (`PaymentMethod::getGateways`). Add, just below, is the way back.
+class _NoneOfferedStrip extends StatelessWidget {
+  const _NoneOfferedStrip();
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.inTheme;
+    return _Strip(
+      icon: Icons.warning_amber_rounded,
+      iconColor: tokens.warning,
+      color: tokens.warningSoft,
+      text: context.tr('no_gateways_offered_here_help'),
+    );
+  }
+}
+
+class _Strip extends StatelessWidget {
+  const _Strip({
+    required this.icon,
+    required this.iconColor,
+    required this.color,
+    required this.text,
+  });
+
+  final IconData icon;
+  final Color iconColor;
+  final Color color;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      color: tokens.surfaceAlt,
+      color: color,
       padding: EdgeInsets.symmetric(
         horizontal: InSpacing.lg(context),
         vertical: InSpacing.sm,
       ),
       child: Row(
         children: [
-          Icon(Icons.info_outline, size: 16, color: tokens.ink3),
+          Icon(icon, size: 16, color: iconColor),
           const SizedBox(width: InSpacing.sm),
           Expanded(
             child: Text(
               text,
-              style: TextStyle(color: tokens.ink2, fontSize: 13),
+              style: TextStyle(color: context.inTheme.ink2, fontSize: 13),
             ),
           ),
         ],
@@ -301,11 +451,50 @@ class _InheritanceHint extends StatelessWidget {
   }
 }
 
-class _ReorderRow extends StatelessWidget {
-  const _ReorderRow({super.key, required this.gateway, required this.index});
+class _NotOfferedHeading extends StatelessWidget {
+  const _NotOfferedHeading();
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsetsDirectional.fromSTEB(
+        InSpacing.lg(context),
+        InSpacing.xl,
+        InSpacing.lg(context),
+        InSpacing.xs,
+      ),
+      child: Semantics(
+        header: true,
+        headingLevel: 2,
+        child: Text(
+          context.tr('gateways_not_offered_here'),
+          style: TextStyle(
+            color: context.inTheme.ink2,
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// One gateway: offered (Remove and a drag handle) or not (Add).
+class _GatewayRow extends StatelessWidget {
+  const _GatewayRow({
+    super.key,
+    required this.gateway,
+    this.index,
+    this.onRemove,
+    this.onAdd,
+  });
 
   final CompanyGateway gateway;
-  final int index;
+
+  /// Its place among the offered ones; null for one that is not offered.
+  final int? index;
+  final VoidCallback? onRemove;
+  final VoidCallback? onAdd;
 
   @override
   Widget build(BuildContext context) {
@@ -313,17 +502,31 @@ class _ReorderRow extends StatelessWidget {
     final services = context.read<Services>();
     final providerName = services.statics.gateway(gateway.gatewayKey)?.name;
     final display = gateway.resolveDisplayName(gatewayName: providerName);
+    final index = this.index;
+    final offered = index != null;
+    final action = context.tr(offered ? 'remove' : 'add');
     return Container(
       decoration: BoxDecoration(
         border: BorderDirectional(bottom: BorderSide(color: tokens.border)),
       ),
       child: ListTile(
-        leading: const Icon(Icons.account_balance_wallet_outlined, size: 22),
+        contentPadding: EdgeInsetsDirectional.only(
+          start: InSpacing.lg(context),
+          end: InSpacing.sm,
+        ),
+        leading: Icon(
+          Icons.account_balance_wallet_outlined,
+          size: 22,
+          color: offered ? null : tokens.ink3,
+        ),
         title: Text(
           display,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: const TextStyle(fontWeight: FontWeight.w600),
+          style: TextStyle(
+            fontWeight: FontWeight.w600,
+            color: offered ? null : tokens.ink2,
+          ),
         ),
         subtitle: providerName != null && providerName != display
             ? Text(providerName, maxLines: 1, overflow: TextOverflow.ellipsis)
@@ -339,35 +542,22 @@ class _ReorderRow extends StatelessWidget {
               ),
               const SizedBox(width: InSpacing.sm),
             ],
-            ReorderableDragStartListener(
-              index: index,
-              child: Icon(Icons.drag_handle, color: tokens.ink3),
+            TextButton(
+              style: TextButton.styleFrom(minimumSize: const Size(64, 44)),
+              onPressed: offered ? onRemove : onAdd,
+              child: Text(action, semanticsLabel: '$action $display'),
             ),
+            if (index != null)
+              ReorderableDragStartListener(
+                index: index,
+                child: SizedBox(
+                  width: 44,
+                  height: 44,
+                  child: Icon(Icons.drag_handle, color: tokens.ink3),
+                ),
+              ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-/// The scope's gateway list names none of the company's active gateways, so
-/// its clients are offered none (`PaymentMethod::getGateways`). Where this
-/// scope set that itself, Reset to default (the AppBar) brings back the
-/// inherited list.
-class _NoneOfferedState extends StatelessWidget {
-  const _NoneOfferedState({required this.isOverriding});
-
-  final bool isOverriding;
-
-  @override
-  Widget build(BuildContext context) {
-    return EmptyState(
-      icon: Icons.account_balance_wallet_outlined,
-      title: context.tr('no_gateways_offered_here'),
-      subtitle: context.tr(
-        isOverriding
-            ? 'no_gateways_offered_here_reset'
-            : 'no_gateways_offered_here_inherited',
       ),
     );
   }

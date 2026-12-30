@@ -19,6 +19,14 @@ void main() {
     });
   });
 
+  test(
+    "gatewayIdsCsv: none is '0', which the server reads as none offered",
+    () {
+      expect(gatewayIdsCsv(const []), '0');
+      expect(gatewayIdsCsv(const ['a', 'b']), 'a,b');
+    },
+  );
+
   group('gatewaysInScopeOrder', () {
     CompanyGateway gw(String id) => CompanyGateway(id: id, gatewayKey: 'k');
     List<String> ids(List<CompanyGateway> l) => [for (final g in l) g.id];
