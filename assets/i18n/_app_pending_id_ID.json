@@ -2219,6 +2219,7 @@
   "server_url_redirected_self": "Server mengalihkan proses masuk kembali ke alamat yang sama. Halaman masuk atau proxy di depannya mungkin mengharapkan browser: izinkan permintaan di bawah /api/ lewat tanpa melaluinya.",
   "server_url_not_invoice_ninja": "Tidak ada server Invoice Ninja yang menjawab di :url. Periksa URL server: itu adalah alamat tempat Anda membuka Invoice Ninja di browser.",
   "server_url_unreachable": "Tidak dapat menjangkau :host. Periksa URL server, dan pastikan server berjalan.",
+  "continue_anyway": "Tetap lanjutkan",
   "http_server_blocked_on_secure_page": "Browser ini memblokir server http:// di halaman aman. Gunakan alamat https:// server Anda.",
   "insecure_server_url_warning": "Tidak terenkripsi: kata sandi dan data Anda dapat dibaca dalam perjalanan ke server ini. Gunakan https:// jika server Anda mendukungnya.",
   "use_server_url": "Gunakan :url",

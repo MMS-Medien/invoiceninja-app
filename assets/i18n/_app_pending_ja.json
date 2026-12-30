@@ -2304,6 +2304,7 @@
   "server_url_redirected_self": "サーバーはサインインを同じアドレスにリダイレクトしました。前段のログインページやプロキシがブラウザーを想定している可能性があります。/api/ 以下のリクエストはそれを経由せずに通してください。",
   "server_url_not_invoice_ninja": ":url で応答した Invoice Ninja サーバーはありません。サーバーの URL を確認してください。ブラウザーで Invoice Ninja を開くときのアドレスです。",
   "server_url_unreachable": ":host に接続できませんでした。サーバーの URL と、サーバーが動作していることを確認してください。",
+  "continue_anyway": "このまま続行",
   "http_server_blocked_on_secure_page": "このブラウザーは、安全なページからの http:// サーバーへの接続をブロックします。サーバーの https:// アドレスを使ってください。",
   "insecure_server_url_warning": "暗号化されていません: パスワードとデータは、このサーバーへの経路上で読み取られる可能性があります。サーバーが対応している場合は https:// を使ってください。",
   "use_server_url": ":url を使う",

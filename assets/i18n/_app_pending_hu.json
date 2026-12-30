@@ -2256,6 +2256,7 @@
   "server_url_redirected_self": "A szerver ugyanarra a címre irányította vissza a bejelentkezést. Egy előtte álló bejelentkezési oldal vagy proxy talán böngészőt vár: engedd át a /api/ alatti kéréseket megkerülve azt.",
   "server_url_not_invoice_ninja": "A(z) :url címen nem válaszolt Invoice Ninja szerver. Ellenőrizd a szerver URL-jét: ez az a cím, amelyen böngészőben megnyitod az Invoice Ninját.",
   "server_url_unreachable": "Nem érhető el: :host. Ellenőrizd a szerver URL-jét, és hogy fut-e a szerver.",
+  "continue_anyway": "Folytatás mindenképp",
   "http_server_blocked_on_secure_page": "Ez a böngésző biztonságos oldalon letiltja a http:// szervereket. Használd a szervered https:// címét.",
   "insecure_server_url_warning": "Nincs titkosítva: a jelszavad és az adataid olvashatók a szerverhez vezető úton. Használj https://-t, ha a szervered támogatja.",
   "use_server_url": ":url használata",

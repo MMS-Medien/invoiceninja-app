@@ -2256,6 +2256,7 @@
   "server_url_redirected_self": "Serveris peradresavo prisijungimą atgal tuo pačiu adresu. Prieš jį esantis prisijungimo puslapis arba tarpinis serveris gali tikėtis naršyklės: praleiskite užklausas po /api/ jį apeinant.",
   "server_url_not_invoice_ninja": "Adresu :url neatsakė joks Invoice Ninja serveris. Patikrinkite serverio URL: tai adresas, kuriuo atidarote Invoice Ninja naršyklėje.",
   "server_url_unreachable": "Nepavyko pasiekti :host. Patikrinkite serverio URL ir ar serveris veikia.",
+  "continue_anyway": "Vis tiek tęsti",
   "http_server_blocked_on_secure_page": "Ši naršyklė saugiame puslapyje blokuoja http:// serverius. Naudokite savo serverio https:// adresą.",
   "insecure_server_url_warning": "Nešifruota: jūsų slaptažodį ir duomenis galima perskaityti pakeliui į šį serverį. Naudokite https://, jei jūsų serveris tai palaiko.",
   "use_server_url": "Naudoti :url",

@@ -2304,6 +2304,7 @@
   "server_url_redirected_self": "Serveri e ridrejtoi hyrjen përsëri te e njëjta adresë. Një faqe hyrjeje ose një proxy përpara tij mund të presë një shfletues: lërini kërkesat nën /api/ të kalojnë pa të.",
   "server_url_not_invoice_ninja": "Asnjë server Invoice Ninja nuk u përgjigj në :url. Kontrolloni URL-në e serverit: është adresa ku hapni Invoice Ninja në shfletues.",
   "server_url_unreachable": "Nuk u arrit :host. Kontrolloni URL-në e serverit dhe që serveri po punon.",
+  "continue_anyway": "Vazhdo gjithsesi",
   "http_server_blocked_on_secure_page": "Ky shfletues bllokon serverët http:// në një faqe të sigurt. Përdorni adresën https:// të serverit tuaj.",
   "insecure_server_url_warning": "I pakriptuar: fjalëkalimi dhe të dhënat tuaja mund të lexohen gjatë rrugës për te ky server. Përdorni https:// nëse serveri juaj e mbështet.",
   "use_server_url": "Përdor :url",

@@ -1385,6 +1385,68 @@ void main() {
         ..setEmail('a@b.test');
     }
 
+    test('Continue anyway goes on without the precheck', () async {
+      final svc = _ScriptedAuthService(
+        precheckError: const NetworkException('Connection closed'),
+      );
+      final vm = vmWith(svc, 'https://ninja.example.com');
+      expect(vm.canContinueAnyway, isFalse);
+      expect(vm.continueAnyway(), isFalse);
+      expect(await vm.continueToCredentials(), isFalse);
+      expect(vm.canContinueAnyway, isTrue);
+
+      expect(vm.continueAnyway(), isTrue);
+      expect(vm.step, LoginStep.credentials);
+      expect(vm.urlErrorKey, isNull);
+      // Nothing is known about the account, so every field shows, none of
+      // them required.
+      expect(vm.showOtpField, isTrue);
+      expect(vm.otpConfirmed, isFalse);
+      expect(vm.showSecretField, isTrue);
+      expect(vm.secretIsRequired, isFalse);
+
+      // Not taken for an answer: the next Continue asks again.
+      vm.backToEmail();
+      expect(vm.canContinueAnyway, isFalse);
+      await vm.continueToCredentials();
+      expect(svc.calls, 2);
+    });
+
+    test('it is offered for a firewall\'s refusal, not for another '
+        'website\'s page', () async {
+      for (final (status, offered) in [
+        (403, true),
+        (406, true),
+        (429, true),
+        (200, false),
+        (404, false),
+      ]) {
+        final vm = vmWith(
+          _ScriptedAuthService(
+            precheckError: UnexpectedResponseException(status),
+          ),
+          'https://ninja.example.com',
+        );
+        expect(await vm.continueToCredentials(), isFalse);
+        expect(vm.urlErrorKey, 'server_url_not_invoice_ninja');
+        expect(vm.canContinueAnyway, offered, reason: '$status');
+      }
+    });
+
+    test('a new address takes the offer away', () async {
+      final vm = vmWith(
+        _ScriptedAuthService(
+          precheckError: const NetworkException('Connection closed'),
+        ),
+        'https://ninja.example.com',
+      );
+      await vm.continueToCredentials();
+      vm.setUrlOverride('https://other.example.com');
+      expect(vm.canContinueAnyway, isFalse);
+      expect(vm.continueAnyway(), isFalse);
+      expect(vm.step, LoginStep.email);
+    });
+
     test('a host typed without a scheme is offered on http:// too', () async {
       final vm = vmWith(
         _ScriptedAuthService(

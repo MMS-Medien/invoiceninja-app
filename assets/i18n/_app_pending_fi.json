@@ -2219,6 +2219,7 @@
   "server_url_redirected_self": "Palvelin uudelleenohjasi kirjautumisen takaisin samaan osoitteeseen. Sen edessä oleva kirjautumissivu tai välityspalvelin saattaa odottaa selainta: päästä /api/-polun pyynnöt läpi sen ohi.",
   "server_url_not_invoice_ninja": "Mikään Invoice Ninja -palvelin ei vastannut osoitteessa :url. Tarkista palvelimen URL-osoite: se on osoite, jossa avaat Invoice Ninjan selaimessa.",
   "server_url_unreachable": "Palvelimeen :host ei saatu yhteyttä. Tarkista palvelimen URL-osoite ja että palvelin on käynnissä.",
+  "continue_anyway": "Jatka silti",
   "http_server_blocked_on_secure_page": "Tämä selain estää http://-palvelimet suojatulla sivulla. Käytä palvelimesi https://-osoitetta.",
   "insecure_server_url_warning": "Salaamaton: salasanasi ja tietosi voidaan lukea matkalla tälle palvelimelle. Käytä https://-osoitetta, jos palvelimesi tukee sitä.",
   "use_server_url": "Käytä :url",

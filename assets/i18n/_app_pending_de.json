@@ -2306,6 +2306,7 @@
   "server_url_redirected_self": "Der Server hat die Anmeldung auf dieselbe Adresse zurückgeleitet. Eine vorgeschaltete Anmeldeseite oder ein Proxy erwartet womöglich einen Browser: Lassen Sie Anfragen unter /api/ ohne sie durch.",
   "server_url_not_invoice_ninja": "Unter :url hat kein Invoice-Ninja-Server geantwortet. Prüfen Sie die Server-URL: Es ist die Adresse, unter der Sie Invoice Ninja im Browser öffnen.",
   "server_url_unreachable": ":host ist nicht erreichbar. Prüfen Sie die Server-URL und ob der Server läuft.",
+  "continue_anyway": "Trotzdem fortfahren",
   "http_server_blocked_on_secure_page": "Dieser Browser blockiert http://-Server auf einer sicheren Seite. Verwenden Sie die https://-Adresse Ihres Servers.",
   "insecure_server_url_warning": "Nicht verschlüsselt: Ihr Passwort und Ihre Daten können auf dem Weg zu diesem Server mitgelesen werden. Verwenden Sie https://, wenn Ihr Server es unterstützt.",
   "use_server_url": ":url verwenden",

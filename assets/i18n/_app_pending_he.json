@@ -2217,6 +2217,7 @@
   "server_url_redirected_self": "השרת הפנה את הכניסה בחזרה לאותה כתובת. ייתכן שדף כניסה או פרוקסי שלפניו מצפה לדפדפן: אפשר לבקשות תחת /api/ לעבור בלעדיו.",
   "server_url_not_invoice_ninja": "אף שרת Invoice Ninja לא ענה בכתובת :url. בדוק את כתובת ה-URL של השרת: זו הכתובת שבה אתה פותח את Invoice Ninja בדפדפן.",
   "server_url_unreachable": "לא ניתן להתחבר אל :host. בדוק את כתובת ה-URL של השרת, ושהשרת פועל.",
+  "continue_anyway": "המשך בכל זאת",
   "http_server_blocked_on_secure_page": "דפדפן זה חוסם שרתי http:// בדף מאובטח. השתמש בכתובת ה-https:// של השרת שלך.",
   "insecure_server_url_warning": "לא מוצפן: הסיסמה והנתונים שלך ניתנים לקריאה בדרך לשרת הזה. השתמש ב-https:// אם השרת שלך תומך בכך.",
   "use_server_url": "השתמש ב-:url",

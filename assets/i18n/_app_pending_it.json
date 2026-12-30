@@ -2304,6 +2304,7 @@
   "server_url_redirected_self": "Il server ha reindirizzato l'accesso allo stesso indirizzo. Una pagina di accesso o un proxy davanti al server potrebbe aspettarsi un browser: lascia passare le richieste sotto /api/ senza questa protezione.",
   "server_url_not_invoice_ninja": "Nessun server Invoice Ninja ha risposto all'indirizzo :url. Controlla l'URL del server: è l'indirizzo a cui apri Invoice Ninja in un browser.",
   "server_url_unreachable": "Impossibile raggiungere :host. Controlla l'URL del server e che il server sia in funzione.",
+  "continue_anyway": "Continua comunque",
   "http_server_blocked_on_secure_page": "Questo browser blocca i server http:// in una pagina sicura. Usa l'indirizzo https:// del tuo server.",
   "insecure_server_url_warning": "Non crittografato: la password e i dati possono essere letti durante il tragitto verso questo server. Usa https:// se il server lo supporta.",
   "use_server_url": "Usa :url",

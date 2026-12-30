@@ -379,7 +379,14 @@ class LoginViewModel extends ChangeNotifier {
   String? _urlErrorDetail;
   String? get urlErrorDetail => _urlErrorDetail;
 
+  /// Whether step 1's failure may be only the precheck's: a host's firewall
+  /// that lets `/login` through can still drop `/login/precheck`, a route it
+  /// has never seen. Then the user may go on without it ([continueAnyway]).
+  bool _canContinueAnyway = false;
+  bool get canContinueAnyway => _canContinueAnyway;
+
   void _clearUrlError() {
+    _canContinueAnyway = false;
     _urlErrorKey = null;
     _urlErrorParams = const {};
     _urlSuggestion = null;
@@ -733,6 +740,11 @@ class LoginViewModel extends ChangeNotifier {
       }
       if (wrong != null) {
         _showWrongServer(wrong);
+        // A firewall's refusal rather than another website's page.
+        _canContinueAnyway =
+            e is UnexpectedResponseException &&
+            _kFirewallStatuses.contains(e.statusCode) &&
+            wrong.suggestion == null;
       } else {
         _setError(message: e.message);
       }
@@ -746,6 +758,33 @@ class LoginViewModel extends ChangeNotifier {
       _busyAction = null;
       _notify();
     }
+  }
+
+  /// Step 1 → step 2 without the precheck's answer, after it failed in a way
+  /// that may be its own ([canContinueAnyway]): every optional field shows,
+  /// as for an older server that lacks the route. Asked for by the user, who
+  /// has just been told the address did not answer; nothing is cached, so the
+  /// next Continue asks again.
+  bool continueAnyway() {
+    if (busy || !_canContinueAnyway) return false;
+    _clearErrors();
+    if (email.isEmpty || !email.contains('@')) {
+      _emailErrorKey = 'email_is_invalid';
+      _canContinueAnyway = true;
+      _notify();
+      return false;
+    }
+    final resolved = _resolveBaseUrl();
+    final baseUrl = resolved.url;
+    if (baseUrl == null) {
+      _urlErrorKey = resolved.errorKey;
+      _notify();
+      return false;
+    }
+    _invalidatePrecheck();
+    _step = LoginStep.credentials;
+    _notify();
+    return true;
   }
 
   /// Step 2 → step 1 (the "Change" link and Android back). Keeps the email
@@ -817,6 +856,7 @@ class LoginViewModel extends ChangeNotifier {
     }
     final uri = Uri.tryParse(baseUrl);
     _urlErrorKey = 'server_url_unreachable';
+    _canContinueAnyway = true;
     _urlErrorParams = {
       'host': uri == null || uri.host.isEmpty ? baseUrl : uri.authority,
     };
@@ -892,6 +932,10 @@ class LoginViewModel extends ChangeNotifier {
     }
     return null;
   }
+
+  /// What a host's firewall answers a request it blocks with: ModSecurity's
+  /// 403 and 406, and a rate limiter's 429.
+  static const _kFirewallStatuses = {403, 406, 429};
 
   static const _precheckRoute = '/api/v1/login/precheck';
   static const _loginRoute = '/api/v1/login';

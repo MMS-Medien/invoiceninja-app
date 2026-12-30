@@ -2218,6 +2218,7 @@
   "server_url_redirected_self": "El servidor ha redirigit l'inici de sessió a la mateixa adreça. Una pàgina d'inici de sessió o un servidor intermediari al davant pot esperar un navegador: deixeu passar les sol·licituds a /api/ sense aquesta protecció.",
   "server_url_not_invoice_ninja": "Cap servidor d'Invoice Ninja no ha respost a :url. Comproveu l'URL del servidor: és l'adreça on obriu Invoice Ninja en un navegador.",
   "server_url_unreachable": "No s'ha pogut connectar amb :host. Comproveu l'URL del servidor i que el servidor estigui en marxa.",
+  "continue_anyway": "Continua igualment",
   "http_server_blocked_on_secure_page": "Aquest navegador bloqueja els servidors http:// en una pàgina segura. Feu servir l'adreça https:// del vostre servidor.",
   "insecure_server_url_warning": "Sense xifrar: la vostra contrasenya i les dades es poden llegir pel camí cap a aquest servidor. Feu servir https:// si el servidor ho admet.",
   "use_server_url": "Fes servir :url",

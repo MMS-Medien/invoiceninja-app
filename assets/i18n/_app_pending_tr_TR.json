@@ -2304,6 +2304,7 @@
   "server_url_redirected_self": "Sunucu oturum açmayı aynı adrese geri yönlendirdi. Önündeki bir giriş sayfası veya proxy bir tarayıcı bekliyor olabilir: /api/ altındaki isteklerin onu atlayarak geçmesine izin verin.",
   "server_url_not_invoice_ninja": ":url adresinde hiçbir Invoice Ninja sunucusu yanıt vermedi. Sunucu URL'sini kontrol edin: Invoice Ninja'yı tarayıcıda açtığınız adrestir.",
   "server_url_unreachable": ":host adresine ulaşılamadı. Sunucu URL'sini ve sunucunun çalıştığını kontrol edin.",
+  "continue_anyway": "Yine de devam et",
   "http_server_blocked_on_secure_page": "Bu tarayıcı, güvenli bir sayfada http:// sunucularını engeller. Sunucunuzun https:// adresini kullanın.",
   "insecure_server_url_warning": "Şifrelenmemiş: parolanız ve verileriniz bu sunucuya giderken okunabilir. Sunucunuz destekliyorsa https:// kullanın.",
   "use_server_url": ":url kullan",

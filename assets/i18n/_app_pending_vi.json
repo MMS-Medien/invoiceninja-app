@@ -2186,6 +2186,7 @@
   "server_url_redirected_self": "Máy chủ đã chuyển hướng đăng nhập trở lại chính địa chỉ đó. Một trang đăng nhập hoặc proxy phía trước có thể đang chờ một trình duyệt: hãy cho các yêu cầu dưới /api/ đi qua mà không qua nó.",
   "server_url_not_invoice_ninja": "Không có máy chủ Invoice Ninja nào phản hồi tại :url. Hãy kiểm tra URL máy chủ: đó là địa chỉ bạn mở Invoice Ninja trong trình duyệt.",
   "server_url_unreachable": "Không thể kết nối tới :host. Hãy kiểm tra URL máy chủ và máy chủ có đang chạy không.",
+  "continue_anyway": "Vẫn tiếp tục",
   "http_server_blocked_on_secure_page": "Trình duyệt này chặn máy chủ http:// trên trang bảo mật. Hãy dùng địa chỉ https:// của máy chủ.",
   "insecure_server_url_warning": "Không được mã hóa: mật khẩu và dữ liệu của bạn có thể bị đọc trên đường tới máy chủ này. Hãy dùng https:// nếu máy chủ của bạn hỗ trợ.",
   "use_server_url": "Dùng :url",

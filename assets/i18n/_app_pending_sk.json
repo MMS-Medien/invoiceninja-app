@@ -2218,6 +2218,7 @@
   "server_url_redirected_self": "Server presmeroval prihlásenie späť na tú istú adresu. Prihlasovacia stránka alebo proxy pred ním možno očakáva prehliadač: prepúšťajte požiadavky pod /api/ mimo nich.",
   "server_url_not_invoice_ninja": "Na adrese :url neodpovedal žiadny server Invoice Ninja. Skontrolujte URL servera: je to adresa, na ktorej otvárate Invoice Ninja v prehliadači.",
   "server_url_unreachable": "Nepodarilo sa spojiť s :host. Skontrolujte URL servera a či server beží.",
+  "continue_anyway": "Napriek tomu pokračovať",
   "http_server_blocked_on_secure_page": "Tento prehliadač na zabezpečenej stránke blokuje servery http://. Použite adresu https:// svojho servera.",
   "insecure_server_url_warning": "Nešifrované: vaše heslo a údaje sa dajú cestou k tomuto serveru prečítať. Použite https://, ak to váš server podporuje.",
   "use_server_url": "Použiť :url",

@@ -2218,6 +2218,7 @@
   "server_url_redirected_self": "Die bediener het die aanmelding terug na dieselfde adres herlei. 'n Aanmeldbladsy of proxy voor die bediener verwag dalk 'n blaaier: laat versoeke onder /api/ daarsonder deur.",
   "server_url_not_invoice_ninja": "Geen Invoice Ninja-bediener het by :url geantwoord nie. Gaan die bediener-URL na: dit is die adres waarby jy Invoice Ninja in 'n blaaier oopmaak.",
   "server_url_unreachable": "Kon nie :host bereik nie. Gaan die bediener-URL na, en dat die bediener loop.",
+  "continue_anyway": "Gaan tog voort",
   "http_server_blocked_on_secure_page": "Hierdie blaaier blokkeer http://-bedieners op 'n veilige bladsy. Gebruik jou bediener se https://-adres.",
   "insecure_server_url_warning": "Nie geënkripteer nie: jou wagwoord en data kan op pad na hierdie bediener gelees word. Gebruik https:// as jou bediener dit ondersteun.",
   "use_server_url": "Gebruik :url",

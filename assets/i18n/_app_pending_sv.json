@@ -2288,6 +2288,7 @@
   "server_url_redirected_self": "Servern omdirigerade inloggningen tillbaka till samma adress. En inloggningssida eller proxy framför den förväntar sig kanske en webbläsare: släpp igenom förfrågningar under /api/ förbi den.",
   "server_url_not_invoice_ninja": "Ingen Invoice Ninja-server svarade på :url. Kontrollera serverns URL: det är adressen du öppnar Invoice Ninja på i en webbläsare.",
   "server_url_unreachable": "Kunde inte nå :host. Kontrollera serverns URL, och att servern är igång.",
+  "continue_anyway": "Fortsätt ändå",
   "http_server_blocked_on_secure_page": "Den här webbläsaren blockerar http://-servrar på en säker sida. Använd serverns https://-adress.",
   "insecure_server_url_warning": "Inte krypterat: ditt lösenord och dina data kan läsas på vägen till den här servern. Använd https:// om din server stöder det.",
   "use_server_url": "Använd :url",

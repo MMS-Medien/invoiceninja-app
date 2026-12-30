@@ -2218,6 +2218,7 @@
   "server_url_redirected_self": "伺服器把登入要求重新導向回同一個位址。前方的登入頁面或代理可能需要瀏覽器：請讓 /api/ 下的要求繞過它直接通過。",
   "server_url_not_invoice_ninja": "在 :url 沒有 Invoice Ninja 伺服器回應。請檢查伺服器 URL：即你在瀏覽器中開啟 Invoice Ninja 時使用的位址。",
   "server_url_unreachable": "無法連線至 :host。請檢查伺服器 URL，並確認伺服器正在執行。",
+  "continue_anyway": "仍要繼續",
   "http_server_blocked_on_secure_page": "此瀏覽器會在安全頁面上封鎖 http:// 伺服器。請使用你伺服器的 https:// 位址。",
   "insecure_server_url_warning": "未加密：你的密碼和資料在傳往此伺服器的途中可能被讀取。如果伺服器支援，請使用 https://。",
   "use_server_url": "使用 :url",

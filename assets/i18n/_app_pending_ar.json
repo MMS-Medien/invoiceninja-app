@@ -2217,6 +2217,7 @@
   "server_url_redirected_self": "أعاد الخادم توجيه تسجيل الدخول إلى العنوان نفسه. قد تتوقع صفحة تسجيل دخول أو وكيل أمامه متصفحًا: اسمح للطلبات ضمن /api/ بالمرور دونه.",
   "server_url_not_invoice_ninja": "لم يستجب أي خادم Invoice Ninja على :url. تحقق من عنوان URL للخادم: إنه العنوان الذي تفتح عليه Invoice Ninja في المتصفح.",
   "server_url_unreachable": "تعذر الوصول إلى :host. تحقق من عنوان URL للخادم، ومن أن الخادم يعمل.",
+  "continue_anyway": "المتابعة على أي حال",
   "http_server_blocked_on_secure_page": "يحظر هذا المتصفح خوادم http:// على صفحة آمنة. استخدم عنوان https:// لخادمك.",
   "insecure_server_url_warning": "غير مشفّر: يمكن قراءة كلمة المرور والبيانات في الطريق إلى هذا الخادم. استخدم https:// إذا كان خادمك يدعمه.",
   "use_server_url": "استخدم :url",

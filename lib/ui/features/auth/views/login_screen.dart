@@ -264,6 +264,12 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
+  void _onContinueAnyway() {
+    if (_vm.continueAnyway()) {
+      _announce('${context.tr('password')} · ${_vm.email}');
+    }
+  }
+
   /// A wrong server address is said under the URL field, not toasted — and
   /// an error under a field nobody is in is never read out (the decorator's
   /// error is a live region only while focused). So say it, and put the
@@ -591,6 +597,16 @@ class _LoginScreenState extends State<LoginScreen> {
           )
         else if (vm.warnsInsecureUrl && vm.urlErrorKey == null)
           const _InsecureUrlLine(),
+        if (vm.canContinueAnyway)
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: TextButton.icon(
+              key: const ValueKey('login_continue_anyway'),
+              onPressed: busy ? null : _onContinueAnyway,
+              icon: const Icon(Icons.arrow_forward, size: 16),
+              label: Text(context.tr('continue_anyway')),
+            ),
+          ),
         if (vm.trustedCertificateForUrl != null)
           _TrustedCertificateLine(
             onForget: busy ? null : vm.forgetTrustedCertificate,

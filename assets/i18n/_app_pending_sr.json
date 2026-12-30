@@ -2217,6 +2217,7 @@
   "server_url_redirected_self": "Server je preusmerio prijavu nazad na istu adresu. Stranica za prijavu ili proksi ispred njega možda očekuje pregledač: propustite zahteve pod /api/ mimo njih.",
   "server_url_not_invoice_ninja": "Nijedan Invoice Ninja server nije odgovorio na :url. Proverite URL servera: to je adresa na kojoj otvarate Invoice Ninja u pregledaču.",
   "server_url_unreachable": "Nije moguće doći do :host. Proverite URL servera i da li server radi.",
+  "continue_anyway": "Ipak nastavi",
   "http_server_blocked_on_secure_page": "Ovaj pregledač blokira http:// servere na bezbednoj stranici. Koristite https:// adresu svog servera.",
   "insecure_server_url_warning": "Nije šifrovano: vaša lozinka i podaci mogu se pročitati na putu do ovog servera. Koristite https:// ako ga vaš server podržava.",
   "use_server_url": "Koristi :url",

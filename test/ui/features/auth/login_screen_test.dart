@@ -298,6 +298,26 @@ void main() {
       await tester.pumpAndSettle();
     });
 
+    testWidgets('a server that does not answer offers Continue anyway', (
+      tester,
+    ) async {
+      final auth = await pumpLogin(tester);
+      auth.precheckError = const NetworkException('Connection closed');
+      await goSelfHosted(tester);
+      expect(_key('login_continue_anyway'), findsNothing);
+      await continueWith(tester, 'a@b.test');
+      expect(find.textContaining("Couldn't reach"), findsOneWidget);
+
+      await tester.tap(_key('login_continue_anyway'));
+      await tester.pumpAndSettle();
+      expect(_key('login_password'), findsOneWidget);
+      expect(_key('login_otp'), findsOneWidget);
+      expect(_key('login_secret'), findsOneWidget);
+      expect(_editable(tester, 'login_password').focusNode.hasFocus, isTrue);
+      expect(auth.precheckCalls, 1);
+      expect(auth.loginCalls, 0);
+    }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
+
     testWidgets('the email field keeps the keyboard up (next, not done)', (
       tester,
     ) async {
