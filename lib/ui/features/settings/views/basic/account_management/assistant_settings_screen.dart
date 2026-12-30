@@ -1,10 +1,13 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'package:admin/data/repositories/auth/auth_session.dart';
 import 'package:admin/domain/assistant/assistant_availability.dart';
+import 'package:admin/domain/assistant/self_hosted_ai.dart';
 import 'package:admin/app/assistant_controller.dart';
 import 'package:admin/app/assistant_switch.dart';
 import 'package:admin/app/services.dart';
@@ -12,14 +15,16 @@ import 'package:admin/data/models/domain/company.dart';
 import 'package:admin/l10n/localization.dart';
 import 'package:admin/ui/core/widgets/notify.dart';
 import 'package:admin/ui/features/assistant/assistant_host.dart';
+import 'package:admin/ui/features/assistant/assistant_welcome.dart';
 import 'package:admin/ui/features/settings/views/basic/account_management/company_settings_gate.dart';
 import 'package:admin/ui/features/settings/widgets/form_section.dart';
+import 'package:admin/ui/features/settings/widgets/self_hosted_ai_sections.dart';
 import 'package:admin/ui/features/settings/widgets/settings_form_shell.dart';
 import 'package:admin/ui/features/settings/widgets/settings_screen_scaffold.dart';
 import 'package:admin/ui/features/settings/widgets/settings_switch_tile.dart';
 
 /// Searchable labels on the AI assistant page.
-const kAssistantSettingsSearchKeys = <String>['assistant'];
+const kAssistantSettingsSearchKeys = <String>['assistant', 'mcp_section'];
 
 /// Account Management → Integrations → AI assistant: an admin turns the
 /// assistant on for the company (docs/ai-assistant.md). Each person still
@@ -96,6 +101,100 @@ class _AssistantSettingsScreenState extends State<AssistantSettingsScreen> {
     );
   }
 
+  /// The assistant and MCP on the user's own server: set up, then switched on
+  /// (docs/ai-assistant.md § On a self-hosted server).
+  Widget _selfHosted(
+    BuildContext context,
+    Services services,
+    AuthSession session,
+  ) {
+    final companyId = session.currentCompanyId;
+    final state = SelfHostedAiState.of(
+      session.currentCompany?.assistant ?? AssistantAvailability.missing,
+    );
+    return SettingsScreenScaffold(
+      titleKey: 'ai_section',
+      body: CompanySettingsGate(
+        companyId: companyId,
+        builder: (context, ready) => StreamBuilder<Company?>(
+          key: ValueKey(companyId),
+          stream: _companyStream(services, companyId),
+          builder: (context, snapshot) {
+            final company = snapshot.data;
+            return SettingsFormShell(
+              sections: [
+                SelfHostedAssistantSection(
+                  state: state,
+                  origins: mcpOrigins(
+                    session.baseUrl,
+                    page: kIsWeb ? Uri.base.origin : null,
+                  ),
+                  serverVersion: services.serverVersion.value,
+                  onCheck: () => services.auth.refresh(),
+                  isOn: company != null && _isOn(company),
+                  menuSwitch: _menuSwitch(context),
+                  onOpen: _opener(context),
+                  enabledChild: company == null
+                      ? null
+                      : _switch(context, services, company, ready),
+                ),
+                SelfHostedMcpSection(
+                  state: state,
+                  serverUrl: session.baseUrl,
+                  serverVersion: services.serverVersion.value,
+                  onOpenTokens: () => context.go(
+                    '/settings/account_management/integrations/api_tokens',
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  /// Whether the side menu keeps its row until the assistant is set up; only
+  /// while there is one to keep.
+  Widget? _menuSwitch(BuildContext context) {
+    final controller = context.watch<AssistantController?>();
+    if (controller == null || controller.entry != AssistantEntry.setUp) {
+      return null;
+    }
+    return SettingsSwitchTile(
+      label: context.tr('ai_show_in_menu'),
+      help: context.tr('ai_show_in_menu_help'),
+      value: controller.showsSetUpRow,
+      onChanged: controller.setSetUpRowShown,
+    );
+  }
+
+  /// Opens the chat, once there is one.
+  VoidCallback? _opener(BuildContext context) {
+    final controller = context.watch<AssistantController?>();
+    return switch (controller?.entry) {
+      AssistantEntry.chat ||
+      AssistantEntry.consent => () => showAssistant(context, controller!),
+      _ => null,
+    };
+  }
+
+  Widget _switch(
+    BuildContext context,
+    Services services,
+    Company company,
+    bool ready,
+  ) => SettingsSwitchTile(
+    label: context.tr('assistant_enable'),
+    help: context.tr(
+      assistantOptInBodyKey(context.read<AssistantController>()),
+      {'company': company.displayName},
+    ),
+    value: _isOn(company),
+    enabled: ready && !_saving && _isAdmin(services),
+    onChanged: (on) => _set(company, on),
+  );
+
   Widget _body(BuildContext context, Services services, AuthSession? session) {
     final companyId = session?.currentCompanyId;
     // Where the assistant can't be offered (another plan, not in the beta,
@@ -129,6 +228,9 @@ class _AssistantSettingsScreenState extends State<AssistantSettingsScreen> {
       WidgetsBinding.instance.addPostFrameCallback(
         (_) => unawaited(services.company.refresh(companyId)),
       );
+    }
+    if (session != null && selfHostedAiShown(session)) {
+      return _selfHosted(context, services, session);
     }
     if (!offered) {
       return SettingsScreenScaffold(
@@ -169,17 +271,7 @@ class _AssistantSettingsScreenState extends State<AssistantSettingsScreen> {
                     sections: [
                       FormSection(
                         title: context.tr('assistant'),
-                        children: [
-                          SettingsSwitchTile(
-                            label: context.tr('assistant_enable'),
-                            help: context.tr('assistant_optin_body', {
-                              'company': company.displayName,
-                            }),
-                            value: _isOn(company),
-                            enabled: ready && !_saving && _isAdmin(services),
-                            onChanged: (on) => _set(company, on),
-                          ),
-                        ],
+                        children: [_switch(context, services, company, ready)],
                       ),
                     ],
                   );

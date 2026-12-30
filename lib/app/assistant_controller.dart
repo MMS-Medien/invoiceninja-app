@@ -59,7 +59,6 @@ class AssistantController extends ChangeNotifier {
     required String? Function(String companyId) companyCurrencyId,
     required String? Function(String companyId) companyCurrencyCode,
     required ValueListenable<Locale?> locale,
-    ValueListenable<bool>? selfHostedEnabled,
     DateTime Function()? now,
     Future<void> Function(String message)? sendReport,
     Future<AssistantDeviceChecks> Function(
@@ -161,7 +160,6 @@ class AssistantController extends ChangeNotifier {
        _companyCurrencyId = companyCurrencyId,
        _companyCurrencyCode = companyCurrencyCode,
        _locale = locale,
-       _selfHosted = selfHostedEnabled,
        _now = now ?? DateTime.now {
     _session.addListener(_onSession);
     // The per-install consent is read from the store, which may finish
@@ -172,7 +170,6 @@ class AssistantController extends ChangeNotifier {
       _online = value;
       notifyListeners();
     });
-    _selfHosted?.addListener(_onSession);
     _writesEnabled?.addListener(_onWritesToggled);
     _onSession();
   }
@@ -197,7 +194,6 @@ class AssistantController extends ChangeNotifier {
   final String? Function(String) _companyCurrencyId;
   final String? Function(String) _companyCurrencyCode;
   final ValueListenable<Locale?> _locale;
-  final ValueListenable<bool>? _selfHosted;
   final DateTime Function() _now;
   final Future<void> Function(String message)? _sendReport;
   final Future<AssistantDeviceChecks> Function(
@@ -351,6 +347,16 @@ class AssistantController extends ChangeNotifier {
 
   /// Whether the panel (dock, sheet or page) is open.
   bool get isOpen => _open && _entry.showsEntry;
+
+  /// Whether the side menu offers to set it up on the user's own server.
+  bool get showsSetUpRow => _setUpRow;
+  bool _setUpRow = false;
+
+  void setSetUpRowShown(bool shown) {
+    unawaited(_prefs.write(DevicePrefKeys.assistantSetUpHidden, !shown));
+    // The store tells of a wipe or a load, never of a write.
+    _onPrefs();
+  }
 
   /// Whether its entry still shows the "new" dot.
   bool get isNew =>
@@ -1119,9 +1125,9 @@ class AssistantController extends ChangeNotifier {
   }
 
   void _onPrefs() {
-    final before = _entry;
+    final before = (_entry, _setUpRow);
     _recompute();
-    if (_entry != before) notifyListeners();
+    if ((_entry, _setUpRow) != before) notifyListeners();
   }
 
   bool _wasWriting = false;
@@ -1167,13 +1173,15 @@ class AssistantController extends ChangeNotifier {
       isAdmin: _isAdmin,
       isHosted: _isHosted,
       isDemo: _isDemo,
-      selfHostedEnabled: _selfHosted?.value ?? false,
     );
     // An Apple build asks on this install too, whatever the server holds.
     if (_entry == AssistantEntry.chat && !_consentedOnThisInstall) {
       _entry = AssistantEntry.consent;
     }
     if (!_entry.showsEntry) _open = false;
+    _setUpRow =
+        _entry == AssistantEntry.setUp &&
+        !(_prefs.read(DevicePrefKeys.assistantSetUpHidden) ?? false);
   }
 
   /// Every message this app sent: a reply to one, still being written, is
@@ -1268,7 +1276,6 @@ class AssistantController extends ChangeNotifier {
     _disposed = true;
     _session.removeListener(_onSession);
     _prefs.removeListener(_onPrefs);
-    _selfHosted?.removeListener(_onSession);
     unawaited(_onlineSub?.cancel());
     _writesEnabled?.removeListener(_onWritesToggled);
     _conversation?.removeListener(_onConversation);

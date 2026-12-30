@@ -190,6 +190,11 @@ enum AssistantEntry {
   /// shortcut.
   optIn,
 
+  /// The user's own server has the assistant but isn't set up for it: a row
+  /// (admins only, until they hide it) that opens the page saying how
+  /// (`SelfHostedAssistantSection`), never the panel.
+  setUp,
+
   /// The server needs a newer consent text than this build carries.
   updateApp,
 
@@ -199,8 +204,8 @@ enum AssistantEntry {
   /// Available and agreed.
   chat;
 
-  /// Whether the row or app-bar icon shows.
-  bool get showsEntry => this != hidden;
+  /// Whether the row or app-bar icon that opens the panel shows.
+  bool get showsEntry => this != hidden && this != setUp;
 
   /// Whether it is this user's to use, or to turn on.
   bool get isOffered => offersShortcut || this == optIn;
@@ -209,23 +214,24 @@ enum AssistantEntry {
   bool get offersShortcut => this == consent || this == chat;
 }
 
-/// The availability table. [selfHostedEnabled] is the Debug Panel toggle
-/// that opens a self-hosted server before phase 4.
+/// The availability table.
 AssistantEntry assistantEntryFor(
   AssistantAvailability availability, {
   required bool isAdmin,
   required bool isHosted,
   required bool isDemo,
-  bool selfHostedEnabled = false,
   int bundledConsentVersion = kAssistantConsentVersion,
 }) {
   if (isDemo) return AssistantEntry.hidden;
-  if (!isHosted && !selfHostedEnabled) return AssistantEntry.hidden;
   if (!availability.available) {
     return switch (availability.reason) {
       AssistantUnavailableReason.plan when isHosted => AssistantEntry.upsell,
       AssistantUnavailableReason.companyOff when isAdmin =>
         AssistantEntry.optIn,
+      AssistantUnavailableReason.mcpOff ||
+      AssistantUnavailableReason.noKey ||
+      AssistantUnavailableReason.webOrigin when !isHosted && isAdmin =>
+        AssistantEntry.setUp,
       _ => AssistantEntry.hidden,
     };
   }

@@ -336,7 +336,7 @@ class _AssistantWelcomeState extends State<AssistantWelcome> {
             icon: Icons.lock_outline,
             children: [
               _Words(
-                context.tr('assistant_optin_body', {
+                context.tr(assistantOptInBodyKey(_controller), {
                   'company': _controller.companyName,
                 }),
               ),
@@ -434,6 +434,13 @@ class _AssistantWelcomeState extends State<AssistantWelcome> {
     );
   }
 }
+
+/// What an admin agrees to: only what the assistant does here. Where it makes
+/// no changes, it says so.
+String assistantOptInBodyKey(AssistantController controller) =>
+    controller.offersChanges
+    ? 'assistant_optin_body'
+    : 'assistant_optin_body_read';
 
 bool _isLargeText(BuildContext context) =>
     MediaQuery.textScalerOf(context).scale(14) > 20;

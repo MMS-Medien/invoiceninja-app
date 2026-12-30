@@ -166,6 +166,13 @@ class ServerFeatures {
   /// the safe direction; pass `isHosted` through once hosted carries it.
   static const String defaultTaskDescriptionOverride = '5.14.2';
 
+  /// The AI assistant (`data[N].assistant` on a refresh).
+  static const String assistant = '5.14.2';
+
+  /// The MCP endpoint, `/api/v1/mcp`, off until the server's `.env` turns it
+  /// on.
+  static const String mcp = '5.13.54';
+
   /// A product's `is_optional`: picked onto a quote, the line is optional.
   /// An older server drops the key on save (it is not in `Product::$fillable`),
   /// so the product form offers the switch only from this release.

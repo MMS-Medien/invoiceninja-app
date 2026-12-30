@@ -532,6 +532,14 @@ abstract final class DevicePrefKeys {
     PrefScope.account,
   );
 
+  /// Whether an admin hid the side menu's "set up the AI assistant" row
+  /// (`AssistantEntry.setUp`).
+  static const assistantSetUpHidden = PrefKey<bool>(
+    'assistant_set_up_hidden',
+    PrefCodec.boolean,
+    PrefScope.account,
+  );
+
   /// The consent text version this user agreed to on this install. Apple
   /// builds ask on each install as well as recording consent on the server,
   /// until legal says the server record is enough (docs/ai-assistant.md
@@ -1210,6 +1218,7 @@ abstract final class DevicePrefKeys {
     moneyBriefSends,
     moneyBriefMessages,
     moneyBriefOfferHidden,
+    assistantSetUpHidden,
   ];
 
   /// The account preferences a sign-out keeps aside for the SAME user's
@@ -1252,6 +1261,7 @@ abstract final class DevicePrefKeys {
     autoTimesheetsDiscoveryHidden.name,
     moneyBrief.name,
     moneyBriefOfferHidden.name,
+    assistantSetUpHidden.name,
   };
 
   /// The rows a data wipe leaves in place: the [PrefScope.device] keys and the

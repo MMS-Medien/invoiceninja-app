@@ -83,7 +83,6 @@ class _Harness {
       companyCurrencyId: (_) => '1',
       companyCurrencyCode: (_) => 'USD',
       locale: ValueNotifier(null),
-      selfHostedEnabled: selfHosted,
       sendReport: (message) async => reports.add(message),
       requestRefresh: () => refreshes++,
       saveSwitch: (companyId, {required on, required fetchFirst}) async {
@@ -107,7 +106,6 @@ class _Harness {
   final Completer<void>? hold;
   final session = ValueNotifier<AuthSession?>(null);
   final prefs = DevicePrefsStore(null);
-  final selfHosted = ValueNotifier(false);
   final requests = <String>[];
   final saved = <String, String>{};
   final reports = <String>[];
@@ -210,11 +208,33 @@ void main() {
     expect(h.controller.isOpen, isFalse);
   });
 
-  test('self-hosted waits for the debug toggle', () {
+  test('a self-hosted server has the chat, and makes no changes', () {
     final h = _Harness(session: _session(hosted: false));
-    expect(h.controller.entry, AssistantEntry.hidden);
-    h.selfHosted.value = true;
     expect(h.controller.entry, AssistantEntry.chat);
+    expect(h.controller.offersChanges, isFalse);
+  });
+
+  test('its set-up row stays until the admin hides it, and never opens the '
+      'panel', () {
+    final h = _Harness(
+      session: _session(
+        hosted: false,
+        admin: true,
+        assistant: const AssistantAvailability(
+          available: false,
+          reason: AssistantUnavailableReason.noKey,
+        ),
+      ),
+    );
+    expect(h.controller.entry, AssistantEntry.setUp);
+    expect(h.controller.showsSetUpRow, isTrue);
+    h.controller.open();
+    expect(h.controller.isOpen, isFalse);
+    var told = 0;
+    h.controller.addListener(() => told++);
+    h.controller.setSetUpRowShown(false);
+    expect(h.controller.showsSetUpRow, isFalse);
+    expect(told, 1);
   });
 
   test('consent is recorded on the server, then locally', () async {

@@ -698,11 +698,40 @@ invoices on this device. Sync for a full check."), nothing once complete.
   row's count dot (a count of one, in the matching tone).
 - The panel fades in over `kPaneRouteFade` (90 ms) when it opens; the
   content's width never animates.
-- The Debug Panel's **AI assistant** switch (Options tab, New features;
-  `Services.trials.assistant`) turns on all of it: a self-hosted server, which
-  it skips until phase 4, and changes (§ Writes). The card shows only where the
-  server has the assistant (`serverKnowsAssistant`); the switch survives a
-  restart and a sign-out forgets it.
+- The Debug Panel's **AI assistant: make changes** switch (Options tab, New
+  features; `Services.trials.assistant`) turns on changes (§ Writes). The card
+  shows only where the server has the assistant (`serverKnowsAssistant`); the
+  switch survives a restart and a sign-out forgets it.
+
+## On a self-hosted server
+
+On since 5.1.50, answering questions only: the switch above is what adds
+changes. The server needs release 5.14.2 (`ServerFeatures.assistant`), three
+lines in its `.env` and a key of its own; the MCP endpoint alone has been there
+since 5.13.54 (`ServerFeatures.mcp`) and is off until `MCP_ENABLED=true`.
+
+- **The page is Account Management → Integrations → AI** (`kSelfHostedAiRoute`,
+  `selfHostedAiShown`: an admin of a server that isn't ours). One card sets the
+  assistant up (`SelfHostedAssistantSection`), then holds the company's switch;
+  the other says how to connect an AI app of the user's own over MCP
+  (`SelfHostedMcpSection`). Everything it knows comes from the last
+  `/refresh`'s `assistant` block (`SelfHostedAiState`); Check again is a
+  `/refresh`, and names the line the server still misses; a server that doesn't
+  answer is said to be out of reach, never misconfigured. What it can't tell is
+  whether the key works or has credit: the first question does.
+- **`MCP_ALLOWED_ORIGINS` is for browsers.** The line names the server's own
+  origin and, where the web app is open from another, that one (`mcpOrigins`).
+- **`AssistantEntry.setUp`** is the side menu's row while it isn't set up:
+  admins only, never the panel, a shortcut or an offer (`showsEntry` and
+  `isOffered` are false), and gone once hidden on that page
+  (`DevicePrefKeys.assistantSetUpHidden`). A server too old to report the
+  assistant gets no row, only the page.
+- **The switch says only what the assistant does here**
+  (`assistantOptInBodyKey`): the text about making changes shows where it makes
+  them.
+- **The MCP card keeps its warning.** A connected app acts with its token: it
+  can delete records, email clients and refund payments, and Invoice Ninja asks
+  nobody first.
 
 ## Back to the chat
 
@@ -1729,7 +1758,8 @@ writes `failed` or `unknown` above 2% an hour.
 - **Translations.** The 44 `_app_pending_<locale>.json` overlays have the
   strings of the first phase; the rest are English until they are translated.
   The four that say what data goes where (`assistant_consent_body`,
-  `assistant_consent_saved`, `assistant_optin_body`, `assistant_report_body`)
+  `assistant_consent_saved`, `assistant_optin_body` with its `_read` twin,
+  `assistant_report_body`)
   wait for the legal sign-off.
 - **Past chats.** The server keeps a chat only while it goes on (a day at most),
   and the app starts a new one each time it is opened.

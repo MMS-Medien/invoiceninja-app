@@ -125,7 +125,7 @@ class AssistantPanel extends StatelessWidget {
                     context.tr('assistant_update_app_panel'),
                     controller: controller,
                   ),
-                  AssistantEntry.hidden => _Message(
+                  AssistantEntry.hidden || AssistantEntry.setUp => _Message(
                     context.tr('assistant_off'),
                     controller: controller,
                   ),

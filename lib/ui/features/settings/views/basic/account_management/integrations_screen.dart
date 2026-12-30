@@ -8,6 +8,7 @@ import 'package:admin/app/docs_links.dart';
 import 'package:admin/app/assistant_controller.dart';
 import 'package:admin/app/design_tokens.dart';
 import 'package:admin/app/services.dart';
+import 'package:admin/domain/assistant/self_hosted_ai.dart';
 import 'package:admin/domain/companion_apps.dart';
 import 'package:admin/l10n/localization.dart';
 import 'package:admin/ui/core/utils/external_url.dart';
@@ -123,9 +124,17 @@ class AccountManagementIntegrationsScreen extends StatelessWidget {
                 '/settings/account_management/integrations/analytics',
               ),
             ),
+            // On the user's own server: setting up the assistant, and MCP.
+            if (selfHostedAiShown(session))
+              _IntegrationTile(
+                icon: Icons.auto_awesome_outlined,
+                labelKey: 'ai_section',
+                subtitleKey: 'ai_tile_body',
+                onTap: () => context.go(kSelfHostedAiRoute),
+              )
             // The AI assistant's company switch: for admins, wherever the
             // server reports the assistant at all (docs/ai-assistant.md).
-            if (session?.currentCompany?.isAdmin == true &&
+            else if (session?.currentCompany?.isAdmin == true &&
                 (context.watch<AssistantController?>()?.entry.showsEntry ??
                     false))
               _IntegrationTile(

@@ -22,8 +22,8 @@ class FeatureTrials {
         fallback: false,
       );
 
-  /// The whole AI assistant: shown on a self-hosted server, and proposing
-  /// changes in new chats (docs/ai-assistant.md).
+  /// The AI assistant proposing changes in new chats, where the server offers
+  /// them (docs/ai-assistant.md § Writes).
   final DevicePref<bool> assistant;
 
   /// The template gallery, read from its preview site until the public one is

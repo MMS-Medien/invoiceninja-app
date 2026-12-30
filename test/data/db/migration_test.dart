@@ -396,6 +396,7 @@ void main() {
         'money_brief_sends_json',
         'money_brief_messages_json',
         'money_brief_offer_hidden',
+        'assistant_set_up_hidden',
       };
       for (final key in DevicePrefKeys.all) {
         if (addedAfterV12.contains(key.name)) {

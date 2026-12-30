@@ -14,7 +14,6 @@ import 'package:admin/app/review_prompt_controller.dart';
 import 'package:admin/app/screenshot_window_controller.dart';
 import 'package:admin/app/services.dart';
 import 'package:admin/data/repositories/gallery_repository.dart';
-import 'package:admin/domain/assistant/assistant_availability.dart';
 import 'package:admin/domain/gallery/gallery_links.dart';
 import 'package:admin/domain/terminal/terminal_eligibility.dart';
 import 'package:admin/l10n/localization.dart';
@@ -206,11 +205,11 @@ class DebugOptionsTab extends StatelessWidget {
     return [
       SettingRow.toggle(
         icon: const Icon(Icons.auto_awesome_outlined),
-        title: context.tr('assistant'),
+        title: context.tr('trial_assistant_changes'),
         subtitle: context.tr(
-          assistantOn && assistant.entry == AssistantEntry.hidden
+          assistantOn && !assistant.entry.showsEntry
               ? 'trial_assistant_unavailable'
-              : 'trial_assistant_help',
+              : 'trial_assistant_changes_help',
         ),
         value: assistantOn,
         onChanged: (on) => unawaited(trials.assistant.set(on)),

@@ -4282,7 +4282,6 @@ class Services implements SidebarBadgeContext {
       companyCurrencyCode: (companyId) =>
           services.formatterIfReady(companyId)?.currencyCodeFor(),
       locale: appLocale,
-      selfHostedEnabled: trials.assistant,
       writesEnabled: trials.assistant,
       online: connectivity.isOnlineStream,
       turnSocket: realtime,

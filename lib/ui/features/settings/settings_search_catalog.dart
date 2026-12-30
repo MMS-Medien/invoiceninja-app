@@ -14,6 +14,7 @@ import 'package:admin/data/models/domain/company.dart';
 import 'package:admin/data/models/domain/enabled_modules.dart';
 import 'package:admin/data/repositories/auth/auth_session.dart';
 import 'package:admin/domain/assistant/assistant_availability.dart';
+import 'package:admin/domain/assistant/self_hosted_ai.dart';
 import 'package:admin/domain/companion_apps.dart';
 import 'package:admin/domain/expenses/company_expense_markup.dart';
 import 'package:admin/domain/file_name_pattern.dart';
@@ -1021,9 +1022,11 @@ const kSettingsSearchCatalog = <String, List<SettingsSearchTab>>{
       kAssistantSettingsSearchKeys,
       titleKey: 'assistant',
       // Turning the assistant on is the company's admins' call.
-      // The whole page, title included, until the assistant launches.
       shownWhen: _assistantOptInShown,
-      keyGates: {'assistant': _assistantOptInShown},
+      keyGates: {
+        'assistant': _assistantOptInShown,
+        'mcp_section': _selfHostedAiShown,
+      },
     ),
     SettingsSearchTab('integrations/analytics', [
       'analytics',
@@ -1513,7 +1516,8 @@ const kSettingsSearchKeywords = <String, String>{
   'account_management/integrations/api_webhooks':
       'webhooks zapier callbacks events',
   'account_management/integrations/assistant':
-      'ai assistant artificial intelligence anthropic claude chat',
+      'ai assistant artificial intelligence anthropic claude chat '
+      'mcp model context protocol server api key',
   'account_management/integrations/analytics':
       'google analytics matomo tracking measurement',
   'account_management/integrations/quickbooks': 'qbo accounting sync',
@@ -1575,6 +1579,7 @@ class SettingsSearchScope {
     this.showsCardReaders = true,
     this.supportsPortalLinks = false,
     this.showsAssistant = false,
+    this.showsSelfHostedAi = false,
     this.showsWebAppDefault = false,
   });
 
@@ -1656,6 +1661,7 @@ class SettingsSearchScope {
             isHosted: session.isHosted,
             isDemo: session.isDemo,
           ).showsEntry,
+      showsSelfHostedAi: selfHostedAiShown(session),
       showsWebAppDefault: webAppDefaultSectionShown(session),
     );
   }
@@ -1681,6 +1687,9 @@ class SettingsSearchScope {
   /// `assistantEntryFor`). False until the server reports it, so the opt-in
   /// page is never a search hit before launch.
   final bool showsAssistant;
+
+  /// Whether the AI page has its set-up and MCP cards ([selfHostedAiShown]).
+  final bool showsSelfHostedAi;
 
   /// Whether Account Management → Overview draws its Web App card
   /// (`webAppDefaultSectionShown`): self-hosted, an owner or admin, not
@@ -2095,4 +2104,8 @@ bool _adminOrOwner(SettingsSearchScope? scope) =>
 
 /// The assistant's opt-in: an admin's, and only where the assistant shows.
 bool _assistantOptInShown(SettingsSearchScope? scope) =>
+    _selfHostedAiShown(scope) ||
     _adminOrOwner(scope) && (scope?.showsAssistant ?? false);
+
+bool _selfHostedAiShown(SettingsSearchScope? scope) =>
+    scope?.showsSelfHostedAi ?? false;

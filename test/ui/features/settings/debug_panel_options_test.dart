@@ -75,7 +75,6 @@ void main() {
       companyCurrencyId: (_) => '1',
       companyCurrencyCode: (_) => 'USD',
       locale: ValueNotifier(null),
-      selfHostedEnabled: trials.assistant,
       writesEnabled: trials.assistant,
     );
     gallery = GalleryRepository(
@@ -117,7 +116,7 @@ void main() {
     build(AssistantAvailability.missing);
     await pumpAt(tester, 390, tab(), scroll: false);
     expect(find.text('New features'), findsNothing);
-    expect(find.text('AI assistant'), findsNothing);
+    expect(find.text('AI assistant: make changes'), findsNothing);
     expect(find.text('Template gallery'), findsNothing);
   });
 
@@ -129,15 +128,14 @@ void main() {
     expect(find.text('New features'), findsOneWidget);
   });
 
-  testWidgets('one switch turns the whole assistant on, and is remembered', (
+  testWidgets('one switch has the assistant make changes, and is remembered', (
     tester,
   ) async {
     build(offered);
     await pumpAt(tester, 390, tab(), scroll: false);
-    expect(assistant.entry, AssistantEntry.hidden);
-    await tester.tap(find.text('AI assistant'));
+    expect(trials.assistant.value, isFalse);
+    await tester.tap(find.text('AI assistant: make changes'));
     await tester.pumpAndSettle();
-    expect(assistant.entry, isNot(AssistantEntry.hidden));
     expect(prefs.read(DevicePrefKeys.trialAssistant), isTrue);
     expect(FeatureTrials(prefs: prefs).assistant.value, isTrue);
   });
@@ -152,7 +150,7 @@ void main() {
       ),
     );
     await pumpAt(tester, 390, tab(), scroll: false);
-    await tester.tap(find.text('AI assistant'));
+    await tester.tap(find.text('AI assistant: make changes'));
     await tester.pumpAndSettle();
     expect(
       find.text("The server doesn't offer it to this user or company."),

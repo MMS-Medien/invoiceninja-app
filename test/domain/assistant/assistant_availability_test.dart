@@ -7,13 +7,11 @@ AssistantEntry _entry(
   bool isAdmin = false,
   bool isHosted = true,
   bool isDemo = false,
-  bool selfHostedEnabled = false,
 }) => assistantEntryFor(
   AssistantAvailability.fromJson(json),
   isAdmin: isAdmin,
   isHosted: isHosted,
   isDemo: isDemo,
-  selfHostedEnabled: selfHostedEnabled,
 );
 
 Map<String, Object?> _off(String reason) => {
@@ -185,18 +183,26 @@ void main() {
       expect(_entry(_on, isDemo: true), AssistantEntry.hidden);
     });
 
-    test('self-hosted is hidden until the debug toggle opens it', () {
-      expect(_entry(_on, isHosted: false), AssistantEntry.hidden);
+    test('self-hosted shows it with no switch, and never an upsell', () {
+      expect(_entry(_on, isHosted: false), AssistantEntry.chat);
+      expect(_entry(_off('plan'), isHosted: false), AssistantEntry.hidden);
       expect(
-        _entry(_on, isHosted: false, selfHostedEnabled: true),
-        AssistantEntry.chat,
-      );
-      // No upsell on self-hosted: there is no plan to buy.
-      expect(
-        _entry(_off('plan'), isHosted: false, selfHostedEnabled: true),
+        _entry(null, isHosted: false, isAdmin: true),
         AssistantEntry.hidden,
       );
     });
+
+    for (final reason in ['mcp_off', 'no_key', 'web_origin']) {
+      test('$reason on their own server: its admins are shown how', () {
+        final admin = _entry(_off(reason), isHosted: false, isAdmin: true);
+        expect(admin, AssistantEntry.setUp);
+        // A row to the page, never the panel, a shortcut or an offer.
+        expect(admin.showsEntry, isFalse);
+        expect(admin.isOffered, isFalse);
+        expect(admin.offersShortcut, isFalse);
+        expect(_entry(_off(reason), isHosted: false), AssistantEntry.hidden);
+      });
+    }
   });
 
   test('a conversation that makes no changes pins the reads-only tools', () {

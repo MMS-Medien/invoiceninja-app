@@ -15,6 +15,7 @@ import 'package:admin/data/services/request_scope.dart';
 import 'package:admin/domain/assistant/assistant_answer.dart';
 import 'package:admin/domain/assistant/assistant_availability.dart';
 import 'package:admin/domain/assistant/assistant_doc.dart';
+import 'package:admin/domain/assistant/self_hosted_ai.dart';
 import 'package:admin/domain/sidebar_badge_modes.dart';
 import 'package:admin/l10n/localization.dart';
 import 'package:admin/ui/core/adaptive.dart';
@@ -529,6 +530,17 @@ class AssistantSidebarRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = context.watch<AssistantController?>();
+    if (controller != null && controller.showsSetUpRow) {
+      return SidebarNavItem(
+        label: context.tr('assistant'),
+        icon: Icons.auto_awesome_outlined,
+        active: false,
+        selection: SidebarNavSelection.neutral,
+        compact: compact,
+        touch: touch,
+        onTap: () => unawaited(_openSetUp(context)),
+      );
+    }
     if (controller == null || !controller.entry.showsEntry) {
       return const SizedBox.shrink();
     }
@@ -573,6 +585,17 @@ class AssistantSidebarRow extends StatelessWidget {
       onTap: () =>
           openAssistantEntry(context, controller, onBeforeModal: onBeforeModal),
     );
+  }
+
+  /// The page that says how to set the assistant up on the user's own server.
+  Future<void> _openSetUp(BuildContext context) async {
+    final router = GoRouter.of(context);
+    final services = context.read<Services>();
+    if (!await services.unsavedChangesGuard.confirmIfDirty(context)) return;
+    onBeforeModal?.call();
+    // The page is the company's, never one client's or group's.
+    if (!services.settingsLevel.isCompany) services.settingsLevel.reset();
+    router.go(kSelfHostedAiRoute);
   }
 }
 

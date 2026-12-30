@@ -340,6 +340,11 @@ final Map<PrefKey<Object>, _Probe> _probes = {
     (s) => s.devicePrefs.write(DevicePrefKeys.assistantSeen, true),
     (s) => s.devicePrefs.read(DevicePrefKeys.assistantSeen) == null,
   ),
+  // Hiding the side menu's set-up row is the admin's own choice.
+  DevicePrefKeys.assistantSetUpHidden: _Probe(
+    (s) => s.devicePrefs.write(DevicePrefKeys.assistantSetUpHidden, true),
+    (s) => s.devicePrefs.read(DevicePrefKeys.assistantSetUpHidden) == null,
+  ),
   // An Apple install's own consent is the user's: the next person is asked.
   DevicePrefKeys.assistantInstallConsent: _Probe(
     (s) => s.devicePrefs.write(DevicePrefKeys.assistantInstallConsent, '1'),

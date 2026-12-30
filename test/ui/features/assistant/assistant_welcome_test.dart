@@ -29,6 +29,8 @@ import 'package:admin/data/services/api_credentials.dart';
 import 'package:admin/data/services/password_cache.dart';
 import 'package:admin/domain/assistant/assistant_availability.dart';
 import 'package:admin/domain/assistant/assistant_device_records.dart';
+import 'package:admin/domain/assistant/self_hosted_ai.dart';
+import 'package:admin/ui/core/unsaved_changes/unsaved_changes_guard.dart';
 import 'package:admin/ui/core/widgets/toast_controller.dart';
 import 'package:admin/ui/features/assistant/assistant_host.dart';
 import 'package:admin/ui/features/assistant/assistant_welcome.dart';
@@ -102,6 +104,10 @@ class _Services implements Services {
   final ToastController toasts = ToastController();
   @override
   final keyboardShortcuts = KeyboardShortcutsController();
+  @override
+  final unsavedChangesGuard = UnsavedChangesGuard();
+  @override
+  final settingsLevel = SettingsLevelController();
   final _formatter = Formatter(
     settings: CompanyFormatSettings.fallback,
     currencies: {
@@ -130,10 +136,12 @@ class _Services implements Services {
 }
 
 class _App {
+  final bool hosted;
   _App(
     AssistantAvailability availability, {
     bool admin = true,
     bool owner = true,
+    this.hosted = true,
   }) {
     _availability['co1'] = availability;
     _admin = admin;
@@ -201,7 +209,7 @@ class _App {
 
   void _rebuild(String companyId) => session.value = AuthSession(
     baseUrl: 'https://example.com',
-    isHosted: true,
+    isHosted: hosted,
     accountId: 'acc',
     userId: 'u1',
     userFirstName: 'Jo',
@@ -256,6 +264,10 @@ class _App {
           GoRoute(
             path: '/settings/account_management',
             builder: (_, _) => const Text('the Plan page'),
+          ),
+          GoRoute(
+            path: kSelfHostedAiRoute,
+            builder: (_, _) => const Text('the AI page'),
           ),
           GoRoute(
             path: '/',
@@ -630,6 +642,29 @@ void main() {
         find.text('The assistant is turned off right now.'),
         findsOneWidget,
       );
+    },
+  );
+
+  testWidgets(
+    'a self-hosted server with no key: the row opens the page that '
+    'says how, not the panel',
+    variant: _desktop,
+    (tester) async {
+      final app = _App(
+        const AssistantAvailability(
+          available: false,
+          reason: AssistantUnavailableReason.noKey,
+          consentVersion: 1,
+        ),
+        hosted: false,
+      );
+      await app.pump(tester);
+      // The dashboard's icon is for a chat there is.
+      expect(find.byIcon(Icons.auto_awesome_outlined), findsOneWidget);
+      await tester.tap(find.text('AI assistant'));
+      await tester.pumpAndSettle();
+      expect(find.text('the AI page'), findsOneWidget);
+      expect(app.controller.isOpen, isFalse);
     },
   );
 
