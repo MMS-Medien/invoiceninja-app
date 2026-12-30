@@ -53,8 +53,10 @@ Future<void> showBesideBlock(
   );
 }
 
-/// Beside the block, in the room the lane leaves on its right; on its left
-/// when there is none. Whole on the screen, whatever its height.
+/// Beside the block, in the room the lane leaves on its right, or on its left.
+/// With room on neither side it sits at the window's far edge, under the block
+/// (above it at the foot of the window), so what is edited stays readable.
+/// Whole on the screen, whatever its height.
 class _BesideBlock extends SingleChildLayoutDelegate {
   _BesideBlock({
     required this.anchor,
@@ -69,6 +71,7 @@ class _BesideBlock extends SingleChildLayoutDelegate {
   final EdgeInsets insets;
 
   static const double _margin = 12;
+  static const double _gap = 8;
 
   @override
   BoxConstraints getConstraintsForChild(BoxConstraints constraints) =>
@@ -83,13 +86,23 @@ class _BesideBlock extends SingleChildLayoutDelegate {
 
   @override
   Offset getPositionForChild(Size size, Size childSize) {
-    var left = anchor.right + _margin;
-    if (left + childSize.width > size.width - _margin) {
-      left = math.max(_margin, anchor.left - childSize.width - _margin);
-    }
     final least = insets.top + _margin;
-    final most = size.height - insets.bottom - childSize.height - _margin;
-    return Offset(left, anchor.top.clamp(least, math.max(least, most)));
+    final most = math.max(
+      least,
+      size.height - insets.bottom - childSize.height - _margin,
+    );
+    // rtl: physical — a global rectangle, whichever side has the room.
+    final after = anchor.right + _margin;
+    final before = anchor.left - childSize.width - _margin;
+    final edge = math.max(_margin, size.width - childSize.width - _margin);
+    if (after <= edge) return Offset(after, anchor.top.clamp(least, most));
+    if (before >= _margin) return Offset(before, anchor.top.clamp(least, most));
+    final under = anchor.bottom + _gap;
+    final above = anchor.top - childSize.height - _gap;
+    return Offset(
+      edge,
+      under <= most || above < least ? under.clamp(least, most) : above,
+    );
   }
 
   @override

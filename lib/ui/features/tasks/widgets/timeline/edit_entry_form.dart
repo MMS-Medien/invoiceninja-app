@@ -73,7 +73,6 @@ Future<void> showEditEntryForm(
   await showBesideBlock(
     context,
     anchor: anchor,
-    width: 440,
     guarded: true,
     body: TimeEntryEditorSheet(
       initial: was,

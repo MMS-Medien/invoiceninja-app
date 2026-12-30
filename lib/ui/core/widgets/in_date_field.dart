@@ -455,9 +455,7 @@ class _InDateFieldState extends State<InDateField> {
                   horizontal: InSpacing.md(context),
                   vertical: InSizes.fieldPadV,
                 ),
-          // Its edge is still the theme's. Without this a labelled one is 4 px
-          // taller than the text field beside it.
-          border: dense ? InputBorder.none : const InFieldOutlineBorder(),
+          border: dense ? InputBorder.none : null,
           enabledBorder: dense ? InputBorder.none : null,
           focusedBorder: dense
               ? UnderlineInputBorder(

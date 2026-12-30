@@ -1895,7 +1895,7 @@ class _DraftsColumnState extends State<DraftsColumn> {
               ),
             ),
             _withKey(
-              context.tr('approve'),
+              context.tr('drafts_approve'),
               [if (r.sure) '↵'],
               FilledButton(
                 key: const Key('drafts_open_approve'),
@@ -1907,7 +1907,7 @@ class _DraftsColumnState extends State<DraftsColumn> {
                 onPressed: r.sure && !_model.approving
                     ? calm(() => unawaited(_approve([r])))
                     : null,
-                child: Text(context.tr('approve')),
+                child: Text(context.tr('drafts_approve')),
               ),
             ),
           ],
@@ -2049,7 +2049,7 @@ class _DraftsColumnState extends State<DraftsColumn> {
       trailing: r.ready
           ? IconButton.outlined(
               key: ValueKey('drafts_approve_${r.key}'),
-              tooltip: '${context.tr('approve')} · $title',
+              tooltip: '${context.tr('drafts_approve')} · $title',
               style: IconButton.styleFrom(
                 side: BorderSide(color: t.border),
                 shape: RoundedRectangleBorder(

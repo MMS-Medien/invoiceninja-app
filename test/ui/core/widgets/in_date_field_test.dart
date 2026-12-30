@@ -5,7 +5,9 @@ import 'package:admin/app/design_tokens.dart';
 import 'package:admin/app/theme.dart';
 import 'package:admin/data/models/value/company_format_settings.dart';
 import 'package:admin/data/models/value/datetime_format.dart';
+import 'package:admin/ui/core/widgets/field_label.dart';
 import 'package:admin/ui/core/widgets/in_date_field.dart';
+import 'package:admin/ui/core/widgets/in_time_field.dart';
 import 'package:admin/utils/formatting.dart';
 
 import '../../../_localization_helper.dart';
@@ -501,5 +503,60 @@ void main() {
       );
       expect(inBox(find.byType(IconButton)), findsOneWidget);
     });
+  });
+
+  testWidgets('it is as tall as the fields beside it, with their edge', (
+    tester,
+  ) async {
+    const label = 'Date';
+    const deco = InputDecoration(labelText: label);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildInTheme(InTheme.light),
+        localizationsDelegates: kTestLocalizationsDelegates,
+        supportedLocales: kTestSupportedLocales,
+        home: Scaffold(
+          body: Column(
+            children: [
+              InDateField(
+                labelText: label,
+                value: DateTime(2026, 5, 4),
+                formatter: _formatter,
+                onChanged: (_) {},
+              ),
+              InTimeField(
+                labelText: label,
+                value: const TimeOfDay(hour: 9, minute: 0),
+                formatter: _formatter,
+                onChanged: (_) {},
+              ),
+              LabeledField(
+                label: label,
+                child: TextField(
+                  controller: TextEditingController(text: 'x'),
+                  decoration: deco,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final heights = [
+      for (final e in find.byType(InputDecorator).evaluate())
+        (e.renderObject! as RenderBox).size.height,
+    ];
+    expect(heights, hasLength(3));
+    expect(heights.toSet(), hasLength(1), reason: '$heights');
+    // Only the theme's own border follows hover, focus and error.
+    for (final e in find.byType(TextField).evaluate()) {
+      final d = (e.widget as TextField).decoration!;
+      expect([
+        d.border,
+        d.enabledBorder,
+        d.focusedBorder,
+      ], everyElement(isNull));
+    }
   });
 }

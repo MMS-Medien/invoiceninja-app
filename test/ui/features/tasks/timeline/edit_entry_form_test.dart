@@ -68,6 +68,7 @@ void main() {
   Future<void> open(
     WidgetTester tester, {
     Size size = const Size(1200, 800),
+    Rect anchor = const Rect.fromLTWH(60, 700, 500, 48),
     GoRouter Function(Widget home)? router,
   }) async {
     tester.view.physicalSize = size;
@@ -104,7 +105,7 @@ void main() {
       host,
       companyId: 'co1',
       block: block,
-      anchor: const Rect.fromLTWH(60, 700, 500, 48),
+      anchor: anchor,
       edits: TimelineEdits(services: fixture.services, companyId: 'co1'),
     ).ignore();
     await settle(tester);
@@ -150,6 +151,40 @@ void main() {
     await tester.tap(find.text('UNDO'));
     await settle(tester);
     expect((await log(tester)).first.description, 'Sketch');
+    await done(tester);
+  });
+
+  testWidgets('with room on neither side it leaves the block in view', (
+    tester,
+  ) async {
+    await open(
+      tester,
+      size: const Size(1000, 900),
+      anchor: const Rect.fromLTWH(300, 200, 500, 48),
+    );
+    final box = tester.getRect(form);
+    expect(box.right, 988);
+    expect(box.top, greaterThanOrEqualTo(248));
+    await done(tester);
+  });
+
+  testWidgets('its fields line up, named', (tester) async {
+    await open(tester);
+    for (final label in ['Start Date', 'Start Time', 'End Time', 'Duration']) {
+      expect(find.text(label), findsOneWidget);
+    }
+    Rect field(String label) => tester.getRect(
+      find.descendant(
+        of: find.widgetWithText(LabeledField, label),
+        matching: find.byType(TextField),
+      ),
+    );
+    expect(field('Duration').height, field('End Time').height);
+    expect(field('Duration').top, field('End Time').top);
+    expect(tester.testTextInput.hasAnyClients, isFalse);
+    debugPrint(
+      'FOCUS ${FocusManager.instance.primaryFocus} ${FocusManager.instance.primaryFocus?.context?.widget}',
+    );
     await done(tester);
   });
 

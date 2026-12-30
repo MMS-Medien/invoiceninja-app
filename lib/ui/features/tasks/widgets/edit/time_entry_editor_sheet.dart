@@ -431,7 +431,14 @@ class _TimeEntryEditorSheetState extends State<TimeEntryEditorSheet> {
               onPopInvokedWithResult: (didPop, _) {
                 if (!didPop) unawaited(_commit());
               },
-              child: FocusScope(autofocus: true, child: _body(context, tokens)),
+              // On no field, or a phone's keyboard would cover the form.
+              child: FocusScope(
+                child: Focus(
+                  autofocus: true,
+                  skipTraversal: true,
+                  child: _body(context, tokens),
+                ),
+              ),
             ),
     );
   }
@@ -495,6 +502,7 @@ class _TimeEntryEditorSheetState extends State<TimeEntryEditorSheet> {
               children: [
                 Expanded(
                   child: InDateField(
+                    labelText: context.tr('start_date'),
                     value: _start,
                     onChanged: _onStartDate,
                     formatter: widget.formatter,
@@ -503,6 +511,7 @@ class _TimeEntryEditorSheetState extends State<TimeEntryEditorSheet> {
                 const SizedBox(width: InSpacing.sm),
                 Expanded(
                   child: InTimeField(
+                    labelText: context.tr('start_time'),
                     value: TimeOfDay.fromDateTime(_start.toLocal()),
                     onChanged: _onStartTime,
                     formatter: widget.formatter,
@@ -513,6 +522,7 @@ class _TimeEntryEditorSheetState extends State<TimeEntryEditorSheet> {
             if (widget.showEndDate && !_isRunning) ...[
               SizedBox(height: InSpacing.md(context)),
               InDateField(
+                labelText: context.tr('end_date'),
                 value: _stop,
                 onChanged: _onStopDate,
                 formatter: widget.formatter,
@@ -523,6 +533,7 @@ class _TimeEntryEditorSheetState extends State<TimeEntryEditorSheet> {
               children: [
                 Expanded(
                   child: InTimeField(
+                    labelText: context.tr('end_time'),
                     value: _isRunning
                         ? null
                         : TimeOfDay.fromDateTime(_stop.toLocal()),
@@ -542,7 +553,14 @@ class _TimeEntryEditorSheetState extends State<TimeEntryEditorSheet> {
                         labelText: context.tr('duration'),
                         hintText: exampleHint(context, kDurationExample),
                         suffixIcon: DurationMenuButton(
+                          iconSize: 18,
+                          padding: EdgeInsets.zero,
+                          compact: true,
                           onSelected: _onDurationPicked,
+                        ),
+                        suffixIconConstraints: const BoxConstraints(
+                          minWidth: 28,
+                          minHeight: 28,
                         ),
                       ),
                       onChanged: _onDurationChanged,
@@ -598,6 +616,7 @@ class _TimeEntryEditorSheetState extends State<TimeEntryEditorSheet> {
             // fit one line of a phone.
             Wrap(
               alignment: WrapAlignment.end,
+              crossAxisAlignment: WrapCrossAlignment.center,
               spacing: InSpacing.md(context),
               runSpacing: InSpacing.sm,
               children: [

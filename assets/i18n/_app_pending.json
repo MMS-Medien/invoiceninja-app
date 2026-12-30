@@ -5118,5 +5118,6 @@
   "drafts_all_done": "All done for this day.",
   "drafts_none_yet_today": "Drafts appear here as you work. Come back at the end of the day to approve them.",
   "drafts_reopen_day": "Reopen day",
-  "drafts_day_done_help": "The drafts left are not saved. You can reopen the day later."
+  "drafts_day_done_help": "The drafts left are not saved. You can reopen the day later.",
+  "drafts_approve": "Approve"
 }

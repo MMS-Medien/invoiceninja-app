@@ -35,7 +35,7 @@ A click, Enter or Edit on a logged block opens **its entry's own editor** (`show
 - **Every way out but Cancel and Esc saves, and a refused save keeps the form open** with the reason under the fields: a `PopScope`, so the sheet can't be swiped away (a swipe pops past the scope). A `FocusScope` holds the focus inside, or Esc after a click beside the fields would be the route's own dismissal, which saves.
 - **The save is worked out from the task as stored then** (`editLaneEntry` over a fresh read): another entry changed meanwhile is kept, and this one changed meanwhile is refused, not written over. A due date follows a booking to another day, as in a drag.
 - **An entry that ends on another day shows its end date** whatever `show_task_end_date` says.
-- `showBesideBlock` places this form and New entry: whole on the screen, clear of the keyboard.
+- `showBesideBlock` places this form and New entry beside the block; where neither side has the room (a small laptop's window), under it at the window's edge, never over the block being edited. Whole on the screen, clear of the keyboard.
 
 ## The Day view opens on Timeline from 900 px
 
