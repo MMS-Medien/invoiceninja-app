@@ -46,6 +46,12 @@ const String kEInvoiceTypeFatturaPA = 'FatturaPA';
 const String kEInvoiceTypePEPPOL = 'PEPPOL';
 const String kEInvoiceTypeVERIFACTU = 'VERIFACTU';
 
+/// Wire values for `company.settings.e_invoice_seller_email`: whose email an
+/// e-invoice or e-quote names as the seller contact. The server falls back to
+/// the user's when the company has none.
+const String kEInvoiceSellerEmailUser = 'user';
+const String kEInvoiceSellerEmailCompany = 'company';
+
 /// Whether the server validates a document for this `e_invoice_type`:
 /// `EInvoiceController::validateEntity` checks PEPPOL and VERIFACTU only and
 /// answers "passes" for every other type, so Validate is offered only for

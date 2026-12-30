@@ -340,6 +340,7 @@ settings.client_portal.authorization.show_accept_quote_terms
 settings.client_portal.authorization.signature_on_pdf
 settings.client_portal.client_document_upload
 settings.client_portal.client_portal
+settings.client_portal.client_portal_restrict_to_contact
 settings.client_portal.customize
 settings.client_portal.customize.custom_css
 settings.client_portal.customize.custom_javascript
@@ -652,6 +653,7 @@ settings.e_invoice.additional_tax_identifiers
 settings.e_invoice.certificate_passphrase
 settings.e_invoice.e_expense_forward_email
 settings.e_invoice.e_invoice_forward_email
+settings.e_invoice.e_invoice_seller_email
 settings.e_invoice.e_invoice_type
 settings.e_invoice.e_quote_type
 settings.e_invoice.enable_e_invoice

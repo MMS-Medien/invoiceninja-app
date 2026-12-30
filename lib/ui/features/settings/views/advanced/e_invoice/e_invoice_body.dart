@@ -38,6 +38,7 @@ const kEInvoiceSearchKeys = <String>[
   'enable_e_invoice',
   'merge_e_invoice_to_pdf',
   'e_quote_type',
+  'e_invoice_seller_email',
   'e_invoice_forward_email',
   'e_expense_forward_email',
   'skip_automatic_email_with_peppol',
@@ -179,6 +180,28 @@ class EInvoiceBody extends StatelessWidget {
                     .toList(),
                 onChanged: (v) =>
                     host.updateSettings((s) => s.copyWith(eQuoteType: v)),
+              ),
+              OverridableDropdownField<String>(
+                label: context.tr('e_invoice_seller_email'),
+                apiKey: 'e_invoice_seller_email',
+                value:
+                    settings.eInvoiceSellerEmail == kEInvoiceSellerEmailCompany
+                    ? kEInvoiceSellerEmailCompany
+                    : kEInvoiceSellerEmailUser,
+                helperText: context.tr('e_invoice_seller_email_help'),
+                items: [
+                  DropdownMenuItem<String>(
+                    value: kEInvoiceSellerEmailUser,
+                    child: Text(context.tr('use_user_email')),
+                  ),
+                  DropdownMenuItem<String>(
+                    value: kEInvoiceSellerEmailCompany,
+                    child: Text(context.tr('use_company_email')),
+                  ),
+                ],
+                onChanged: (v) => host.updateSettings(
+                  (s) => s.copyWith(eInvoiceSellerEmail: v),
+                ),
               ),
               // Forward-email fields + the skip-automatic-email toggle used
               // to live here, but they are PEPPOL-specific: React surfaces

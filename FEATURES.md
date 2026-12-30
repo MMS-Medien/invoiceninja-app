@@ -1663,6 +1663,7 @@ Shown only once the new invoiceninja.org serves the gallery API (docs/template-g
 | Mobile Version | ✅ | ✅ | ✅ | ✅ | |
 | Preference Product Notes For HTML View | ✅ | — | ✅ | ✅ | |
 | Enable Client Profile Update | ✅ | ✅ | ✅ | ✅ | |
+| Restrict to Contact (`client_portal_restrict_to_contact`, a contact sees only their own documents; MMS-Medien fork) | ✅ | ❌ | ✅ | | Needs the fork's server change |
 | Terms of Service / Privacy Policy | ✅ | ✅ | ✅ | ✅ | |
 | Client Registration | ✅ | ✅ | ✅ | ✅ | |
 | Registration Fields (20-field hide / optional / require matrix) | ✅ | ✅ | ✅ | ✅ | |
@@ -1761,6 +1762,7 @@ Shown only once the new invoiceninja.org serves the gallery API (docs/template-g
 |---|---|---|---|---|---|
 | E-Invoice Settings (format selection: UBL / Factur-X / etc.) | ✅ | ❌ | ✅ | ✅ | |
 | Merge to PDF | ✅ | ❌ | ✅ | ✅ | |
+| Seller email: user or company (`e_invoice_seller_email`; MMS-Medien fork) | ✅ | ❌ | ✅ | | Needs the fork's server change |
 | Peppol registration (EU countries) | ✅ | ❌ | ✅ | ✅ | |
 | Peppol registration (Singapore CorpPass) | ✅ | ❌ | ✅ | ✅ | |
 | Verifactu (Spain) configuration | ✅ | ❌ | ✅ | ✅ | |

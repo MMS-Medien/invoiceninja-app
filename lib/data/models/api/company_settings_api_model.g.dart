@@ -262,6 +262,8 @@ _CompanySettingsApi _$CompanySettingsApiFromJson(
   clientPortalTerms: json['client_portal_terms'] as String?,
   clientPortalPrivacyPolicy: json['client_portal_privacy_policy'] as String?,
   clientPortalEnableUploads: json['client_portal_enable_uploads'] as bool?,
+  clientPortalRestrictToContact:
+      json['client_portal_restrict_to_contact'] as bool?,
   clientPortalAllowUnderPayment:
       json['client_portal_allow_under_payment'] as bool?,
   clientPortalUnderPaymentMinimum:
@@ -304,6 +306,7 @@ _CompanySettingsApi _$CompanySettingsApiFromJson(
   enableEInvoice: json['enable_e_invoice'] as bool?,
   eInvoiceType: json['e_invoice_type'] as String?,
   eQuoteType: json['e_quote_type'] as String?,
+  eInvoiceSellerEmail: json['e_invoice_seller_email'] as String?,
   mergeEInvoiceToPdf: json['merge_e_invoice_to_pdf'] as bool?,
   skipAutomaticEmailWithPeppol:
       json['skip_automatic_email_with_peppol'] as bool?,
@@ -558,6 +561,7 @@ Map<String, dynamic> _$CompanySettingsApiToJson(
   'client_portal_terms': ?instance.clientPortalTerms,
   'client_portal_privacy_policy': ?instance.clientPortalPrivacyPolicy,
   'client_portal_enable_uploads': ?instance.clientPortalEnableUploads,
+  'client_portal_restrict_to_contact': ?instance.clientPortalRestrictToContact,
   'client_portal_allow_under_payment': ?instance.clientPortalAllowUnderPayment,
   'client_portal_under_payment_minimum':
       ?instance.clientPortalUnderPaymentMinimum,
@@ -596,6 +600,7 @@ Map<String, dynamic> _$CompanySettingsApiToJson(
   'enable_e_invoice': ?instance.enableEInvoice,
   'e_invoice_type': ?instance.eInvoiceType,
   'e_quote_type': ?instance.eQuoteType,
+  'e_invoice_seller_email': ?instance.eInvoiceSellerEmail,
   'merge_e_invoice_to_pdf': ?instance.mergeEInvoiceToPdf,
   'skip_automatic_email_with_peppol': ?instance.skipAutomaticEmailWithPeppol,
   'e_invoice_forward_email': ?instance.eInvoiceForwardEmail,
