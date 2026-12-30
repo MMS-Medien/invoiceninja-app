@@ -18,6 +18,7 @@ class FakeActivityBridge implements ActivityRecorderBridge {
   final calls = <String>[];
   bool? titles = false;
   bool grants = false;
+  bool startFails = false;
   List<Object?> running = const [];
 
   @override
@@ -27,6 +28,7 @@ class FakeActivityBridge implements ActivityRecorderBridge {
     required String owner,
   }) async {
     calls.add('start');
+    if (startFails) throw StateError('no recorder');
     return const [];
   }
 

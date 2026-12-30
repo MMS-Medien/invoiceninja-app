@@ -31,6 +31,7 @@ import 'package:admin/ui/features/tasks/widgets/calendar/calendar_connect_menu.d
 import 'package:admin/ui/features/tasks/widgets/calendar/task_calendar_grid.dart';
 import 'package:admin/ui/features/tasks/widgets/calendar/task_calendar_header.dart';
 import 'package:admin/ui/features/tasks/widgets/task_actions.dart';
+import 'package:admin/ui/features/tasks/widgets/task_day_return.dart';
 import 'package:admin/ui/features/tasks/widgets/task_filter_bar.dart';
 import 'package:admin/ui/features/tasks/widgets/task_filters_sheet.dart';
 import 'package:admin/ui/features/tasks/widgets/tasks_view_toggle.dart';
@@ -114,6 +115,12 @@ class _TaskCalendarScreenState extends State<TaskCalendarScreen> {
       companyId: _companyId,
       firstDayOfWeek: _formatter?.settings.firstDayOfWeek ?? 0,
       focusMonth: widget.focusDate,
+      focusDay: widget.focusDate == null
+          ? TaskDayReturn.take(
+              view: TasksViewMode.calendar,
+              companyId: _companyId,
+            )
+          : null,
       useActivityDates: ServerFeatures.supports(
         _services.serverVersion.value,
         ServerFeatures.taskActivityDates,
@@ -140,6 +147,7 @@ class _TaskCalendarScreenState extends State<TaskCalendarScreen> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    _router = GoRouter.maybeOf(context);
     _weekStart = calendarFirstDayOfWeek(context, _formatter);
     // The rendered week start needs `MaterialLocalizations`, which isn't
     // reachable from `initState` — so the VM is seeded with the company value
@@ -317,6 +325,12 @@ class _TaskCalendarScreenState extends State<TaskCalendarScreen> {
 
   @override
   void dispose() {
+    TaskDayReturn.leave(
+      _router,
+      view: TasksViewMode.calendar,
+      companyId: _companyId,
+      day: _vm.dayToKeep,
+    );
     _services.auth.session.removeListener(_onSessionChanged);
     _vm.removeListener(_onTaskVmChanged);
     _calVm.removeListener(_onCalVmChanged);
@@ -331,6 +345,9 @@ class _TaskCalendarScreenState extends State<TaskCalendarScreen> {
   /// platform has none (docs/device-meetings.md).
   DeviceMeetingsModel? _meetings;
   Date? _meetingsWeek;
+
+  /// For [TaskDayReturn], read in [dispose].
+  GoRouter? _router;
 
   /// Reads the week in view's meetings, when the Week shows another week.
   void _loadMeetingsWeek() {

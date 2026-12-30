@@ -26,6 +26,7 @@ void main() {
     tester.view.physicalSize = const Size(1400, 1000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
+    f.recorder.attach();
     result = null;
     await tester.pumpWidget(
       MaterialApp(
@@ -111,7 +112,7 @@ void main() {
     expect(result, isFalse);
     expect(f.consent.value, isEmpty);
     expect(f.tracking.value, isFalse);
-    expect(f.bridge.calls, isEmpty);
+    expect(f.bridge.calls, isNot(contains('start')));
   });
 
   testWidgets('Turn on writes the consent record, then tracking; Done closes', (
@@ -122,6 +123,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(AutoTimesheetsConsent.given(f.consent.value), isTrue);
     expect(f.tracking.value, isTrue);
+    expect(find.text('Recording is on'), findsOneWidget);
     // Step 2: Screen Recording only on its button, never on its own.
     expect(f.bridge.calls, isNot(contains('request')));
     expect(button('auto_timesheets_ask_titles'), findsOneWidget);
@@ -151,6 +153,52 @@ void main() {
       expect(result, isTrue);
     },
   );
+
+  testWidgets('a recorder that does not start is said not to have', (
+    tester,
+  ) async {
+    f.bridge.startFails = true;
+    await open(tester);
+    await tester.tap(button('auto_timesheets_turn_on'));
+    await tester.pump(const Duration(seconds: 4));
+    await tester.pumpAndSettle();
+    expect(find.text('Recording could not start'), findsOneWidget);
+    expect(find.text('Recording is on'), findsNothing);
+  });
+
+  testWidgets('titles asked for and still not readable: it says what to do, '
+      'and Leave off takes the wish back', (tester) async {
+    await open(tester);
+    await tester.tap(button('auto_timesheets_turn_on'));
+    await tester.pumpAndSettle();
+    expect(find.text('Allow titles…'), findsOneWidget);
+    await tester.tap(button('auto_timesheets_ask_titles'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Not allowed yet.'), findsOneWidget);
+    expect(find.text('Open System Settings…'), findsOneWidget);
+    await tester.tap(button('auto_timesheets_leave_titles_off'));
+    await tester.pumpAndSettle();
+    expect(f.titles.value, isFalse);
+    expect(find.text('Allow titles…'), findsOneWidget);
+  });
+
+  testWidgets('it says when recording starts and that a title can tell more '
+      'than the client; Turn on does not look like the default', (
+    tester,
+  ) async {
+    await open(tester);
+    expect(
+      find.text('Recording starts as soon as you press Turn on.'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('an email subject'), findsOneWidget);
+    final fill = tester
+        .widget<FilledButton>(button('auto_timesheets_turn_on'))
+        .style!
+        .backgroundColor!
+        .resolve(const {});
+    expect(fill, InTheme.light.accentSoft);
+  });
 
   testWidgets('macOS already allows titles (an earlier user, say): they stay '
       'off until this user turns them on', (tester) async {

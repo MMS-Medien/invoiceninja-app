@@ -8,6 +8,9 @@ import 'package:admin/app/shortcuts/shortcut_catalog.dart';
 import 'package:admin/data/repositories/auth/auth_session.dart';
 import 'package:admin/domain/entity_registry.dart' show FixedBranchKind;
 import 'package:admin/domain/leader_shortcuts.dart';
+import 'package:admin/domain/tasks/auto_timesheets.dart'
+    show kAutoTimesheetsShipped;
+import 'package:admin/domain/tasks/recording_platform.dart';
 import 'package:admin/l10n/localization.dart';
 import 'package:admin/ui/core/utils/platform_modifier.dart';
 import 'package:admin/ui/core/widgets/key_cap.dart';
@@ -262,6 +265,53 @@ class _KeyboardShortcutsDialog extends StatelessWidget {
           ),
         ],
       ),
+      // Its panel shows none of these but on hover.
+      if (_draftsOffered(context))
+        _Section(
+          icon: Icons.edit_calendar_outlined,
+          title: context.tr('drafts'),
+          rows: [
+            _Row(
+              chords: const [
+                ['↑'],
+                ['↓'],
+              ],
+              description: context.tr('navigate'),
+            ),
+            _Row(
+              chords: const [
+                ['Space'],
+              ],
+              description: context.tr('select'),
+            ),
+            _Row(
+              chords: const [
+                ['Enter'],
+              ],
+              description: '${context.tr('open')} · ${context.tr('approve')}',
+            ),
+            _Row(
+              chords: const [
+                ['⇧', 'Enter'],
+              ],
+              description: context.tr('drafts_approve_all_ready'),
+            ),
+            _Row(
+              chords: const [
+                ['1'],
+                ['2'],
+                ['3'],
+              ],
+              description: context.tr('drafts_pick_task'),
+            ),
+            _Row(
+              chords: const [
+                ['N'],
+              ],
+              description: context.tr('drafts_not_work'),
+            ),
+          ],
+        ),
     ];
 
     // Desktop windows get a wider 2-column layout; narrow viewports
@@ -283,9 +333,11 @@ class _KeyboardShortcutsDialog extends StatelessWidget {
       children: [
         Icon(Icons.info_outline, size: 14, color: tokens.ink3),
         const SizedBox(width: 6),
-        Text(
-          context.tr('shortcuts_ignored_while_typing'),
-          style: TextStyle(fontSize: 12, color: tokens.ink3),
+        Flexible(
+          child: Text(
+            context.tr('shortcuts_ignored_while_typing'),
+            style: TextStyle(fontSize: 12, color: tokens.ink3),
+          ),
         ),
       ],
     );
@@ -349,13 +401,13 @@ class _KeyboardShortcutsDialog extends StatelessWidget {
 
   Widget _twoColumnBody(BuildContext context, List<_Section> sections) {
     // Section order from `build`: 0 Global, 1 Records, 2 Navigation,
-    // 3 Search, 4 Forms, 5 Reports. The split puts "anywhere" + "record
-    // actions" at the start and "moving within a screen" at the end —
-    // close enough in row count that neither column dwarfs the other.
+    // 3 Search, 4 Forms, 5 Reports, 6 Drafts where offered. The
+    // split puts "anywhere" + "record actions" at the start and "moving
+    // within a screen" at the end — close enough in row count that neither column dwarfs the other.
     // Picked by position, so a section added to `build` has to be placed
     // here too or it is on no column at all.
     final start = [sections[0], sections[1], sections[4]];
-    final end = [sections[2], sections[3], sections[5]];
+    final end = [sections[2], sections[3], ...sections.skip(5)];
     final tokens = context.inTheme;
     return SingleChildScrollView(
       child: IntrinsicHeight(
@@ -569,6 +621,16 @@ bool _leaderTargetOffered(LeaderTarget target, AuthSession? session) =>
         session?.currentCompany?.can('view_reports') ?? false,
       _ => true,
     };
+
+/// Whether this user has the Day view's drafts (automatic timesheets).
+bool _draftsOffered(BuildContext context) {
+  if (!kAutoTimesheetsShipped || !autoTimesheetsPlatformSupported) return false;
+  try {
+    return context.read<Services>().autoTimesheets.consented;
+  } catch (_) {
+    return false;
+  }
+}
 
 /// The signed-in session, or null under a widget test whose `Services`
 /// fake throws on a member it doesn't implement (the hosted-only and

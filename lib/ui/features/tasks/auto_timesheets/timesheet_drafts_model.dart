@@ -1019,15 +1019,15 @@ class TimesheetDraftsModel extends ChangeNotifier {
   bool get loaded => _loaded;
   bool get approving => _approving;
 
-  /// The day's last approval, until it is undone or another day is shown.
-  DraftsApproved? get receipt => _receipt;
-  DraftsApproved? _receipt;
+  /// The day's approvals since it was shown, oldest first, less those undone.
+  List<DraftsApproved> get receipts => _receipts;
+  List<DraftsApproved> _receipts = const [];
 
   /// Whether there is anything to show, recording or not.
   bool get hasSomething =>
       _failed ||
       _approving ||
-      _receipt != null ||
+      _receipts.isNotEmpty ||
       (_reviewed && _reviewedNow) ||
       mayFinish ||
       _loggedTwice.isNotEmpty ||
@@ -1344,7 +1344,7 @@ class TimesheetDraftsModel extends ChangeNotifier {
     _once.clear();
     _others.clear();
     _otherClients.clear();
-    _receipt = null;
+    _receipts = const [];
     _held.clear();
     _putBack.clear();
     _leaving.clear();
@@ -2528,7 +2528,7 @@ class TimesheetDraftsModel extends ChangeNotifier {
       },
     );
     if (_shows(companyId, day) && outcome.changes.isNotEmpty) {
-      _receipt = approval;
+      _receipts = [..._receipts, approval];
     }
     if (stale && outcome.changes.isNotEmpty) _unsure.add(approval);
     return approval;
@@ -2666,8 +2666,11 @@ class TimesheetDraftsModel extends ChangeNotifier {
     );
     await _release(approval.companyId, approval.day);
     if (undone.isNotEmpty) await _unreview(approval.companyId, approval.day);
-    if (identical(_receipt, approval)) {
-      _receipt = null;
+    if (_receipts.contains(approval)) {
+      _receipts = [
+        for (final a in _receipts)
+          if (!identical(a, approval)) a,
+      ];
       if (!_disposed) notifyListeners();
     }
     final all = undone.length == approval.outcome.changes.length;

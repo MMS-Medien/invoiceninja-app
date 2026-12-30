@@ -424,13 +424,13 @@ class _SourcesCardState extends State<_SourcesCard> {
             ),
           ])..add(
             MeetingsSource(
-              builder: (context, control) => Column(
+              builder: (context, control, help) => Column(
                 children: [
                   const SettingRowDivider(),
                   SettingRow(
                     icon: const Icon(Icons.event_outlined),
                     title: context.tr('auto_timesheets_note_meetings'),
-                    subtitle: context.tr('auto_timesheets_note_meetings_help'),
+                    subtitle: help,
                     stackWhenNarrow: false,
                     control: control,
                   ),

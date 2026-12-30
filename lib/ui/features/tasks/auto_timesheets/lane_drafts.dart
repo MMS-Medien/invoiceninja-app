@@ -97,7 +97,7 @@ LaneDraft _laneDraft(
       title = subject;
       detail = [context.tr('drafts_check'), if (apps != subject) apps];
     case _:
-      title = context.tr('unassigned');
+      title = context.tr('drafts_no_task');
       detail = [subject, if (apps != subject) apps];
   }
   // Null for an end not moved, which keeps its seconds.

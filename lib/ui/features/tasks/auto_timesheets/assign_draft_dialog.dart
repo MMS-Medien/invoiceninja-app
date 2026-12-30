@@ -4,6 +4,7 @@ import 'package:admin/app/design_tokens.dart';
 import 'package:admin/app/services.dart';
 import 'package:admin/data/models/domain/task.dart';
 import 'package:admin/domain/tasks/quick_log.dart';
+import 'package:admin/domain/tasks/task_day.dart' show taskPrimaryLabel;
 import 'package:admin/domain/tasks/timesheet_learning.dart';
 import 'package:admin/l10n/localization.dart';
 import 'package:admin/ui/core/fold_geometry.dart';
@@ -17,20 +18,30 @@ import 'package:admin/ui/features/projects/widgets/project_picker_field.dart';
 import 'package:admin/ui/features/tasks/auto_timesheets/timesheet_drafts_model.dart';
 import 'package:admin/ui/features/tasks/widgets/quick_log_time_sheet.dart'
     show quickLogTaskLabel;
+import 'package:admin/utils/number_label.dart';
 
 /// Where a draft's time goes when no candidate is right: one of the tasks, or
 /// a new one, named, with a client and a project if it has them. It only says
 /// where; Approve is what logs it, except where [logs] names the time that
-/// answering logs at once (time away).
+/// answering logs at once (time away). [about] names it otherwise: which time,
+/// and what it was. [placeOf] tells apart two tasks of one name.
 Future<TimesheetDestination?> showAssignDraftDialog(
   BuildContext context, {
   required Services services,
   required DraftRow row,
   String? logs,
+  String? about,
+  DraftPlace Function(String taskId)? placeOf,
 }) => showDialog<TimesheetDestination>(
   context: context,
   anchorPoint: foldAnchorPoint(context),
-  builder: (_) => _AssignDraftDialog(services: services, row: row, logs: logs),
+  builder: (_) => _AssignDraftDialog(
+    services: services,
+    row: row,
+    logs: logs,
+    about: about,
+    placeOf: placeOf,
+  ),
 );
 
 class _AssignDraftDialog extends StatefulWidget {
@@ -38,11 +49,15 @@ class _AssignDraftDialog extends StatefulWidget {
     required this.services,
     required this.row,
     this.logs,
+    this.about,
+    this.placeOf,
   });
 
   final Services services;
   final DraftRow row;
   final String? logs;
+  final String? about;
+  final DraftPlace Function(String taskId)? placeOf;
 
   @override
   State<_AssignDraftDialog> createState() => _AssignDraftDialogState();
@@ -106,6 +121,20 @@ class _AssignDraftDialogState extends State<_AssignDraftDialog> {
     super.dispose();
   }
 
+  /// "Homepage copy · Harbor Coffee · Website refresh · #0045".
+  String _label(Task t) {
+    final place = widget.placeOf?.call(t.id);
+    if (place == null) return quickLogTaskLabel(t);
+    final name = taskPrimaryLabel(t, max: 80);
+    final number = t.number.isEmpty ? '' : numberLabel(t.number);
+    return [
+      name,
+      place.client,
+      place.project,
+      if (number != name) number,
+    ].where((s) => s.isNotEmpty).join(' · ');
+  }
+
   void _save() {
     if (!_canSave) return;
     Navigator.of(context).pop<TimesheetDestination>(
@@ -138,7 +167,7 @@ class _AssignDraftDialogState extends State<_AssignDraftDialog> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                if (widget.logs case final time?) ...[
+                if (widget.logs ?? widget.about case final time?) ...[
                   LtrText(
                     time,
                     key: const Key('drafts_assign_time'),
@@ -178,7 +207,7 @@ class _AssignDraftDialogState extends State<_AssignDraftDialog> {
                       companyId: _companyId,
                       id: id,
                     ),
-                    displayString: quickLogTaskLabel,
+                    displayString: _label,
                     idOf: (t) => t.id,
                     hintText: context.tr('task'),
                     emptyHintKey: 'no_records_found',
@@ -208,6 +237,15 @@ class _AssignDraftDialogState extends State<_AssignDraftDialog> {
                       _clientId = c?.id ?? '';
                     }),
                   ),
+                  if (_clientId.isEmpty) ...[
+                    const SizedBox(height: InSpacing.xs),
+                    Text(
+                      context.tr('drafts_no_client_hint'),
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: context.inTheme.ink3,
+                      ),
+                    ),
+                  ],
                   gap,
                   ProjectPickerField(
                     companyId: _companyId,
@@ -221,6 +259,32 @@ class _AssignDraftDialogState extends State<_AssignDraftDialog> {
                     }),
                   ),
                 ],
+                // The button closes a filled-in form: without this it reads as
+                // the end, and the task as made.
+                if (widget.logs == null) ...[
+                  SizedBox(height: InSpacing.lg(context)),
+                  Row(
+                    key: const Key('drafts_assign_not_saved'),
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Icon(
+                        Icons.info_outline,
+                        size: 18,
+                        color: context.inTheme.ink3,
+                      ),
+                      const SizedBox(width: InSpacing.sm),
+                      Expanded(
+                        child: Text(
+                          context.tr(
+                            _isNew
+                                ? 'drafts_not_saved_new'
+                                : 'drafts_not_saved_existing',
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
               ],
             ),
           ),
@@ -232,7 +296,13 @@ class _AssignDraftDialogState extends State<_AssignDraftDialog> {
             child: Text(context.tr('cancel')),
           ),
           PrimaryDialogAction(
-            label: context.tr(widget.logs == null ? 'assign' : 'add'),
+            label: context.tr(
+              widget.logs != null
+                  ? 'add'
+                  : _isNew
+                  ? 'drafts_use_new_task'
+                  : 'drafts_use_task',
+            ),
             autofocus: false,
             showEnterHint: false,
             onPressed: _canSave ? _save : null,

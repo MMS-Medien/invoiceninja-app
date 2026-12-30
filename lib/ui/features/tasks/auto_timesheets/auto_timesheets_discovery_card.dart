@@ -148,6 +148,8 @@ class DaySideColumn extends StatelessWidget {
     this.offer,
     this.panel,
     this.banner,
+    this.draftOpen = false,
+    this.draftsWaiting = false,
   });
 
   /// The day's drafts, once recording is on: they keep the larger share.
@@ -160,8 +162,17 @@ class DaySideColumn extends StatelessWidget {
   /// fit.
   final Widget? banner;
 
+  /// A draft is open: it has the whole height, or its name and its buttons
+  /// don't fit.
+  final bool draftOpen;
+
+  /// Drafts wait to be reviewed: they come before the panel, which then needs
+  /// room to spare. Its banner still says what it found.
+  final bool draftsWaiting;
+
   /// The least height both are shown in.
   static const double _minForBoth = 560;
+  static const double _minForBothWaiting = 860;
 
   /// And beside the offer, whose buttons come last.
   static const double _minForOffer = 720;
@@ -181,13 +192,16 @@ class DaySideColumn extends StatelessWidget {
           ],
         ];
         if (drafts case final drafts?) {
+          final both =
+              !draftOpen &&
+              height >= (draftsWaiting ? _minForBothWaiting : _minForBoth);
           return Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (height < _minForBoth) ...bannerAbove(),
+              if (!both) ...bannerAbove(),
               Flexible(flex: 3, child: drafts),
-              if (panel case final panel? when height >= _minForBoth) ...[
+              if (panel case final panel? when both) ...[
                 const SizedBox(height: 12),
                 Flexible(flex: 2, child: panel),
               ],

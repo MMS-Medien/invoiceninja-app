@@ -275,15 +275,14 @@ class _LaneDraftViewState extends State<LaneDraftView> {
       painter: DashedOutline(
         // Faint until pointed at; the text never is.
         color: on ? line : line.withValues(alpha: 0.45),
+        // Never an entry's own fill, nor its solid edge: a draft given a task
+        // is still nothing saved, opened or not.
         fill: !on
             ? Colors.transparent
-            : switch (d.kind) {
-                LaneDraftKind.sure => t.accentSoft,
-                LaneDraftKind.check => t.warningSoft,
-                _ => t.surfaceAlt,
-              },
+            : d.kind == LaneDraftKind.check
+            ? t.warningSoft
+            : t.surfaceAlt,
         dotted: d.kind == LaneDraftKind.away,
-        solid: on && d.kind == LaneDraftKind.sure,
         ring: d.open || _focus ? t.accentInk : null,
       ),
       // Too short for a line of text: the outline alone, named by the column.

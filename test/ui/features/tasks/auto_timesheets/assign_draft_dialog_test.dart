@@ -113,7 +113,7 @@ void main() {
     );
     await tester.tap(find.text('open'));
     await settle(tester);
-    final assign = find.widgetWithText(FilledButton, 'Assign');
+    final assign = find.widgetWithText(FilledButton, 'Use new task');
     expect(tester.widget<FilledButton>(assign).onPressed, isNull);
     await tester.enterText(
       find.byKey(const Key('drafts_assign_name')),
@@ -149,7 +149,7 @@ void main() {
     await settle(tester);
     expect(find.text('1:15 – 1:45 PM · 30m'), findsOneWidget);
     expect(find.widgetWithText(FilledButton, 'Add'), findsOneWidget);
-    expect(find.widgetWithText(FilledButton, 'Assign'), findsNothing);
+    expect(find.widgetWithText(FilledButton, 'Use new task'), findsNothing);
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(milliseconds: 1));
   });
@@ -175,12 +175,15 @@ void main() {
     await tester.tap(find.text('open'));
     await settle(tester);
     expect(find.byKey(const Key('drafts_assign_name')), findsNothing);
+    expect(find.widgetWithText(FilledButton, 'Use this task'), findsOneWidget);
     await tester.tap(find.text('New Task'));
     await settle(tester);
     expect(find.byKey(const Key('drafts_assign_name')), findsOneWidget);
     expect(
       tester
-          .widget<FilledButton>(find.widgetWithText(FilledButton, 'Assign'))
+          .widget<FilledButton>(
+            find.widgetWithText(FilledButton, 'Use new task'),
+          )
           .onPressed,
       isNull,
     );

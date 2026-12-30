@@ -4820,7 +4820,6 @@
   "drafts_why_you": "Votre choix",
   "drafts_next_time": "La prochaine fois, mettre « :name » sur :place",
   "drafts_split_short": "Chaque partie doit durer au moins 5 minutes.",
-  "drafts_pick": "Choisir",
   "drafts_merge_beside": "Seuls des brouillons qui se suivent dans le temps, sans rien d’enregistré entre eux ni d’extrémité déplacée à cet endroit, peuvent être fusionnés.",
   "expense_line_hint": "Affiché sur la ligne de la facture",
   "expense_line_suggested_from": "Suggéré à partir de cette dépense",

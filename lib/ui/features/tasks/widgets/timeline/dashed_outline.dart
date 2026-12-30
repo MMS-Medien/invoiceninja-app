@@ -2,21 +2,19 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:admin/app/design_tokens.dart';
 
-/// A dashed (or dotted, or solid) 1.5 px rounded outline on a fill, with an optional
-/// 2 px ring 2 px outside it.
+/// A dashed (or dotted) 1.5 px rounded outline on a fill, with an optional 2 px
+/// ring 2 px outside it.
 class DashedOutline extends CustomPainter {
   DashedOutline({
     required this.color,
     required this.fill,
     required this.dotted,
-    this.solid = false,
     this.ring,
   });
 
   final Color color;
   final Color fill;
   final bool dotted;
-  final bool solid;
   final Color? ring;
 
   @override
@@ -39,10 +37,6 @@ class DashedOutline extends CustomPainter {
       ..color = color
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.5;
-    if (solid) {
-      canvas.drawRRect(r.deflate(0.75), paint);
-      return;
-    }
     final dash = dotted ? 2.0 : 6.0;
     final gap = dotted ? 3.0 : 4.0;
     final path = Path()..addRRect(r.deflate(0.75));
@@ -60,6 +54,5 @@ class DashedOutline extends CustomPainter {
       old.color != color ||
       old.fill != fill ||
       old.dotted != dotted ||
-      old.solid != solid ||
       old.ring != ring;
 }

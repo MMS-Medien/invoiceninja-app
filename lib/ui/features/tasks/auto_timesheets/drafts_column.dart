@@ -1,9 +1,11 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:collection/collection.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/gestures.dart' show kDoubleTapTimeout;
+import 'package:flutter/rendering.dart' show RenderAbstractViewport;
 import 'package:flutter/semantics.dart' show CustomSemanticsAction;
 import 'package:flutter/services.dart'
     show HardwareKeyboard, LogicalKeyboardKey;
@@ -25,7 +27,9 @@ import 'package:admin/ui/core/utils/text_input_focus.dart';
 import 'package:admin/ui/core/utils/undo_chord.dart';
 import 'package:admin/ui/core/widgets/key_cap.dart';
 import 'package:admin/ui/core/widgets/ltr_value.dart';
+import 'package:admin/ui/core/widgets/shortcut_tooltip.dart';
 import 'package:admin/ui/core/widgets/toast_controller.dart';
+import 'package:admin/ui/core/widgets/toast_host.dart';
 import 'package:admin/ui/features/billing_shared/add_unbilled/expense_lines_choice.dart'
     show pointArrows;
 import 'package:admin/ui/features/shell/widgets/recording_sidebar_row.dart'
@@ -42,12 +46,13 @@ typedef AskSplit =
     Future<DateTime?> Function(BuildContext context, DraftRow row);
 
 /// Asks where [row]'s time goes; null when cancelled. With [logs], the time in
-/// words, answering logs it at once.
+/// words, answering logs it at once; [about] is only which time it is.
 typedef AskDestination =
     Future<TimesheetDestination?> Function(
       BuildContext context,
       DraftRow row, {
       String? logs,
+      String? about,
     });
 
 /// "1h 20m drafted for Northwind Studio".
@@ -162,7 +167,16 @@ class _DraftsColumnState extends State<DraftsColumn> {
   /// and the one the focus is in, itself or in its details.
   final Map<int, FocusNode> _nodes = {};
   List<int> _order = const [];
-  int? _at;
+  int? get _at => _barFocused ? _model.opened : _rowAt;
+  int? _rowAt;
+
+  /// The focus is in the open draft's buttons, which are out of its row.
+  bool _barFocused = false;
+
+  /// The open draft's details, and what was last scrolled to: again once its
+  /// place moves it to another client's drafts.
+  final GlobalKey _openKey = GlobalKey();
+  (int?, TimesheetDestination?, bool) _brought = (null, null, false);
 
   /// Just after a row left, when the next one is under the pointer: the second
   /// click of a double-click is not meant for it.
@@ -236,12 +250,59 @@ class _DraftsColumnState extends State<DraftsColumn> {
   /// A draft opened on the timeline: its row in view, with the focus.
   void _onModel() {
     if (_sheet) _keepFocus();
+    final open = _openRow;
+    final now = (open?.key, open?.destination, open?.settled ?? false);
+    if (now != _brought) {
+      _brought = now;
+      // After the focus below, which scrolls to the name alone.
+      if (open != null) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          WidgetsBinding.instance.addPostFrameCallback((_) => _bringOpen());
+        });
+      }
+    }
     if (!_model.takeReveal()) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       final key = _model.revealed;
       key == null ? _move(null, 1) : _focusRow(key);
     });
+  }
+
+  DraftRow? get _openRow {
+    final key = _model.opened;
+    return key == null
+        ? null
+        : _model.rows.firstWhereOrNull((r) => r.key == key);
+  }
+
+  /// The open draft in view, from its name down: its name first, where not all
+  /// of it fits.
+  void _bringOpen() {
+    if (!mounted) return;
+    final name = _nodes[_model.opened]?.context;
+    if (name == null || !name.mounted) return;
+    final row = name.findRenderObject();
+    final details = _openKey.currentContext?.findRenderObject();
+    if (row == null || details == null) return;
+    final position = Scrollable.maybeOf(name)?.position;
+    final viewport = RenderAbstractViewport.maybeOf(row);
+    if (position == null || viewport == null) return;
+    final top = viewport.getOffsetToReveal(row, 0).offset;
+    final bottom = viewport.getOffsetToReveal(details, 1).offset;
+    final to = math
+        .min(top, math.max(bottom, position.pixels))
+        .clamp(position.minScrollExtent, position.maxScrollExtent);
+    if ((to - position.pixels).abs() < 1) return;
+    final motion = InMotion.of(context);
+    if (!motion.enabled) return position.jumpTo(to);
+    unawaited(
+      position.animateTo(
+        to,
+        duration: motion(InMotion.fast),
+        curve: InMotion.out,
+      ),
+    );
   }
 
   void _focusRow(int? key, {bool scroll = true}) {
@@ -353,7 +414,7 @@ class _DraftsColumnState extends State<DraftsColumn> {
     }
     if (done == null) {
       // All of it turned out to be as surely another company's.
-      if (unseen) toasts.info(tr('drafts_left_for_you'));
+      if (unseen) toasts.info(tr('drafts_approve_leaves'));
       return false;
     }
     final approval = done;
@@ -362,10 +423,11 @@ class _DraftsColumnState extends State<DraftsColumn> {
     final entries = approval.outcome.changes.expand((c) => c.entries).length;
     if (approved.isNotEmpty) {
       toasts.success(
-        tr(entries == 1 ? 'drafts_added_one' : 'drafts_added', {
-          'count': '$entries',
-          'duration': _length(approval.outcome.saved),
-        }),
+        _said(tr, approval) ??
+            tr(entries == 1 ? 'drafts_added_one' : 'drafts_added', {
+              'count': '$entries',
+              'duration': _length(approval.outcome.saved),
+            }),
         action: NotifyAction(tr('undo'), undo: true, () async {
           if (!await model.undo(approval)) {
             toasts.error(tr('drafts_undo_partly'));
@@ -403,9 +465,30 @@ class _DraftsColumnState extends State<DraftsColumn> {
     return true;
   }
 
+  /// What approving one place's drafts did, by its name: whether a task was
+  /// made is the question a new one leaves. Null for several, or one not named
+  /// on this device.
+  String? _said(
+    String Function(String key, [Map<String, String>? p]) tr,
+    DraftsApproved approval,
+  ) {
+    final change = approval.outcome.changes.singleOrNull;
+    if (change == null) return null;
+    final name = change.created
+        ? change.name
+        : _model.placeOf(change.drafts.first.destination).name;
+    if (name.isEmpty) return null;
+    return tr(change.created ? 'drafts_task_created' : 'drafts_added_to', {
+      'name': name,
+      'duration': _length(approval.outcome.saved),
+    });
+  }
+
   /// Puts [row] on one of its places: it moves to that client's drafts.
   void _pick(DraftRow row, TimesheetDestination to, {bool byKey = false}) {
-    if (!_model.accepts(row) || (!byKey && !_settled())) return;
+    if (!_model.accepts(row)) return;
+    // Opening it can have scrolled this under the pointer.
+    if (!byKey && (_opening != null || !_settled())) return;
     // From one Check draft to the next, not after it to its client's drafts.
     if (byKey && _model.opened != row.key) _leave([row], scroll: true);
     _model.assign(row, to);
@@ -433,7 +516,15 @@ class _DraftsColumnState extends State<DraftsColumn> {
   }
 
   Future<void> _assign(DraftRow row) async {
-    final to = await widget.askDestination(context, row);
+    final to = await widget.askDestination(
+      context,
+      row,
+      about: [
+        _range(row.spans.first.start, row.spans.last.end),
+        laneDurationLabel(row.length.inMinutes),
+        draftSubject(row),
+      ].join(' · '),
+    );
     if (to != null) _model.assign(row, to);
   }
 
@@ -470,7 +561,14 @@ class _DraftsColumnState extends State<DraftsColumn> {
   Future<void> _assignTicked() async {
     final rows = _model.tickedRows;
     if (rows.isEmpty) return;
-    final to = await widget.askDestination(context, rows.first);
+    final to = await widget.askDestination(
+      context,
+      rows.first,
+      about: rows.length == 1
+          ? null
+          : '${context.tr('count_selected', {'count': '${rows.length}'})}'
+                ' · ${_length(rows.expand((r) => r.spans))}',
+    );
     if (to != null) _model.assignAll(rows, to);
   }
 
@@ -490,7 +588,7 @@ class _DraftsColumnState extends State<DraftsColumn> {
       _model.tick(row);
     } else if (_model.opened != row.key) {
       _model.open(row.key);
-    } else if (row.ready && !_model.approving) {
+    } else if (row.sure && !_model.approving) {
       unawaited(_approve([row], byKey: true));
     }
   }
@@ -589,13 +687,19 @@ class _DraftsColumnState extends State<DraftsColumn> {
       child: LayoutBuilder(
         builder: (context, c) {
           final top = _top(context);
-          final list = _list(context);
           final elsewhere = _elsewhere(context);
-          final foot = _foot(context);
           // Too short to keep the top in place: it all scrolls.
           final least =
-              400 + 48 * elsewhere.length + (_going(context) == null ? 0 : 52);
-          if (c.maxHeight < MediaQuery.textScalerOf(context).scale(1) * least) {
+              460 + 48 * elsewhere.length + (_going(context) == null ? 0 : 52);
+          final short =
+              c.maxHeight < MediaQuery.textScalerOf(context).scale(1) * least;
+          final open = _openRow;
+          if (short || open == null) _barFocused = false;
+          final list = _list(context, short: short);
+          final foot = open != null && !short
+              ? _openBar(context, open)
+              : _foot(context);
+          if (short) {
             return SingleChildScrollView(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -609,6 +713,9 @@ class _DraftsColumnState extends State<DraftsColumn> {
             children: [
               top,
               Flexible(
+                // All the height while a draft is open: its buttons then stay
+                // in one place, which the toasts keep clear of.
+                fit: open == null ? FlexFit.loose : FlexFit.tight,
                 child: SingleChildScrollView(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -629,7 +736,8 @@ class _DraftsColumnState extends State<DraftsColumn> {
     final t = context.inTheme;
     final text = Theme.of(context).textTheme;
     final sure = _model.sureRows;
-    final receipt = _model.receipt;
+    final approvals = _model.receipts;
+    final left = _model.rows.length - sure.length;
     final total = laneDurationLabel(_model.total.inMinutes);
     return Padding(
       padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 12),
@@ -638,35 +746,37 @@ class _DraftsColumnState extends State<DraftsColumn> {
         children: [
           Row(
             children: [
-              Flexible(
-                child: Semantics(
-                  header: true,
-                  headingLevel: _sheet ? 1 : 2,
-                  child: Text(
-                    [
-                      context.tr('drafts'),
-                      if (_sheet)
-                        if (_model.day case final day?)
-                          if (widget.dayLabel?.call(day) case final label?)
-                            ownDirection(context, label),
-                    ].join(' · '),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: text.titleMedium,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 10),
               Expanded(
-                child: _model.loaded && _model.rows.isNotEmpty
-                    ? Text(
-                        receipt == null
+                child: Wrap(
+                  spacing: 10,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Semantics(
+                      header: true,
+                      headingLevel: _sheet ? 1 : 2,
+                      child: Text(
+                        [
+                          context.tr('drafts'),
+                          if (_sheet)
+                            if (_model.day case final day?)
+                              if (widget.dayLabel?.call(day) case final label?)
+                                ownDirection(context, label),
+                        ].join(' · '),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: text.titleMedium,
+                      ),
+                    ),
+                    if (_model.loaded && _model.rows.isNotEmpty)
+                      Text(
+                        approvals.isEmpty
                             ? total
                             : context.tr('drafts_left', {'duration': total}),
                         key: const Key('drafts_total'),
                         style: text.bodyMedium?.copyWith(color: t.ink3),
-                      )
-                    : const SizedBox.shrink(),
+                      ),
+                  ],
+                ),
               ),
               IconButton(
                 key: const Key('drafts_settings'),
@@ -689,7 +799,14 @@ class _DraftsColumnState extends State<DraftsColumn> {
           ),
           _recording(context),
           ?_going(context),
-          if (receipt != null) _receiptLine(context, receipt),
+          if (approvals.isNotEmpty)
+            _receiptLine(context, approvals)
+          else if (_model.loaded && _model.rows.isNotEmpty)
+            Padding(
+              key: const Key('drafts_intro'),
+              padding: const EdgeInsets.only(top: 8),
+              child: Text(context.tr('drafts_intro'), style: text.bodyMedium),
+            ),
           if (sure.isNotEmpty) ...[
             const SizedBox(height: 8),
             Tooltip(
@@ -707,7 +824,7 @@ class _DraftsColumnState extends State<DraftsColumn> {
                     : () => unawaited(_approve(sure, unseen: true)),
                 icon: const Icon(Icons.check, size: 18),
                 label: Text(
-                  context.tr('drafts_approve_count', {
+                  context.tr('drafts_approve_ready', {
                     'count': '${sure.length}',
                     'duration': _length(sure.expand((r) => r.spans)),
                   }),
@@ -715,6 +832,15 @@ class _DraftsColumnState extends State<DraftsColumn> {
               ),
             ),
           ],
+          if (_model.loaded && left > 0)
+            Padding(
+              key: const Key('drafts_waiting'),
+              padding: const EdgeInsets.only(top: 8),
+              child: Text(
+                context.tr('drafts_waiting', {'count': '$left'}),
+                style: text.bodySmall?.copyWith(color: t.ink2),
+              ),
+            ),
         ],
       ),
     );
@@ -730,9 +856,38 @@ class _DraftsColumnState extends State<DraftsColumn> {
               '${laneDurationLabel(r.length.inMinutes)} → '
               '${_destination(context, r.destination!, client: true)}',
             ),
-          context.tr('drafts_left_for_you'),
+          context.tr('drafts_approve_leaves'),
         ].join('\n'),
+        children: [
+          if (_hasKeys)
+            for (final key in const ['⇧', '↵']) ...[
+              const TextSpan(text: ' '),
+              WidgetSpan(
+                alignment: PlaceholderAlignment.middle,
+                child: KeyCap(label: key),
+              ),
+            ],
+        ],
       );
+
+  /// Where a keyboard can be counted on.
+  static bool get _hasKeys => switch (defaultTargetPlatform) {
+    TargetPlatform.macOS ||
+    TargetPlatform.windows ||
+    TargetPlatform.linux => true,
+    _ => false,
+  };
+
+  /// [button] with its key said on hover. A row of all the keys at the foot
+  /// was in the way of everyone who uses the mouse; the ? window lists them.
+  Widget _withKey(String label, List<String> keys, Widget button) => _hasKeys
+      ? ShortcutTooltip(
+          label: label,
+          keys: keys,
+          waitDuration: InTooltip.hintDelay,
+          child: button,
+        )
+      : button;
 
   static String _arrows(BuildContext context, String text) =>
       pointArrows(text, rtl: Directionality.of(context) == TextDirection.rtl);
@@ -877,10 +1032,11 @@ class _DraftsColumnState extends State<DraftsColumn> {
     );
   }
 
-  Widget _receiptLine(BuildContext context, DraftsApproved receipt) {
+  /// All that was approved since the day was shown, named.
+  Widget _receiptLine(BuildContext context, List<DraftsApproved> approvals) {
     final t = context.inTheme;
     final text = Theme.of(context).textTheme;
-    final approved = receipt.outcome.approved;
+    final approved = [for (final a in approvals) ...a.outcome.approved];
     final names = {
       for (final d in approved) _destination(context, d.destination),
     };
@@ -899,13 +1055,15 @@ class _DraftsColumnState extends State<DraftsColumn> {
                 Text(
                   context.tr('drafts_approved', {
                     'count': '${approved.length}',
-                    'duration': _length(receipt.outcome.saved),
+                    'duration': _length(
+                      approvals.expand((a) => a.outcome.saved),
+                    ),
                   }),
                   style: text.bodyMedium,
                 ),
                 Text(
                   names.join(', '),
-                  maxLines: 2,
+                  maxLines: 4,
                   overflow: TextOverflow.ellipsis,
                   style: text.bodySmall?.copyWith(color: t.ink3),
                 ),
@@ -976,36 +1134,7 @@ class _DraftsColumnState extends State<DraftsColumn> {
     if (!_model.loaded || _model.rows.isEmpty) return null;
     final t = context.inTheme;
     final ticked = _model.tickedRows;
-    if (ticked.isEmpty) {
-      return switch (defaultTargetPlatform) {
-        TargetPlatform.macOS ||
-        TargetPlatform.windows ||
-        TargetPlatform.linux => Container(
-          key: const Key('drafts_keys'),
-          padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 10),
-          decoration: BoxDecoration(
-            border: Border(top: BorderSide(color: t.border)),
-          ),
-          child: Wrap(
-            spacing: 12,
-            runSpacing: 6,
-            children: [
-              for (final (keys, label) in [
-                (['↑', '↓'], context.tr('navigate')),
-                (['Space'], context.tr('select')),
-                (['↵'], context.tr('open')),
-                if (_model.sureRows.isNotEmpty)
-                  (['⇧', '↵'], context.tr('approve')),
-                (['1', '2'], context.tr('drafts_pick')),
-                (['N'], context.tr('drafts_not_work')),
-              ])
-                KeyCapRow(keys: keys, label: label, dense: true),
-            ],
-          ),
-        ),
-        _ => null,
-      };
-    }
+    if (ticked.isEmpty) return null;
     final mayMerge = _model.mayMerge(ticked);
     final style = _small.copyWith(
       backgroundColor: WidgetStatePropertyAll(t.surface),
@@ -1063,11 +1192,15 @@ class _DraftsColumnState extends State<DraftsColumn> {
                   onPressed: () => unawaited(_assignTicked()),
                   child: Text(context.tr('drafts_assign')),
                 ),
-                OutlinedButton(
-                  key: const Key('drafts_not_work_ticked'),
-                  style: style,
-                  onPressed: () => unawaited(_notWork(ticked)),
-                  child: Text(context.tr('drafts_not_work')),
+                _withKey(
+                  context.tr('drafts_not_work'),
+                  const ['N'],
+                  OutlinedButton(
+                    key: const Key('drafts_not_work_ticked'),
+                    style: style,
+                    onPressed: () => unawaited(_notWork(ticked)),
+                    child: Text(context.tr('drafts_not_work')),
+                  ),
                 ),
               ],
             ),
@@ -1077,7 +1210,7 @@ class _DraftsColumnState extends State<DraftsColumn> {
     );
   }
 
-  List<Widget> _list(BuildContext context) {
+  List<Widget> _list(BuildContext context, {required bool short}) {
     _order = const [];
     _prune();
     final failed = [
@@ -1122,12 +1255,15 @@ class _DraftsColumnState extends State<DraftsColumn> {
       if (_model.loggedTwice case final twice when twice.isNotEmpty)
         _twiceLine(context, twice),
       if (rows.isEmpty)
-        _note(
-          context,
-          _model.showsToday && widget.controls.recorder.value.isRecording
-              ? 'drafts_none_yet'
-              : 'drafts_none',
-        ),
+        _note(context, switch ((
+          done: _model.receipts.isNotEmpty || _model.reviewed,
+          more: _model.showsToday && widget.controls.recorder.value.isRecording,
+        )) {
+          (done: true, more: true) => 'drafts_done_now',
+          (done: true, more: false) => 'drafts_all_done',
+          (done: false, more: true) => 'drafts_none_yet_today',
+          _ => 'drafts_none',
+        }),
       for (final group in clients.values)
         ..._section(
           context,
@@ -1138,22 +1274,22 @@ class _DraftsColumnState extends State<DraftsColumn> {
             final place => place.client,
           },
           group,
-          _placedRow,
+          (context, r) => _placedRow(context, r, short: short),
         ),
       if (check.isNotEmpty)
         ..._section(
           context,
           context.tr('drafts_check'),
           check,
-          _checkRow,
+          (context, r) => _checkRow(context, r, short: short),
           warn: true,
         ),
       if (unassigned.isNotEmpty)
         ..._section(
           context,
-          context.tr('unassigned'),
+          context.tr('drafts_no_task'),
           unassigned,
-          _unassignedRow,
+          (context, r) => _unassignedRow(context, r, short: short),
         ),
       if (_model.away.isNotEmpty)
         Focus(
@@ -1198,13 +1334,20 @@ class _DraftsColumnState extends State<DraftsColumn> {
                     ),
                   ),
           ),
-          _action(
-            context,
-            done ? 'undo' : 'drafts_day_done',
-            done ? _notDone : _finishDay,
-            spoken: done
-                ? '${context.tr('undo')} ${context.tr('drafts_day_reviewed')}'
-                : null,
+          Tooltip(
+            // Never blank: that takes the Tooltip out, and the focus with it.
+            message: context.tr(
+              done
+                  ? 'drafts_day_reviewed'
+                  : _model.rows.isEmpty
+                  ? 'drafts_day_done'
+                  : 'drafts_day_done_help',
+            ),
+            child: _action(
+              context,
+              done ? 'drafts_reopen_day' : 'drafts_day_done',
+              done ? _notDone : _finishDay,
+            ),
           ),
         ],
       ),
@@ -1319,6 +1462,7 @@ class _DraftsColumnState extends State<DraftsColumn> {
     required String detail,
     required Color level,
     required IconData bars,
+    required bool short,
     Widget? trailing,
     List<Widget> actions = const [],
   }) {
@@ -1501,7 +1645,11 @@ class _DraftsColumnState extends State<DraftsColumn> {
               Wrap(spacing: 8, runSpacing: 6, children: actions),
             ),
           ),
-        if (open) _details(context, r),
+        if (open)
+          KeyedSubtree(
+            key: _openKey,
+            child: _details(context, r, buttons: short),
+          ),
       ],
     );
     // Always there, so opening a row never moves it in the tree and the
@@ -1513,9 +1661,9 @@ class _DraftsColumnState extends State<DraftsColumn> {
         skipTraversal: true,
         onFocusChange: (on) {
           if (on) {
-            _at = r.key;
-          } else if (_at == r.key) {
-            _at = null;
+            _rowAt = r.key;
+          } else if (_rowAt == r.key) {
+            _rowAt = null;
           }
         },
         child: shown,
@@ -1524,8 +1672,9 @@ class _DraftsColumnState extends State<DraftsColumn> {
   }
 
   /// The opened draft (design C2): where its time could go and why, what it is
-  /// made of, and everything that can be done with it.
-  Widget _details(BuildContext context, DraftRow r) {
+  /// made of, and everything that can be done with it. [buttons]: at its end,
+  /// where the column is too short to keep them in place.
+  Widget _details(BuildContext context, DraftRow r, {required bool buttons}) {
     final t = context.inTheme;
     final text = Theme.of(context).textTheme;
     final small = text.bodySmall?.copyWith(color: t.ink3);
@@ -1548,12 +1697,27 @@ class _DraftsColumnState extends State<DraftsColumn> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              if (!r.settled && r.candidates.length > 1)
+                Padding(
+                  padding: const EdgeInsetsDirectional.fromSTEB(8, 4, 8, 4),
+                  child: Text(
+                    context.tr('drafts_which'),
+                    style: text.bodyMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
               for (final (i, c) in r.candidates.take(5).indexed)
                 _choice(
                   context,
                   key: 'drafts_candidate_$i',
+                  // None while it is still to be checked: a likely one shown
+                  // picked reads as answered.
                   selected:
-                      to != null && !other && _samePlace(r, c.destination, to),
+                      r.settled &&
+                      to != null &&
+                      !other &&
+                      _samePlace(r, c.destination, to),
                   title: _candidateName(context, c.destination),
                   detail: _why(context, c.reason),
                   onTap: () => _pick(r, c.destination),
@@ -1574,7 +1738,13 @@ class _DraftsColumnState extends State<DraftsColumn> {
                   style: TextButton.styleFrom(foregroundColor: t.accentInk),
                   onPressed: () => unawaited(_assign(r)),
                   icon: const Icon(Icons.search, size: 18),
-                  label: Text(context.tr('drafts_another')),
+                  label: Text(
+                    context.tr(
+                      r.candidates.isEmpty && to == null
+                          ? 'drafts_choose'
+                          : 'drafts_another',
+                    ),
+                  ),
                 ),
               ),
               Padding(
@@ -1638,44 +1808,125 @@ class _DraftsColumnState extends State<DraftsColumn> {
                     }),
                   ),
                 ),
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                alignment: WrapAlignment.end,
-                children: [
-                  OutlinedButton.icon(
-                    key: const Key('drafts_split'),
-                    style: _small,
-                    onPressed: () => unawaited(_split(r)),
-                    icon: const Icon(Icons.call_split, size: 16),
-                    label: Text(context.tr('entries_split')),
-                  ),
-                  OutlinedButton(
-                    key: const Key('drafts_open_not_work'),
-                    style: _small,
-                    onPressed: () => unawaited(_notWork([r])),
-                    child: Text(context.tr('drafts_not_work')),
-                  ),
-                  FilledButton(
-                    key: const Key('drafts_open_approve'),
-                    style: FilledButton.styleFrom(
-                      minimumSize: const Size(64, 34),
-                      padding: const EdgeInsets.symmetric(horizontal: 14),
-                      side: BorderSide(color: t.borderStrong),
-                    ),
-                    onPressed: r.ready && !_model.approving
-                        ? () => unawaited(_approve([r]))
-                        : null,
-                    child: Text(context.tr('approve')),
-                  ),
-                ],
-              ),
+              if (buttons) ...[
+                const SizedBox(height: 8),
+                _openActions(context, r),
+              ],
             ],
           ),
         ),
       ),
     );
+  }
+
+  /// The open draft's buttons, kept in place under the list: a draft that has
+  /// to be scrolled to be approved reads as approved already.
+  Widget _openBar(BuildContext context, DraftRow r) {
+    final t = context.inTheme;
+    final bar = _Keys(
+      keys: _rowKeys(r),
+      child: Focus(
+        canRequestFocus: false,
+        skipTraversal: true,
+        onFocusChange: (on) => _barFocused = on,
+        child: Container(
+          key: const Key('drafts_open_bar'),
+          padding: const EdgeInsetsDirectional.fromSTEB(16, 10, 16, 12),
+          decoration: BoxDecoration(
+            border: Border(top: BorderSide(color: t.border)),
+          ),
+          child: _openActions(context, r),
+        ),
+      ),
+    );
+    // What the last approval says is not said over the next one's Approve.
+    return _sheet
+        ? ToastBottomInset(controller: widget.toasts, child: bar)
+        : ToastBottomInset.corner(
+            controller: widget.toasts,
+            // The New Task button's room, which the column ends above.
+            lift: 72,
+            inCorner: true,
+            child: bar,
+          );
+  }
+
+  /// What Approve will do, over the buttons.
+  Widget _openActions(BuildContext context, DraftRow r) {
+    final t = context.inTheme;
+    // The second click of the one that opened it can land here.
+    VoidCallback calm(VoidCallback then) => () {
+      if (_opening == null) then();
+    };
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Semantics(
+          liveRegion: true,
+          child: Text(
+            _willDo(context, r),
+            key: const Key('drafts_will_do'),
+            style: Theme.of(
+              context,
+            ).textTheme.bodySmall?.copyWith(color: t.ink2),
+          ),
+        ),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          alignment: WrapAlignment.end,
+          children: [
+            OutlinedButton.icon(
+              key: const Key('drafts_split'),
+              style: _small,
+              onPressed: calm(() => unawaited(_split(r))),
+              icon: const Icon(Icons.call_split, size: 16),
+              label: Text(context.tr('entries_split')),
+            ),
+            _withKey(
+              context.tr('drafts_not_work'),
+              const ['N'],
+              OutlinedButton(
+                key: const Key('drafts_open_not_work'),
+                style: _small,
+                onPressed: calm(() => unawaited(_notWork([r]))),
+                child: Text(context.tr('drafts_not_work')),
+              ),
+            ),
+            _withKey(
+              context.tr('approve'),
+              [if (r.sure) '↵'],
+              FilledButton(
+                key: const Key('drafts_open_approve'),
+                style: FilledButton.styleFrom(
+                  minimumSize: const Size(64, 34),
+                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                  side: BorderSide(color: t.borderStrong),
+                ),
+                onPressed: r.sure && !_model.approving
+                    ? calm(() => unawaited(_approve([r])))
+                    : null,
+                child: Text(context.tr('approve')),
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  /// "Approve creates the task “Logo refresh” and adds 1h · Harbor Coffee".
+  String _willDo(BuildContext context, DraftRow r) {
+    if (!r.sure) return context.tr('drafts_choose_first');
+    final p = _model.placeOf(r.destination!);
+    return [
+      context.tr(p.isNew ? 'drafts_will_create' : 'drafts_will_add', {
+        'name': p.name.isEmpty ? context.tr('task') : p.name,
+        'duration': laneDurationLabel(r.length.inMinutes),
+      }),
+      if (p.client.isNotEmpty) p.client,
+    ].join(' · ');
   }
 
   /// Whether [r]'s place is its candidate [offered]: one for a new task not
@@ -1774,7 +2025,7 @@ class _DraftsColumnState extends State<DraftsColumn> {
     );
   }
 
-  Widget _placedRow(BuildContext context, DraftRow r) {
+  Widget _placedRow(BuildContext context, DraftRow r, {required bool short}) {
     final t = context.inTheme;
     final place = _model.placeOf(r.destination!);
     final what = draftSubject(r);
@@ -1783,6 +2034,7 @@ class _DraftsColumnState extends State<DraftsColumn> {
     return _row(
       context,
       r,
+      short: short,
       title: title,
       detail: [
         _arrows(
@@ -1839,7 +2091,7 @@ class _DraftsColumnState extends State<DraftsColumn> {
           key: ValueKey('drafts_already_logged_${r.key}'),
         );
 
-  Widget _checkRow(BuildContext context, DraftRow r) {
+  Widget _checkRow(BuildContext context, DraftRow r, {required bool short}) {
     final offered = r.candidates.take(3).toList();
     final places = [for (final c in offered) _model.placeOf(c.destination)];
     // By client, unless two of them are the same client's.
@@ -1862,6 +2114,7 @@ class _DraftsColumnState extends State<DraftsColumn> {
     return _row(
       context,
       r,
+      short: short,
       title: draftSubject(r),
       detail:
           _maybeLogged(context, r) ??
@@ -1877,11 +2130,19 @@ class _DraftsColumnState extends State<DraftsColumn> {
       bars: Icons.signal_cellular_alt_2_bar,
       actions: [
         for (final (i, c) in offered.indexed)
-          OutlinedButton(
-            key: ValueKey('drafts_pick_${r.key}_$i'),
-            style: _small,
-            onPressed: () => _pick(r, c.destination),
-            child: Text(names[i], maxLines: 1, overflow: TextOverflow.ellipsis),
+          _withKey(
+            _candidateName(context, c.destination),
+            ['${i + 1}'],
+            OutlinedButton(
+              key: ValueKey('drafts_pick_${r.key}_$i'),
+              style: _small,
+              onPressed: () => _pick(r, c.destination),
+              child: Text(
+                names[i],
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
           ),
         ?_alreadyLogged(context, r),
         // Theirs is said there: it waits to be checked in both.
@@ -1899,9 +2160,14 @@ class _DraftsColumnState extends State<DraftsColumn> {
     );
   }
 
-  Widget _unassignedRow(BuildContext context, DraftRow r) => _row(
+  Widget _unassignedRow(
+    BuildContext context,
+    DraftRow r, {
+    required bool short,
+  }) => _row(
     context,
     r,
+    short: short,
     title: draftSubject(r),
     detail: _maybeLogged(context, r) ?? context.tr('drafts_no_match'),
     level: context.inTheme.ink3,
@@ -1913,11 +2179,15 @@ class _DraftsColumnState extends State<DraftsColumn> {
         onPressed: () => unawaited(_assign(r)),
         child: Text(context.tr('drafts_assign')),
       ),
-      OutlinedButton(
-        key: ValueKey('drafts_not_work_${r.key}'),
-        style: _small,
-        onPressed: () => unawaited(_notWork([r])),
-        child: Text(context.tr('drafts_not_work')),
+      _withKey(
+        context.tr('drafts_not_work'),
+        const ['N'],
+        OutlinedButton(
+          key: ValueKey('drafts_not_work_${r.key}'),
+          style: _small,
+          onPressed: () => unawaited(_notWork([r])),
+          child: Text(context.tr('drafts_not_work')),
+        ),
       ),
       ?_alreadyLogged(context, r),
     ],

@@ -4854,7 +4854,6 @@
   "drafts_why_you": "Teie valik",
   "drafts_next_time": "Järgmine kord pane „:name“ siia: :place",
   "drafts_split_short": "Kumbki osa peab olema vähemalt 5 minutit.",
-  "drafts_pick": "Vali",
   "drafts_merge_beside": "Ühendada saab ainult ajaliselt järjestikuseid mustandeid, mille vahele pole midagi logitud ja kus ühtegi otsa pole nihutatud.",
   "expense_line_hint": "Kuvatakse arve real",
   "expense_line_suggested_from": "Soovitatud selle kulu põhjal",

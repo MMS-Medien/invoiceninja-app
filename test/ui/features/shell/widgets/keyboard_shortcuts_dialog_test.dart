@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
@@ -7,6 +8,7 @@ import 'package:admin/app/services.dart';
 import 'package:admin/app/shortcuts/keyboard_shortcuts_controller.dart';
 import 'package:admin/app/shortcuts/shortcut_catalog.dart';
 import 'package:admin/app/theme.dart';
+import 'package:admin/app/auto_timesheets_controls.dart';
 import 'package:admin/ui/core/utils/platform_modifier.dart';
 import 'package:admin/ui/features/shell/widgets/keyboard_shortcuts_dialog.dart';
 
@@ -16,15 +18,27 @@ import '../../../../_localization_helper.dart';
 /// controller, so it needs a `Services` ancestor. Everything else throws so the
 /// test fails loudly if the dialog reaches for more.
 class _FakeServices implements Services {
-  _FakeServices(this.keyboardShortcuts);
+  _FakeServices(this.keyboardShortcuts, [this._timesheets]);
+  final AutoTimesheetsControls? _timesheets;
+  @override
+  AutoTimesheetsControls get autoTimesheets =>
+      _timesheets ?? (throw UnimplementedError());
   @override
   final KeyboardShortcutsController keyboardShortcuts;
   @override
   dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
 }
 
+class _Consented implements AutoTimesheetsControls {
+  @override
+  bool get consented => true;
+  @override
+  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
+}
+
 Future<void> _open(
   WidgetTester tester, {
+  AutoTimesheetsControls? timesheets,
   void Function(KeyboardShortcutsController)? setUp,
 }) async {
   // No `db` — the controller resolves catalog defaults purely in memory.
@@ -33,7 +47,7 @@ Future<void> _open(
   setUp?.call(shortcuts);
   await tester.pumpWidget(
     Provider<Services>.value(
-      value: _FakeServices(shortcuts),
+      value: _FakeServices(shortcuts, timesheets),
       child: MaterialApp(
         theme: buildInTheme(InTheme.light),
         localizationsDelegates: kTestLocalizationsDelegates,
@@ -107,6 +121,29 @@ void main() {
         find.text('Shortcuts are disabled while typing in a field.'),
         findsOneWidget,
       );
+    });
+
+    testWidgets('lists the keys of the drafts, for who has them', (
+      tester,
+    ) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+      try {
+        await _open(tester);
+        expect(find.text('Not work'), findsNothing);
+        await tester.tap(find.text('Close').last);
+        await tester.pumpAndSettle();
+        for (final width in [1200.0, 600.0]) {
+          tester.view.physicalSize = Size(width, 900);
+          tester.view.devicePixelRatio = 1;
+          addTearDown(tester.view.reset);
+          await _open(tester, timesheets: _Consented());
+          expect(find.text('Not work'), findsOneWidget, reason: '$width');
+          await tester.tap(find.widgetWithText(FilledButton, 'Close'));
+          await tester.pumpAndSettle();
+        }
+      } finally {
+        debugDefaultTargetPlatformOverride = null;
+      }
     });
 
     // The shell's fixed ⌘F fallback still focuses the search field with `/`

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import 'package:admin/app/design_tokens.dart';
@@ -8,6 +9,7 @@ import 'package:admin/app/services.dart';
 import 'package:admin/data/models/value/date.dart';
 import 'package:admin/domain/entity_type.dart';
 import 'package:admin/domain/quick_create.dart';
+import 'package:admin/domain/tasks/tasks_view_mode.dart';
 import 'package:admin/l10n/localization.dart';
 import 'package:admin/ui/core/list/entity_create_fab.dart';
 import 'package:admin/ui/core/adaptive.dart';
@@ -21,6 +23,7 @@ import 'package:admin/ui/features/tasks/view_models/task_weekly_view_model.dart'
 import 'package:admin/ui/features/tasks/views/task_list_screen.dart';
 import 'package:admin/ui/features/tasks/widgets/daily/task_daily_actions.dart';
 import 'package:admin/ui/features/tasks/widgets/narrow_period_header.dart';
+import 'package:admin/ui/features/tasks/widgets/task_day_return.dart';
 import 'package:admin/ui/features/tasks/widgets/task_filter_bar.dart';
 import 'package:admin/ui/features/tasks/widgets/task_filters_sheet.dart';
 import 'package:admin/ui/features/tasks/widgets/tasks_view_toggle.dart';
@@ -77,7 +80,14 @@ class _TaskWeeklyScreenState extends State<TaskWeeklyScreen> {
     _services = context.read<Services>();
     _companyId = _services.auth.session.value!.currentCompanyId;
     _formatter = _services.formatterIfReady(_companyId);
-    _vm = _buildVm();
+    _vm = _buildVm(
+      focus: widget.focusDate == null
+          ? TaskDayReturn.take(
+              view: TasksViewMode.weekly,
+              companyId: _companyId,
+            )
+          : null,
+    );
     _vm.addListener(_onVmChanged);
     _services.auth.session.addListener(_onSessionChanged);
     _builtMayCreateTask = _mayCreateTask;
@@ -87,6 +97,7 @@ class _TaskWeeklyScreenState extends State<TaskWeeklyScreen> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    _router = GoRouter.maybeOf(context);
     // The rendered week start needs `MaterialLocalizations`, which isn't
     // reachable from `initState` — so the VM is seeded with the company value
     // there and corrected here (and again on any locale change).
@@ -119,7 +130,10 @@ class _TaskWeeklyScreenState extends State<TaskWeeklyScreen> {
     });
   }
 
-  TaskWeeklyViewModel _buildVm() => TaskWeeklyViewModel(
+  /// For [TaskDayReturn], read in [dispose].
+  GoRouter? _router;
+
+  TaskWeeklyViewModel _buildVm({Date? focus}) => TaskWeeklyViewModel(
     repo: _services.tasks,
     prefs: _services.devicePrefs,
     budgetLoader: (projectId) => loadProjectBudget(
@@ -137,7 +151,7 @@ class _TaskWeeklyScreenState extends State<TaskWeeklyScreen> {
         false,
     companyId: _companyId,
     firstDayOfWeek: _formatter?.settings.firstDayOfWeek ?? 0,
-    focus: widget.focusDate,
+    focus: focus ?? widget.focusDate,
   );
 
   Future<void> _resolveFormatter() async {
@@ -203,6 +217,12 @@ class _TaskWeeklyScreenState extends State<TaskWeeklyScreen> {
 
   @override
   void dispose() {
+    TaskDayReturn.leave(
+      _router,
+      view: TasksViewMode.weekly,
+      companyId: _companyId,
+      day: _vm.weekStart,
+    );
     _services.auth.session.removeListener(_onSessionChanged);
     _vm.removeListener(_onVmChanged);
     _vm.dispose();

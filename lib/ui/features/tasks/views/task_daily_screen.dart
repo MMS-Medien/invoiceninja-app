@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:material_ui/material_ui.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import 'package:admin/app/auto_timesheets_controls.dart';
@@ -17,6 +18,7 @@ import 'package:admin/domain/tasks/recording_platform.dart';
 import 'package:admin/domain/tasks/time_view_layouts.dart';
 import 'package:admin/domain/entity_type.dart';
 import 'package:admin/domain/quick_create.dart';
+import 'package:admin/domain/tasks/tasks_view_mode.dart';
 import 'package:admin/l10n/localization.dart';
 import 'package:admin/ui/core/list/entity_create_fab.dart';
 import 'package:admin/ui/core/list/scroll_aware_fab.dart';
@@ -34,6 +36,8 @@ import 'package:admin/domain/tasks/task_day.dart' show entriesOnDay;
 import 'package:admin/domain/tasks/time_audit.dart';
 import 'package:admin/domain/tasks/timesheet_drafts.dart'
     show TimeSpan, subtractSpans;
+import 'package:admin/domain/tasks/timesheet_learning.dart'
+    show ExistingTaskDestination;
 import 'package:admin/ui/features/shell/widgets/switch_company_guarded.dart';
 import 'package:admin/ui/features/tasks/auto_timesheets/assign_draft_dialog.dart';
 import 'package:admin/ui/features/tasks/auto_timesheets/auto_timesheets_discovery_card.dart';
@@ -56,6 +60,7 @@ import 'package:admin/ui/features/tasks/widgets/daily/day_selection_bar.dart';
 import 'package:admin/ui/features/tasks/widgets/daily/task_daily_actions.dart';
 import 'package:admin/ui/features/tasks/widgets/daily/task_daily_entry_row.dart';
 import 'package:admin/ui/features/tasks/widgets/daily/task_daily_header.dart';
+import 'package:admin/ui/features/tasks/widgets/task_day_return.dart';
 import 'package:admin/ui/features/tasks/widgets/task_filter_bar.dart';
 import 'package:admin/ui/features/tasks/widgets/task_filters_sheet.dart';
 import 'package:admin/ui/features/tasks/widgets/tasks_view_toggle.dart';
@@ -152,7 +157,9 @@ class _TaskDailyScreenState extends State<TaskDailyScreen> {
     _vm = TaskDailyViewModel(
       repo: _services.tasks,
       companyId: _companyId,
-      focusDay: widget.focusDate,
+      focusDay:
+          widget.focusDate ??
+          TaskDayReturn.take(view: TasksViewMode.daily, companyId: _companyId),
     );
     _edits = _timelineEdits();
     _timeCheck = buildTimeCheckModel(
@@ -313,6 +320,9 @@ class _TaskDailyScreenState extends State<TaskDailyScreen> {
   /// at today.
   Date? _keepDay;
 
+  /// For [TaskDayReturn], read in [dispose].
+  GoRouter? _router;
+
   Future<void> _switchFromDrafts(String companyId, String name) async {
     _keepDay = _vm.day;
     try {
@@ -368,6 +378,7 @@ class _TaskDailyScreenState extends State<TaskDailyScreen> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    _router = GoRouter.maybeOf(context);
     _weekStart = calendarFirstDayOfWeek(context, _formatter);
     // Back in front, perhaps ([_inFront] is told by both).
     if (_autoTimesheets != null && TickerMode.valuesOf(context).enabled) {
@@ -377,6 +388,12 @@ class _TaskDailyScreenState extends State<TaskDailyScreen> {
 
   @override
   void dispose() {
+    TaskDayReturn.leave(
+      _router,
+      view: TasksViewMode.daily,
+      companyId: _companyId,
+      day: _vm.day,
+    );
     _services.auth.session.removeListener(_onSessionChanged);
     _selection.dispose();
     _splitRequest.dispose();
@@ -735,11 +752,13 @@ class _TaskDailyScreenState extends State<TaskDailyScreen> {
     onSwitchCompany: _switchFromDrafts,
     backlog: _services.timesheetsBacklog,
     onShowDay: _vm.goTo,
-    askDestination: (context, row, {logs}) => showAssignDraftDialog(
+    askDestination: (context, row, {logs, about}) => showAssignDraftDialog(
       context,
       services: _services,
       row: row,
       logs: logs,
+      about: about,
+      placeOf: (id) => drafts.placeOf(ExistingTaskDestination(id)),
     ),
     askSplit: (context, row) async {
       final halves = await showSplitEntryDialog(
@@ -871,6 +890,8 @@ class _TaskDailyScreenState extends State<TaskDailyScreen> {
                           drafts: drafts != null && auto != null
                               ? _draftsColumn(drafts, auto)
                               : null,
+                          draftOpen: drafts?.opened != null,
+                          draftsWaiting: drafts?.rows.isNotEmpty ?? false,
                           banner:
                               panel &&
                                   (drafts != null || discovery) &&

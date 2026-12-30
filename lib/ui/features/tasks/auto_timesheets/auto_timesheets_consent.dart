@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -10,10 +12,9 @@ import 'package:admin/l10n/localization.dart';
 import 'package:admin/ui/core/fold_geometry.dart';
 import 'package:admin/ui/core/widgets/primary_dialog_action.dart';
 import 'package:admin/ui/features/tasks/auto_timesheets/meetings_source.dart';
-import 'package:admin/utils/formatting.dart' show formatTimeOfDay;
 
-/// Automatic timesheets' consent (design 1b, then 1c on the Mac): what it
-/// notes and never records, then what this Mac can see
+/// Automatic timesheets' consent: what it records and never records, and then,
+/// with recording on, what may be added to it
 /// (docs/automatic-timesheets.md § Recording starts only after consent).
 ///
 /// Consent is explicit: there is no default button, focus starts on Cancel,
@@ -26,42 +27,20 @@ Future<bool> showAutoTimesheetsConsent(
   AutoTimesheetsControls? controls,
 }) async {
   final c = controls ?? context.read<Services>().autoTimesheets;
-  final military = _military(context);
   final turnedOn = await showDialog<bool>(
     context: context,
     anchorPoint: foldAnchorPoint(context),
-    builder: (_) => AutoTimesheetsConsentDialog(
-      controls: c,
-      military: military,
-      opened: DateTime.now(),
-    ),
+    builder: (_) => AutoTimesheetsConsentDialog(controls: c),
   );
   // Step 2 closed with Esc or a click outside: it was turned on already.
   return turnedOn ?? (c.consented && c.tracking.value);
 }
 
-bool _military(BuildContext context) {
-  final services = context.read<Services?>();
-  final companyId = services?.auth.session.value?.currentCompanyId;
-  if (services == null || companyId == null) return false;
-  return services.formatterIfReady(companyId)?.settings.enableMilitaryTime ??
-      false;
-}
-
 /// The two steps in one route, so Done after Turn on is the same dialog.
 class AutoTimesheetsConsentDialog extends StatefulWidget {
-  const AutoTimesheetsConsentDialog({
-    super.key,
-    required this.controls,
-    required this.military,
-    required this.opened,
-  });
+  const AutoTimesheetsConsentDialog({super.key, required this.controls});
 
   final AutoTimesheetsControls controls;
-  final bool military;
-
-  /// When the dialog opened: the live example's "since".
-  final DateTime opened;
 
   @override
   State<AutoTimesheetsConsentDialog> createState() =>
@@ -78,11 +57,29 @@ class _AutoTimesheetsConsentDialogState
     setState(() => _busy = true);
     try {
       await widget.controls.consentAndTurnOn();
+      await _started();
       _on = true;
     } finally {
       _busy = false;
       if (mounted) setState(() {});
     }
+  }
+
+  /// The recorder starts on its own turn, after the preference: the next step
+  /// says whether it did, so it is given a moment to.
+  Future<void> _started() async {
+    final recorder = widget.controls.recorder;
+    if (recorder.value.isOn) return;
+    final settled = Completer<void>();
+    void done() {
+      if (!settled.isCompleted) settled.complete();
+    }
+
+    recorder.addListener(done);
+    final limit = Timer(const Duration(seconds: 3), done);
+    await settled.future;
+    limit.cancel();
+    recorder.removeListener(done);
   }
 
   @override
@@ -95,8 +92,6 @@ class _AutoTimesheetsConsentDialogState
             ? _PermissionsStep(controls: widget.controls)
             : _ConsentStep(
                 controls: widget.controls,
-                military: widget.military,
-                opened: widget.opened,
                 busy: _busy,
                 onTurnOn: _turnOn,
               ),
@@ -108,50 +103,44 @@ class _AutoTimesheetsConsentDialogState
 class _ConsentStep extends StatelessWidget {
   const _ConsentStep({
     required this.controls,
-    required this.military,
-    required this.opened,
     required this.busy,
     required this.onTurnOn,
   });
 
   final AutoTimesheetsControls controls;
-  final bool military;
-  final DateTime opened;
   final bool busy;
   final VoidCallback onTurnOn;
 
   @override
   Widget build(BuildContext context) {
     final t = context.inTheme;
-    final text = Theme.of(context).textTheme;
-    final since = formatTimeOfDay(
-      opened.hour,
-      opened.minute,
-      military: military,
-    );
     // No calendar to read on a PC, so no meetings to speak of.
     final meetings = deviceCalendarPlatform();
-    final notes = _Card(
+    final records = _Card(
       icon: Icon(Icons.check, size: 18, color: t.paid),
-      title: context.tr('auto_timesheets_what_it_notes'),
+      title: context.tr('auto_timesheets_what_it_records'),
       items: [
-        _Item(Icons.web_asset, context.tr('auto_timesheets_note_apps')),
+        _Item(
+          Icons.web_asset,
+          context.tr('auto_timesheets_record_app'),
+          context.tr('auto_timesheets_record_app_help'),
+        ),
         _Item(
           Icons.notes,
-          context.tr('auto_timesheets_note_titles'),
-          context.tr('auto_timesheets_note_titles_help'),
+          context.tr('auto_timesheets_record_titles'),
+          context.tr('auto_timesheets_record_titles_help'),
         ),
-        if (meetings)
-          _Item(
-            Icons.event_outlined,
-            context.tr('auto_timesheets_note_meetings'),
-            context.tr('auto_timesheets_note_meetings_help'),
-          ),
         _Item(
           Icons.hourglass_empty,
           context.tr('auto_timesheets_note_away'),
           context.tr(recordingKey('auto_timesheets_note_away_help')),
         ),
+        if (meetings)
+          _Item(
+            Icons.event_outlined,
+            context.tr('auto_timesheets_record_meetings'),
+            context.tr('auto_timesheets_record_meetings_help'),
+          ),
       ],
     );
     final never = _Card(
@@ -164,7 +153,7 @@ class _ConsentStep extends StatelessWidget {
         _Item(
           Icons.block,
           context.tr('auto_timesheets_never_sites'),
-          context.tr('auto_timesheets_never_sites_help'),
+          context.tr('auto_timesheets_never_sites_name_only'),
         ),
         _Item(
           Icons.block,
@@ -173,79 +162,55 @@ class _ConsentStep extends StatelessWidget {
         ),
       ],
     );
-    final withTitles = _Example(
-      title: context.tr('auto_timesheets_with_titles'),
-      example: context.tr('auto_timesheets_with_titles_example'),
-    );
-    final without = _Example(
-      title: context.tr('auto_timesheets_without_titles'),
-      example: context.tr('auto_timesheets_without_titles_example'),
-    );
     return _StepFrame(
-      step: 1,
-      title: context.tr('automatic_timesheets'),
-      intro: context.tr('auto_timesheets_consent_intro'),
+      title: context.tr('auto_timesheets_consent_title'),
+      intro: context.tr(recordingKey('auto_timesheets_consent_body')),
       body: [
-        _Pair(start: notes, end: never),
-        SizedBox(height: InSpacing.md(context)),
-        _Pair(start: withTitles, end: without),
-        SizedBox(height: InSpacing.md(context)),
-        Container(
-          padding: EdgeInsets.all(InSpacing.md(context)),
-          decoration: BoxDecoration(
-            color: t.accentSoft,
-            borderRadius: BorderRadius.circular(InRadii.r1),
-          ),
-          child: Row(
-            children: [
-              Icon(Icons.info_outline, size: 18, color: t.accentInk),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  context.tr('auto_timesheets_right_now', {
-                    'app': 'Invoice Ninja',
-                    'time': since,
-                  }),
-                  style: text.bodyMedium?.copyWith(color: t.ink),
-                ),
-              ),
-            ],
-          ),
-        ),
+        _Pair(start: records, end: never),
         SizedBox(height: InSpacing.lg(context)),
         _Promise(
+          icon: Icons.pause,
+          lead: context.tr('auto_timesheets_stop_title'),
+          body: context.tr(recordingKey('auto_timesheets_stop_body')),
+        ),
+        SizedBox(height: InSpacing.md(context)),
+        _Promise(
           icon: Icons.lock_outline,
-          lead: context.tr(recordingKey('auto_timesheets_stays_title')),
+          lead: context.tr(recordingKey('auto_timesheets_private_title')),
           body: [
-            context.tr('auto_timesheets_stays_body', {
+            context.tr(recordingKey('auto_timesheets_private_body'), {
               'days': '${controls.retention}',
             }),
             if (controls.severalCompanies?.call() ?? false)
               context.tr('auto_timesheets_keep_companies'),
           ].join(' '),
         ),
-        SizedBox(height: InSpacing.md(context)),
-        _Promise(
-          icon: Icons.pause,
-          lead: context.tr('auto_timesheets_see_title'),
-          body: context.tr(recordingKey('auto_timesheets_see_body')),
-        ),
       ],
-      footerNote: context.tr('auto_timesheets_change_later'),
+      footerNote: context.tr('auto_timesheets_starts_now'),
+      strongNote: true,
       // No default button: focus starts on Cancel, so Enter cancels, and
       // Turn on is tonal with no ↵ hint (UX review must-fix 6).
       actions: [
         OutlinedButton(
           key: const Key('auto_timesheets_cancel'),
           autofocus: true,
-          style: OutlinedButton.styleFrom(minimumSize: const Size(64, 40)),
+          style: OutlinedButton.styleFrom(
+            minimumSize: const Size(64, 44),
+            side: BorderSide(color: t.borderStrong),
+          ),
           onPressed: () => Navigator.of(context).pop(false),
           child: Text(context.tr('cancel')),
         ),
         SizedBox(width: InSpacing.md(context)),
         FilledButton.tonal(
           key: const Key('auto_timesheets_turn_on'),
-          style: FilledButton.styleFrom(minimumSize: const Size(64, 44)),
+          // Said outright: the theme's accent fill would make it look like the
+          // button Enter presses.
+          style: FilledButton.styleFrom(
+            minimumSize: const Size(64, 44),
+            backgroundColor: t.accentSoft,
+            foregroundColor: t.accentInk,
+          ),
           onPressed: busy ? null : onTurnOn,
           child: Text(context.tr('auto_timesheets_turn_on')),
         ),
@@ -264,7 +229,8 @@ class _PermissionsStep extends StatefulWidget {
 }
 
 class _PermissionsStepState extends State<_PermissionsStep> {
-  bool? _titles;
+  /// A PC asks nobody, so there they can always be read.
+  bool? _titles = titlesNeedPermission ? null : true;
 
   /// Back from System Settings, where titles may just have been allowed.
   late final AppLifecycleListener _lifecycle;
@@ -299,83 +265,138 @@ class _PermissionsStepState extends State<_PermissionsStep> {
 
   @override
   Widget build(BuildContext context) {
-    return _StepFrame(
-      step: 2,
-      title: context.tr(recordingKey('auto_timesheets_permissions_title')),
-      intro: context.tr('auto_timesheets_permissions_intro'),
-      body: [
-        _Source(
-          icon: Icons.web_asset,
-          title: context.tr('auto_timesheets_apps_in_front'),
-          help: context.tr('auto_timesheets_apps_in_front_help'),
-          trailing: _Chip(context.tr('auto_timesheets_on')),
+    return ValueListenableBuilder(
+      valueListenable: widget.controls.recorder,
+      builder: (context, status, _) => _StepFrame(
+        title: context.tr(
+          status.isOn ? 'auto_timesheets_on_title' : 'auto_timesheets_failed',
         ),
-        const Divider(height: 1),
-        _Source(
-          icon: Icons.notes,
-          title: context.tr('auto_timesheets_window_titles'),
-          help: context.tr(recordingKey('auto_timesheets_window_titles_help')),
-          // Allowed by macOS already (by an earlier user of this Mac, say) is
-          // not wanted by this one: a switch, off until they turn it on.
-          trailing: switch (_titles) {
-            null => const SizedBox.shrink(),
-            true => ValueListenableBuilder(
-              valueListenable: widget.controls.titles,
-              builder: (context, wanted, _) => Semantics(
-                label: context.tr('auto_timesheets_window_titles'),
-                child: Switch(
-                  key: const Key('auto_timesheets_consent_titles_switch'),
-                  value: wanted,
-                  onChanged: widget.controls.setTitles,
-                ),
-              ),
-            ),
-            false => OutlinedButton(
-              key: const Key('auto_timesheets_ask_titles'),
-              style: OutlinedButton.styleFrom(minimumSize: const Size(64, 40)),
-              onPressed: _ask,
-              child: Text(context.tr('auto_timesheets_open_system_settings')),
-            ),
-          },
+        mark: status.isOn,
+        announce: true,
+        intro: context.tr(
+          status.isOn
+              ? 'auto_timesheets_on_body'
+              : 'auto_timesheets_failed_body',
         ),
-        MeetingsSource(
-          builder: (context, control) => Column(
-            children: [
-              const Divider(height: 1),
-              _Source(
-                icon: Icons.event_outlined,
-                title: context.tr('auto_timesheets_note_meetings'),
-                help: context.tr('auto_timesheets_note_meetings_help'),
-                trailing: control,
-              ),
-            ],
+        body: [
+          Semantics(
+            header: true,
+            headingLevel: 2,
+            child: Text(
+              context.tr('optional'),
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
           ),
-        ),
-        const Divider(height: 1),
-        _Source(
-          icon: Icons.hourglass_empty,
-          title: context.tr('auto_timesheets_time_away'),
-          help: context.tr(recordingKey('auto_timesheets_note_away_help')),
-          trailing: _Chip(context.tr('auto_timesheets_on')),
-        ),
-      ],
-      footerNote: context.tr('auto_timesheets_started'),
-      actions: [
-        PrimaryDialogAction(
-          label: context.tr('done'),
-          onPressed: () => Navigator.of(context).pop(true),
-        ),
-      ],
+          const SizedBox(height: 2),
+          Text(
+            context.tr('auto_timesheets_optional_help'),
+            style: Theme.of(
+              context,
+            ).textTheme.bodyMedium?.copyWith(color: context.inTheme.ink2),
+          ),
+          const SizedBox(height: 4),
+          ValueListenableBuilder(
+            valueListenable: widget.controls.titles,
+            builder: (context, wanted, _) => _titlesRow(context, wanted),
+          ),
+          MeetingsSource(
+            builder: (context, control, help) => Column(
+              children: [
+                const Divider(height: 1),
+                _Source(
+                  icon: Icons.event_outlined,
+                  title: context.tr('auto_timesheets_note_meetings'),
+                  help: help,
+                  trailing: [control],
+                ),
+              ],
+            ),
+          ),
+        ],
+        footerNote: context.tr('auto_timesheets_change_later'),
+        actions: [
+          PrimaryDialogAction(
+            label: context.tr('done'),
+            onPressed: () => Navigator.of(context).pop(true),
+          ),
+        ],
+      ),
     );
   }
+
+  /// macOS allowing titles (for an earlier user of this Mac, say) is not this
+  /// one wanting them: then it is a switch, off until they turn it on. Wanted
+  /// and still not readable is either refused or waiting for a restart, which
+  /// can't be told apart, so one text covers both.
+  Widget _titlesRow(BuildContext context, bool wanted) {
+    final (String help, List<Widget> trailing) = switch (_titles) {
+      null => ('auto_timesheets_titles_ask', const []),
+      true => (
+        wanted
+            ? recordingKey('auto_timesheets_titles_on')
+            : recordingKey('auto_timesheets_titles_allowed'),
+        [
+          Semantics(
+            label: context.tr('auto_timesheets_window_titles'),
+            child: Switch(
+              key: const Key('auto_timesheets_consent_titles_switch'),
+              value: wanted,
+              onChanged: widget.controls.setTitles,
+            ),
+          ),
+        ],
+      ),
+      false when wanted => (
+        'auto_timesheets_titles_waiting',
+        [
+          _button(
+            'auto_timesheets_ask_titles',
+            'auto_timesheets_open_system_settings',
+            _ask,
+          ),
+          _button(
+            'auto_timesheets_leave_titles_off',
+            'auto_timesheets_leave_off',
+            () => widget.controls.setTitles(false),
+          ),
+        ],
+      ),
+      false => (
+        'auto_timesheets_titles_ask',
+        [
+          _button(
+            'auto_timesheets_ask_titles',
+            'auto_timesheets_allow_titles',
+            _ask,
+          ),
+        ],
+      ),
+    };
+    return _Source(
+      icon: Icons.notes,
+      title: context.tr('auto_timesheets_window_titles'),
+      help: context.tr(help),
+      trailing: trailing,
+    );
+  }
+
+  Widget _button(String key, String label, VoidCallback onPressed) =>
+      OutlinedButton(
+        key: Key(key),
+        style: OutlinedButton.styleFrom(minimumSize: const Size(64, 40)),
+        onPressed: onPressed,
+        child: Text(context.tr(label)),
+      );
 }
 
-/// A step's frame: the eyebrow, its title (the dialog's heading), the intro,
-/// the body scrolling, and a footer with its note beside the buttons (above
-/// them when narrow).
-class _StepFrame extends StatelessWidget {
+/// A step's frame: its title (the dialog's heading), the intro, the body
+/// scrolling, and a footer with its note beside the buttons (above them when
+/// narrow). No "Step 1 of 2": recording starts with the first.
+class _StepFrame extends StatefulWidget {
   const _StepFrame({
-    required this.step,
+    this.mark = false,
+    this.announce = false,
+    this.strongNote = false,
     required this.title,
     required this.intro,
     required this.body,
@@ -383,12 +404,32 @@ class _StepFrame extends StatelessWidget {
     required this.actions,
   });
 
-  final int step;
+  /// The sidebar's red dot before the title: it is recording.
+  final bool mark;
+
+  /// Read out when it takes the first step's place.
+  final bool announce;
+
+  /// The note is what pressing the button does.
+  final bool strongNote;
   final String title;
   final String intro;
   final List<Widget> body;
   final String footerNote;
   final List<Widget> actions;
+
+  @override
+  State<_StepFrame> createState() => _StepFrameState();
+}
+
+class _StepFrameState extends State<_StepFrame> {
+  final _scroll = ScrollController();
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -400,32 +441,48 @@ class _StepFrame extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Flexible(
-          child: SingleChildScrollView(
-            padding: EdgeInsetsDirectional.fromSTEB(pad, pad, pad, pad),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  context.tr('auto_timesheets_step', {
-                    'step': '$step',
-                    'count': '2',
-                  }).toUpperCase(),
-                  style: text.labelMedium?.copyWith(
-                    color: t.ink3,
-                    letterSpacing: 0.4,
+          // Always drawn when there is more below, or nobody would know.
+          child: Scrollbar(
+            controller: _scroll,
+            thumbVisibility: true,
+            child: SingleChildScrollView(
+              controller: _scroll,
+              padding: EdgeInsetsDirectional.fromSTEB(pad, pad, pad, pad),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Semantics(
+                    header: true,
+                    headingLevel: 1,
+                    liveRegion: widget.announce,
+                    child: Row(
+                      children: [
+                        if (widget.mark) ...[
+                          Container(
+                            width: 12,
+                            height: 12,
+                            decoration: BoxDecoration(
+                              color: t.overdue,
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                        ],
+                        Expanded(
+                          child: Text(widget.title, style: text.headlineSmall),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-                const SizedBox(height: 4),
-                Semantics(
-                  header: true,
-                  headingLevel: 1,
-                  child: Text(title, style: text.headlineSmall),
-                ),
-                const SizedBox(height: 8),
-                Text(intro, style: text.bodyLarge?.copyWith(color: t.ink2)),
-                SizedBox(height: InSpacing.lg(context)),
-                ...body,
-              ],
+                  const SizedBox(height: 8),
+                  Text(
+                    widget.intro,
+                    style: text.bodyLarge?.copyWith(color: t.ink2),
+                  ),
+                  SizedBox(height: InSpacing.lg(context)),
+                  ...widget.body,
+                ],
+              ),
             ),
           ),
         ),
@@ -435,12 +492,15 @@ class _StepFrame extends StatelessWidget {
           child: LayoutBuilder(
             builder: (context, box) {
               final note = Text(
-                footerNote,
-                style: text.bodySmall?.copyWith(color: t.ink3),
+                widget.footerNote,
+                style: text.bodyMedium?.copyWith(
+                  color: widget.strongNote ? t.ink : t.ink2,
+                  fontWeight: widget.strongNote ? FontWeight.w600 : null,
+                ),
               );
               final buttons = Row(
                 mainAxisSize: MainAxisSize.min,
-                children: actions,
+                children: widget.actions,
               );
               if (box.maxWidth < 520) {
                 return Column(
@@ -583,35 +643,6 @@ class _Card extends StatelessWidget {
   }
 }
 
-class _Example extends StatelessWidget {
-  const _Example({required this.title, required this.example});
-
-  final String title;
-  final String example;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.inTheme;
-    final text = Theme.of(context).textTheme;
-    return Container(
-      padding: EdgeInsets.all(InSpacing.md(context)),
-      decoration: BoxDecoration(
-        color: t.surfaceAlt,
-        border: Border.all(color: t.border),
-        borderRadius: BorderRadius.circular(InRadii.r1),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(title, style: text.labelLarge),
-          const SizedBox(height: 2),
-          Text(example, style: text.bodyMedium?.copyWith(color: t.ink2)),
-        ],
-      ),
-    );
-  }
-}
-
 class _Promise extends StatelessWidget {
   const _Promise({required this.icon, required this.lead, required this.body});
 
@@ -662,68 +693,59 @@ class _Source extends StatelessWidget {
   final IconData icon;
   final String title;
   final String help;
-  final Widget trailing;
+
+  /// Beside the words, one above the other; under them, in a row, when
+  /// narrow.
+  final List<Widget> trailing;
 
   @override
   Widget build(BuildContext context) {
     final t = context.inTheme;
     final text = Theme.of(context).textTheme;
+    final words = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(title, style: text.titleSmall?.copyWith(color: t.ink)),
+        const SizedBox(height: 2),
+        Text(help, style: text.bodyMedium?.copyWith(color: t.ink2)),
+      ],
+    );
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 14),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(top: 2),
-            child: Icon(icon, size: 20, color: t.ink3),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(title, style: text.bodyLarge),
-                const SizedBox(height: 2),
-                Text(help, style: text.bodyMedium?.copyWith(color: t.ink3)),
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final narrow = box.maxWidth < 520;
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(top: 2),
+                child: Icon(icon, size: 20, color: t.ink3),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: narrow
+                    ? Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          words,
+                          const SizedBox(height: 10),
+                          Wrap(spacing: 8, runSpacing: 8, children: trailing),
+                        ],
+                      )
+                    : words,
+              ),
+              if (!narrow) ...[
+                const SizedBox(width: 16),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  spacing: 8,
+                  children: trailing,
+                ),
               ],
-            ),
-          ),
-          const SizedBox(width: 16),
-          trailing,
-        ],
-      ),
-    );
-  }
-}
-
-/// A source that is on: a check and a word, green, never a pill.
-class _Chip extends StatelessWidget {
-  const _Chip(this.label);
-
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.inTheme;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(
-        color: t.paidSoft,
-        borderRadius: BorderRadius.circular(InRadii.r1),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(Icons.check, size: 14, color: t.paid),
-          const SizedBox(width: 4),
-          Text(
-            label,
-            style: Theme.of(context).textTheme.labelMedium?.copyWith(
-              color: t.paid,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ],
+            ],
+          );
+        },
       ),
     );
   }

@@ -269,3 +269,7 @@ Tests: `test/domain/tasks/weekly_copy_test.dart` (the rules), `test/ui/features/
 A project has no "done" on the server, so archiving is how one is finished. When a task is archived, or its status changed from its menu or the board, and that leaves its project with no open task, a toast offers Archive Project (`offerToArchiveFinishedProject`, invoiceninja/app#264). It is an offer, never a question.
 
 Finished means archived, or in the last status of the board. The offer is made only when proven: the project's active tasks are read from the server first (`project_tasks`, up to four pages), so a task this device never loaded still counts as open, and offline nothing is offered. Another open task already on the device answers first, with no request.
+
+## Back from a task returns to the day it was opened from
+
+Opening a task disposes the Daily, Weekly or Calendar view, and each starts on today: a user going through last Friday was thrown back to today after every task. `TaskDayReturn` keeps the day in memory as the view is disposed **for a task** (the router is on `/tasks/…` by then), and the same view takes it once. Leaving for anywhere else keeps nothing, and a day kept yesterday, or for another company, is dropped, so nobody logs time on an old day without having gone there. A `?date=` wins.

@@ -4863,7 +4863,6 @@
   "drafts_why_you": "Ho heu triat vós",
   "drafts_next_time": "La propera vegada, posa «:name» a :place",
   "drafts_split_short": "Cada part ha de tenir almenys 5 minuts.",
-  "drafts_pick": "Tria",
   "drafts_merge_beside": "Només es poden combinar esborranys consecutius en el temps, sense res registrat entre ells ni cap extrem mogut allà.",
   "expense_line_hint": "Es mostra a la línia de la factura",
   "expense_line_suggested_from": "Suggerit a partir d'aquesta despesa",

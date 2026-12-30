@@ -20,6 +20,7 @@ import 'package:admin/domain/tasks/logged_here.dart';
 import 'package:admin/domain/tasks/timesheet_drafts.dart';
 import 'package:admin/domain/tasks/timesheet_learning.dart';
 import 'package:admin/ui/core/utils/text_input_focus.dart' show leaderModeArmed;
+import 'package:admin/ui/core/widgets/key_cap.dart';
 import 'package:admin/ui/core/widgets/toast_controller.dart';
 import 'package:admin/ui/features/tasks/auto_timesheets/drafts_sheet.dart';
 import 'package:admin/ui/features/tasks/auto_timesheets/lane_drafts.dart';
@@ -209,7 +210,7 @@ class _Rig {
     onShowDay: shown.add,
     controls: fx.controls,
     toasts: toasts,
-    askDestination: (_, row, {logs}) async {
+    askDestination: (_, row, {logs, about}) async {
       this.logs.add(logs);
       whileAsked?.call();
       return asked;
@@ -407,7 +408,7 @@ void main() {
       expect(shown(tester, draft(9)).detail, 'Acme Corp');
       expect(shown(tester, draft(9)).kind, LaneDraftKind.sure);
       expect(onLane('9:00 AM – 10:00 AM · 1h'), findsOneWidget);
-      expect(shown(tester, draft(12)).title, 'Unassigned');
+      expect(shown(tester, draft(12)).title, 'No task yet');
       expect(shown(tester, draft(12)).detail, 'logo_v4.ai · Illustrator');
       expect(onLane('DRAFT'), findsNothing);
       expect(
@@ -452,7 +453,7 @@ void main() {
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
       await rig.settle(tester);
       expect(rig.model.rows, hasLength(1));
-      expect(rig.model.receipt, isNotNull);
+      expect(rig.model.receipts, isNotEmpty);
       expect(rig.drawn, isEmpty);
     });
 
@@ -508,7 +509,7 @@ void main() {
       await tester.tap(find.byTooltip('Approve · Homepage redesign'));
       await rig.settle(tester);
       expect(
-        rig.model.receipt!.outcome.changes.single.entries.single,
+        rig.model.receipts.last.outcome.changes.single.entries.single,
         (TimeEntry(start: _at(9, 30), stop: _at(10, 30))),
       );
     });
@@ -755,7 +756,7 @@ void main() {
       await rig.pump(tester, [
         _rec(_at(9), _at(9, 5), 'logo_v4.ai'),
       ], lane: true);
-      expect(onLane('Unassigned'), findsNothing);
+      expect(onLane('No task yet'), findsNothing);
       expect(tester.takeException(), isNull);
       await tester.tap(draft(9));
       await rig.settle(tester);
@@ -767,10 +768,10 @@ void main() {
       'Unassigned, and Approve-all counts only the sure', (tester) async {
     await twoKinds(tester);
     expect(find.text('ACME CORP'), findsOneWidget);
-    expect(find.text('UNASSIGNED'), findsOneWidget);
+    expect(find.text('NO TASK YET'), findsOneWidget);
     expect(find.text('Homepage redesign'), findsOneWidget);
     expect(find.text('logo_v4.ai'), findsOneWidget);
-    expect(find.text('Approve 1 · 1h'), findsOneWidget);
+    expect(find.text('Approve 1 ready · 1h'), findsOneWidget);
     expect(tester.widget<Text>(key('drafts_total')).data, '2h');
   });
 
@@ -786,13 +787,13 @@ void main() {
     expect(tester.widget<Text>(key('drafts_total')).data, '1h left');
 
     final toast = rig.toasts.toasts.single;
-    expect(toast.message, '1 entry added · 1h');
+    expect(toast.message, '1h added to “Homepage redesign”');
     expect(toast.action!.undo, isTrue);
     toast.action!.onPressed();
     await rig.settle(tester);
     expect((await rig.all(tester)).single.timeLog, hasLength(1));
     expect(key('drafts_receipt'), findsNothing);
-    expect(find.text('Approve 1 · 1h'), findsOneWidget);
+    expect(find.text('Approve 1 ready · 1h'), findsOneWidget);
   });
 
   testWidgets('Not work takes a draft away and its toast brings it back', (
@@ -823,12 +824,12 @@ void main() {
       );
       await tester.pump(const Duration(milliseconds: 5));
     }
-    await tester.tap(button('Undo'));
+    await tester.tap(button('Reopen day'));
     await rig.settle(tester);
     expect(find.text('Day reviewed'), findsOneWidget);
     expect(find.text('logo_v4.ai'), findsOneWidget);
     expect(button('Done with this day'), findsNothing);
-    Focus.of(tester.element(find.text('Undo'))).requestFocus();
+    Focus.of(tester.element(find.text('Reopen day'))).requestFocus();
     await tester.pump();
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await rig.settle(tester);
@@ -1010,15 +1011,15 @@ void main() {
     final rig = await twoKinds(tester);
     await tester.tap(find.text('Assign…'));
     await rig.settle(tester);
-    expect(find.text('UNASSIGNED'), findsOneWidget);
+    expect(find.text('NO TASK YET'), findsOneWidget);
 
     rig.asked = const NewTaskDestination(clientId: 'initech', name: 'Logo');
     await tester.tap(find.text('Assign…'));
     await rig.settle(tester);
-    expect(find.text('UNASSIGNED'), findsNothing);
+    expect(find.text('NO TASK YET'), findsNothing);
     expect(find.text('INITECH'), findsOneWidget);
     expect(text('→ new task'), findsOneWidget);
-    expect(find.text('Approve 2 · 2h'), findsOneWidget);
+    expect(find.text('Approve 2 ready · 2h'), findsOneWidget);
     expect(await rig.all(tester), hasLength(1));
 
     await tester.tap(key('drafts_approve_all'));
@@ -1042,7 +1043,7 @@ void main() {
     await rig.settle(tester);
     expect(find.text('CHECK'), findsNothing);
     expect(find.text('INITECH'), findsOneWidget);
-    expect(find.text('Approve 1 · 1h'), findsOneWidget);
+    expect(find.text('Approve 1 ready · 1h'), findsOneWidget);
   });
 
   testWidgets('a place picked by key on a draft being dealt with does '
@@ -1168,7 +1169,7 @@ void main() {
       _rec(_at(9), _at(10), 'Homepage redesign v3'),
       _rec(_at(11), _at(12), 'Kickoff call'),
     ]);
-    expect(find.text('Approve 1 · 1h'), findsOneWidget);
+    expect(find.text('Approve 1 ready · 1h'), findsOneWidget);
     await tester.tap(key('drafts_approve_all'));
     await rig.settle(tester);
     expect(find.text('CHECK'), findsOneWidget);
@@ -1409,6 +1410,76 @@ void main() {
     expect(key('drafts_open_approve'), findsOneWidget);
   });
 
+  testWidgets('Approve says what it will do, is off until a place is picked, '
+      'and the toast names the task it made', (tester) async {
+    final rig = await twoKinds(
+      tester,
+      asked: const NewTaskDestination(clientId: '', name: 'Logo'),
+    );
+    String says() => tester.widget<Text>(key('drafts_will_do')).data!;
+    await openDraft(tester, rig, 'logo_v4.ai');
+    expect(says(), 'Choose a task to approve this time.');
+    expect(
+      tester.widget<FilledButton>(key('drafts_open_approve')).onPressed,
+      isNull,
+    );
+    await tester.tap(key('drafts_another'));
+    await rig.settle(tester);
+    expect(says(), 'Approve creates the task “Logo” and adds 1h');
+    expect(await rig.all(tester), hasLength(1), reason: 'nothing saved yet');
+    await tester.tap(key('drafts_open_approve'));
+    await rig.settle(tester);
+    expect(await rig.all(tester), hasLength(2));
+    expect(rig.toasts.toasts.last.message, 'Task “Logo” created · 1h added');
+  });
+
+  testWidgets('a draft to check opens with none of its places picked', (
+    tester,
+  ) async {
+    final rig = await _Rig.open(tester);
+    await rig.task(tester, 'Kickoff call', 'acme');
+    await rig.task(tester, 'Kickoff call', 'initech');
+    await rig.pump(tester, [_rec(_at(9), _at(10), 'Kickoff call')]);
+    await openDraft(tester, rig, 'Kickoff call');
+    expect(find.text('Which one was it?'), findsOneWidget);
+    expect(
+      tester.widget<FilledButton>(key('drafts_open_approve')).onPressed,
+      isNull,
+    );
+    await tester.tap(key('drafts_candidate_1'));
+    await rig.settle(tester);
+    expect(find.text('Which one was it?'), findsNothing);
+    expect(
+      tester.widget<FilledButton>(key('drafts_open_approve')).onPressed,
+      isNotNull,
+    );
+  });
+
+  testWidgets('however long the list, the open draft shows its name and its '
+      'buttons, which toasts stay above', (tester) async {
+    final rig = await _Rig.open(tester, height: 640);
+    await rig.pump(tester, [
+      for (var h = 6; h < 18; h++) _rec(_at(h), _at(h, 40), 'file_$h.ai'),
+    ]);
+    final last = rig.model.rows.last;
+    await tester.ensureVisible(find.text(draftSubject(last)));
+    await tester.pump();
+    for (final row in [last, rig.model.rows.first]) {
+      rig.model.open(row.key);
+      await rig.settle(tester);
+      await tester.pump(const Duration(milliseconds: 400));
+      final name = tester.getRect(key('drafts_row_${row.key}'));
+      final bar = tester.getRect(key('drafts_open_bar'));
+      expect(name.bottom, lessThanOrEqualTo(bar.top));
+      expect(name.top, greaterThan(0));
+      expect(key('drafts_open_approve').hitTestable(), findsOneWidget);
+      expect(rig.toasts.cornerInset.value.dy, greaterThan(bar.height));
+    }
+    rig.model.open(null);
+    await rig.settle(tester);
+    expect(rig.toasts.cornerInset.value, Offset.zero);
+  });
+
   testWidgets('a picked place is learned unless Next time is unticked', (
     tester,
   ) async {
@@ -1565,7 +1636,7 @@ void main() {
       await press(tester, LogicalKeyboardKey.enter);
       expect(key('drafts_another'), findsOneWidget);
       Focus.of(
-        tester.element(find.text('Another client or task…')),
+        tester.element(find.text('Choose a client or task…')),
       ).requestFocus();
       await tester.pump();
       expect(focused(tester, 11), isFalse);
@@ -1596,7 +1667,7 @@ void main() {
       await press(tester, LogicalKeyboardKey.enter);
       await rig.settle(tester);
       expect(rig.model.rows, isEmpty);
-      expect(rig.model.receipt!.outcome.approved, hasLength(1));
+      expect(rig.model.receipts.last.outcome.approved, hasLength(1));
     });
 
     testWidgets('N on a draft that is being dealt with says nothing', (
@@ -1737,7 +1808,7 @@ void main() {
       await rig.settle(tester);
       expect(rig.logs, isEmpty);
       expect(rig.model.rows, hasLength(3));
-      expect(rig.model.receipt, isNull);
+      expect(rig.model.receipts, isEmpty);
     });
 
     testWidgets('a box ticked takes the keys', (tester) async {
@@ -1838,12 +1909,21 @@ void main() {
       expect(rig.model.rows, isEmpty);
     });
 
-    testWidgets('the keys are shown where there is a keyboard', (tester) async {
+    testWidgets('a button says its key on hover, where there is a keyboard', (
+      tester,
+    ) async {
       debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
       try {
         await three(tester);
-        expect(key('drafts_keys'), findsOneWidget);
-        expect(find.text('Space'), findsOneWidget);
+        expect(find.byType(KeyCap), findsNothing);
+        final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+        await mouse.addPointer();
+        await mouse.moveTo(tester.getCenter(find.text('Not work').first));
+        await tester.pump(InTooltip.hintDelay);
+        await tester.pump(const Duration(milliseconds: 300));
+        expect(find.widgetWithText(KeyCap, 'N'), findsOneWidget);
+        await mouse.removePointer();
+        await tester.pump(const Duration(seconds: 1));
       } finally {
         debugDefaultTargetPlatformOverride = null;
       }
@@ -1919,7 +1999,7 @@ void main() {
     );
     await tester.tap(find.text('Assign…'));
     await rig.settle(tester);
-    expect(find.text('Approve 1 · 1h'), findsOneWidget);
+    expect(find.text('Approve 1 ready · 1h'), findsOneWidget);
   });
 
   testWidgets('a client that is not among the active ones is still named', (
@@ -1943,7 +2023,7 @@ void main() {
     expect(
       tip.richMessage!.toPlainText(),
       '1h → Homepage redesign · Acme Corp\n'
-      'Check, Unassigned and Away are left for you.',
+      'Drafts that need your answer and your time away are left for you.',
     );
   });
 
@@ -2003,7 +2083,10 @@ void main() {
     });
     await rig.pump(tester, const []);
     expect(
-      find.text('Nothing to draft yet. Drafts appear here as you work.'),
+      find.text(
+        'Drafts appear here as you work. Come back at the end of the day to '
+        'approve them.',
+      ),
       findsOneWidget,
     );
     await tester.runAsync(() => rig.fx.controls.setTracking(false));
@@ -2046,25 +2129,36 @@ void main() {
 
   testWidgets('where the drafts leave no room for the Time check panel, its '
       'banner stands above them', (tester) async {
-    Future<void> at(double height) => tester.pumpWidget(
-      Directionality(
-        textDirection: TextDirection.ltr,
-        child: Align(
-          child: SizedBox(
-            height: height,
-            child: const DaySideColumn(
-              drafts: SizedBox(key: Key('d'), height: 40),
-              panel: SizedBox(key: Key('p'), height: 40),
-              banner: SizedBox(key: Key('b'), height: 40),
+    Future<void> at(double height, {bool open = false, bool waiting = false}) =>
+        tester.pumpWidget(
+          Directionality(
+            textDirection: TextDirection.ltr,
+            child: Align(
+              child: SizedBox(
+                height: height,
+                child: DaySideColumn(
+                  draftOpen: open,
+                  draftsWaiting: waiting,
+                  drafts: const SizedBox(key: Key('d'), height: 40),
+                  panel: const SizedBox(key: Key('p'), height: 40),
+                  banner: const SizedBox(key: Key('b'), height: 40),
+                ),
+              ),
             ),
           ),
-        ),
-      ),
-    );
+        );
     await at(500);
     expect((key('b').evaluate().length, key('p').evaluate().length), (1, 0));
     await at(590);
     expect((key('b').evaluate().length, key('p').evaluate().length), (0, 1));
     expect(key('d'), findsOneWidget);
+    await at(590, waiting: true);
+    expect((key('b').evaluate().length, key('p').evaluate().length), (1, 0));
+    await tester.binding.setSurfaceSize(const Size(800, 1000));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await at(900, waiting: true);
+    expect((key('b').evaluate().length, key('p').evaluate().length), (0, 1));
+    await at(900, open: true, waiting: true);
+    expect((key('b').evaluate().length, key('p').evaluate().length), (1, 0));
   });
 }

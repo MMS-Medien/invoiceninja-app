@@ -74,7 +74,12 @@ void main() {
     // own setting.
     const macOnly = {
       'auto_timesheets_open_system_settings',
+      'auto_timesheets_titles_ask',
+      'auto_timesheets_titles_waiting',
       'auto_timesheets_titles_blocked_help',
+      // The calendar is read on a Mac alone.
+      'auto_timesheets_meetings_ask',
+      'auto_timesheets_meetings_denied',
     };
     final files = [
       ...Directory(

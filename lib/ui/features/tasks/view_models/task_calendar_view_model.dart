@@ -47,6 +47,7 @@ class TaskCalendarViewModel extends ChangeNotifier with TaskFiltersMixin {
     required this.companyId,
     int firstDayOfWeek = 0,
     Date? focusMonth,
+    Date? focusDay,
     DateTime Function() now = DateTime.now,
     this.useActivityDates = false,
   }) : _firstDayOfWeek = firstDayOfWeek,
@@ -54,6 +55,11 @@ class TaskCalendarViewModel extends ChangeNotifier with TaskFiltersMixin {
        _month = focusMonth == null
            ? _firstOfMonthAt(now())
            : Date(focusMonth.year, focusMonth.month, 1) {
+    // Back from a task opened here: its month, and its week should Week show.
+    if (focusDay != null) {
+      _month = Date(focusDay.year, focusDay.month, 1);
+      _weekStart = startOfWeek(focusDay, _firstDayOfWeek);
+    }
     _sub = repo.watchAllActive(companyId: companyId).listen(_onTasks);
     unawaited(ensureMonthLoaded());
   }
@@ -96,6 +102,18 @@ class TaskCalendarViewModel extends ChangeNotifier with TaskFiltersMixin {
   final Map<String, Future<void>> _inFlightWindows = <String, Future<void>>{};
 
   Date get month => _month;
+
+  /// Where to come back to ([focusDay]), null for today's own month or week.
+  Date? get dayToKeep {
+    final today = _today();
+    if (_week) {
+      return weekStart == startOfWeek(today, _firstDayOfWeek)
+          ? null
+          : weekStart;
+    }
+    return _month == Date(today.year, today.month, 1) ? null : _month;
+  }
+
   int get firstDayOfWeek => _firstDayOfWeek;
 
   /// Whether the Drift watch has emitted at least once.
@@ -419,6 +437,7 @@ class TaskCalendarViewModel extends ChangeNotifier with TaskFiltersMixin {
   void _setMonth(Date next) {
     if (next == _month) return;
     _month = next;
+    _weekStart = null;
     if (!_disposed) notifyListeners();
     unawaited(ensureMonthLoaded());
   }

@@ -11,11 +11,13 @@ import 'package:admin/ui/features/tasks/meetings/meetings_views.dart';
 
 /// Meetings as one of the things a day is drafted from: the switch is Show
 /// meetings to log itself (docs/device-meetings.md), so there is one to turn
-/// off. [builder] gets it; nothing shows where there is no calendar to read.
+/// off. [builder] gets it and a line saying where it stands; nothing shows
+/// where there is no calendar to read.
 class MeetingsSource extends StatefulWidget {
   const MeetingsSource({required this.builder, super.key});
 
-  final Widget Function(BuildContext context, Widget control) builder;
+  final Widget Function(BuildContext context, Widget control, String help)
+  builder;
 
   @override
   State<MeetingsSource> createState() => _MeetingsSourceState();
@@ -55,6 +57,7 @@ class _MeetingsSourceState extends State<MeetingsSource> {
             access == DeviceCalendarAccess.restricted) {
           return const SizedBox.shrink();
         }
+        final on = model.shown && access == DeviceCalendarAccess.granted;
         return widget.builder(
           context,
           access == DeviceCalendarAccess.denied
@@ -70,11 +73,16 @@ class _MeetingsSourceState extends State<MeetingsSource> {
                   label: context.tr('auto_timesheets_note_meetings'),
                   child: Switch(
                     key: const Key('auto_timesheets_meetings_switch'),
-                    value:
-                        model.shown && access == DeviceCalendarAccess.granted,
+                    value: on,
                     onChanged: (on) => unawaited(_set(model, on)),
                   ),
                 ),
+          context.tr(switch (access) {
+            DeviceCalendarAccess.denied => 'auto_timesheets_meetings_denied',
+            _ when on => 'auto_timesheets_meetings_on',
+            DeviceCalendarAccess.notAsked => 'auto_timesheets_meetings_ask',
+            _ => 'auto_timesheets_meetings_off',
+          }),
         );
       },
     );
