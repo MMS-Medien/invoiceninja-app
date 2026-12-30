@@ -147,14 +147,19 @@ class _Row extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 6),
       child: Container(
         constraints: BoxConstraints(minHeight: minHeight),
-        padding: const EdgeInsetsDirectional.only(start: 12, end: 4),
+        // The dot and the label stand in the columns of the icons and labels
+        // of the rows below (`SidebarNavItem`: 10, an 18 icon, 10, size 13).
+        padding: const EdgeInsetsDirectional.only(start: 10, end: 2),
         decoration: BoxDecoration(
           border: Border.all(color: t.border),
           borderRadius: BorderRadius.circular(InRadii.r2),
         ),
         child: Row(
           children: [
-            Semantics(label: label, child: mark),
+            Semantics(
+              label: label,
+              child: SizedBox(width: 18, child: Center(child: mark)),
+            ),
             const SizedBox(width: 10),
             Expanded(
               child: Column(
@@ -165,7 +170,11 @@ class _Row extends StatelessWidget {
                     label,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: text.bodyMedium?.copyWith(color: t.ink),
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
+                      color: t.ink,
+                    ),
                   ),
                   if (detail != null)
                     Text(
@@ -183,7 +192,12 @@ class _Row extends StatelessWidget {
               builder: (open) => TextButton.icon(
                 style: TextButton.styleFrom(
                   minimumSize: Size(0, touch ? InSizes.sidebarTouchTarget : 32),
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
                   foregroundColor: t.accentInk,
+                  textStyle: text.labelLarge?.copyWith(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
                 onPressed: open,
                 icon: Icon(_paused ? Icons.play_arrow : Icons.pause, size: 16),
