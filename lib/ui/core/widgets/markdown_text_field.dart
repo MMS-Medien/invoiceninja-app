@@ -15,6 +15,7 @@ import 'package:admin/app/user_activity_notification.dart';
 import 'package:admin/domain/email_template_variables.dart';
 import 'package:admin/l10n/localization.dart';
 import 'package:admin/ui/core/utils/text_input_focus.dart';
+import 'package:admin/ui/core/widgets/editor_scroll_controller.dart';
 import 'package:admin/ui/core/widgets/back_dismissible_menu_anchor.dart';
 import 'package:admin/ui/core/widgets/field_action_button.dart';
 import 'package:admin/ui/core/widgets/html_inline_svg.dart';
@@ -2496,6 +2497,14 @@ class _EditorHost extends StatefulWidget {
 }
 
 class _EditorHostState extends State<_EditorHost> {
+  final _scroll = EditorScrollController();
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
   /// Set by `onTapDown`, read by `onTap`. **State, not a `build` local**: a
   /// `TapGestureRecognizer` reports `onTapDown` at `kPressTimeout` (100 ms)
   /// and `onTap` at pointer-up, so all but the briefest taps span a frame
@@ -2544,7 +2553,11 @@ class _EditorHostState extends State<_EditorHost> {
     // form scrolled only from its labels and gaps. Non-primary takes the
     // platform physics, which bid for a drag only when the content overflows.
     Widget host = expand
-        ? CustomScrollView(primary: false, slivers: [content])
+        ? CustomScrollView(
+            controller: _scroll,
+            primary: false,
+            slivers: [content],
+          )
         : ConstrainedBox(
             // [height] is the floor, not the size: the field grows with its
             // content and only starts scrolling internally past [maxHeight].
@@ -2562,6 +2575,7 @@ class _EditorHostState extends State<_EditorHost> {
             // hands us a single `SliverToBoxAdapter` that lays the whole
             // document out either way, so no lazy build is being defeated.
             child: CustomScrollView(
+              controller: _scroll,
               primary: false,
               shrinkWrap: true,
               slivers: [content],

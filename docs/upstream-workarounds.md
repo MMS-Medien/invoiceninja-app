@@ -491,6 +491,16 @@ When an upstream fix ships: follow the revert, verify, then **delete the entry**
 - Revert: move the `ToolbarItemGroup(placement: .bottomBar)` back into `RunningPage` / `JustStoppedPage` (drop `ownBar`), then shoot `still` and `stopped` at 41 mm (`docs/watch-apps.md` § Every screen is rendered from the real views).
 - Recheck trigger: each watchOS major.
 
+## 38. super_editor: a mouse drag scrolls within 100 px of an edge, with no setting
+
+- Issue / waiting on: a gutter parameter on `SuperEditor` / `SuperReader` (their `AutoScrollController` takes one, but they build it themselves). Not reported upstream yet. • Found: 2026-12-30 (beta feedback)
+- Symptom: selecting text with the mouse in a notes field that is scrolled down pulls the text up from under the pointer; the two 100 px bands cover a 200 px field.
+- Files:
+  - `lib/ui/core/widgets/editor_scroll_controller.dart`: **MUST-REVERT**, with its use in `_EditorHost` (`markdown_text_field.dart`). It re-scales the steps the package's ticker makes through `jumpTo`.
+  - `test/ui/core/widgets/editor_drag_scroll_test.dart`: **KEEP**: it states the behaviour, whoever provides it.
+- Revert: pass a 20 px gutter to the editor and the reader, and drop the controller.
+- Recheck trigger: any super_editor bump. A changed default gutter or speed also breaks the constants there, and the test fails.
+
 ## Considered but NOT tracked (permanent adaptations — do not revert)
 
 These look workaround-shaped but are correct-forever (or inherent), not "waiting on an upstream fix". Listed so they aren't re-litigated:

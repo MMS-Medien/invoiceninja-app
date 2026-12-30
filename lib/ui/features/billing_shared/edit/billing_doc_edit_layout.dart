@@ -15,6 +15,8 @@ import 'package:admin/data/models/domain/company.dart';
 import 'package:admin/data/models/domain/credit.dart';
 import 'package:admin/data/models/domain/invoice.dart';
 import 'package:admin/data/models/value/date.dart';
+import 'package:admin/data/prefs/device_pref_keys.dart';
+import 'package:admin/data/prefs/device_prefs_store.dart';
 import 'package:admin/l10n/localization.dart';
 import 'package:admin/app/shortcut_hint_controller.dart';
 import 'package:admin/domain/billing/service_dates.dart';
@@ -28,6 +30,7 @@ import 'package:admin/ui/core/widgets/field_action_button.dart';
 import 'package:admin/ui/core/widgets/field_label.dart';
 import 'package:admin/ui/core/widgets/focus_owner_keeper.dart';
 import 'package:admin/ui/core/widgets/form_save_scope.dart';
+import 'package:admin/ui/core/widgets/pane_resize_handle.dart';
 import 'package:admin/ui/core/widgets/in_date_field.dart';
 import 'package:admin/ui/core/widgets/party_money_cell.dart';
 import 'package:admin/ui/core/widgets/shortcut_hint_scope.dart';
@@ -1876,6 +1879,27 @@ class _NotesTabsCardDesktopState<T extends BillingDocFields>
     (widget.vm.formUiState[_kNotesTabKey] as int?) ?? 0,
   );
 
+  late final DevicePrefsStore _prefs = context.read<Services>().devicePrefs;
+
+  /// The height the user dragged the pane to; null for the usual one. One
+  /// height for every sub-tab and all five documents.
+  late double? _height = _prefs.read(DevicePrefKeys.billingNotesHeight);
+
+  void _resize(double height) => setState(
+    () => _height = BillingDocEditDesktopShell.clampNotesPane(context, height),
+  );
+
+  void _saveHeight() {
+    final height = _height;
+    if (height == null) return;
+    unawaited(_prefs.write(DevicePrefKeys.billingNotesHeight, height));
+  }
+
+  void _resetHeight() {
+    setState(() => _height = null);
+    unawaited(_prefs.write(DevicePrefKeys.billingNotesHeight, null));
+  }
+
   /// The sub-tab, kept across the reload a stay-in-editor Save makes
   /// (docs/after-saving.md).
   static const _kNotesTabKey = 'billing_doc_edit.notes_tab';
@@ -1918,6 +1942,11 @@ class _NotesTabsCardDesktopState<T extends BillingDocFields>
     final vm = widget.vm;
     final type = widget.type;
     final tokens = context.inTheme;
+    // Clamped here too: the window may be smaller than when it was dragged.
+    final stored = _height;
+    final height = stored == null
+        ? BillingDocEditDesktopShell.notesPaneHeight(context)
+        : BillingDocEditDesktopShell.clampNotesPane(context, stored);
     return FormSection(
       title: null,
       spacing: 0,
@@ -1942,7 +1971,7 @@ class _NotesTabsCardDesktopState<T extends BillingDocFields>
         ),
         Divider(height: 1, color: tokens.border),
         SizedBox(
-          height: BillingDocEditDesktopShell.notesPaneHeight(context),
+          height: height,
           // Widget-order (not geometry) Tab traversal across the notes
           // sub-tabs: TabBarView leaves non-current pages built-but-unlaid,
           // and reading-order traversal would call `FocusNode.rect` on the
@@ -2011,6 +2040,12 @@ class _NotesTabsCardDesktopState<T extends BillingDocFields>
               ],
             ),
           ),
+        ),
+        PaneResizeHandle(
+          height: height,
+          onChanged: _resize,
+          onDone: _saveHeight,
+          onReset: _resetHeight,
         ),
       ],
     );

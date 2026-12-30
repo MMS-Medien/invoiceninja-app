@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -67,6 +69,16 @@ class BillingDocEditDesktopShell extends StatelessWidget {
     final h = MediaQuery.sizeOf(context).height;
     return (h * 0.22).clamp(180.0, 260.0);
   }
+
+  /// Keeps a height the user dragged the notes card to within reason: room for
+  /// a few lines under the toolbar, and never so tall that its own handle
+  /// can't be on screen with it.
+  static double clampNotesPane(BuildContext context, double height) {
+    final h = MediaQuery.sizeOf(context).height;
+    return height.clamp(_kMinNotesPane, math.max(_kMinNotesPane, h * 0.7));
+  }
+
+  static const double _kMinNotesPane = 140;
 
   /// Height of the full-width PDF preview pane at the bottom of the
   /// desktop edit page. Large like the reference apps but not a literal

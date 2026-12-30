@@ -540,6 +540,14 @@ abstract final class DevicePrefKeys {
     PrefScope.account,
   );
 
+  /// How tall the user dragged the Terms / notes card of a billing document's
+  /// wide edit screen. No row is the usual height.
+  static const billingNotesHeight = PrefKey<double>(
+    'billing_notes_height',
+    PrefCodec.decimal,
+    PrefScope.device,
+  );
+
   /// The consent text version this user agreed to on this install. Apple
   /// builds ask on each install as well as recording consent on the server,
   /// until legal says the server record is enough (docs/ai-assistant.md
@@ -1219,6 +1227,7 @@ abstract final class DevicePrefKeys {
     moneyBriefMessages,
     moneyBriefOfferHidden,
     assistantSetUpHidden,
+    billingNotesHeight,
   ];
 
   /// The account preferences a sign-out keeps aside for the SAME user's

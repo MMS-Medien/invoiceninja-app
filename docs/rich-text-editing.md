@@ -16,7 +16,7 @@ Companion to CLAUDE.md § Rich text editing. `MarkdownTextField` is the shared W
 
 ## `height` is a floor, not a size
 
-**`height` is a floor, not a size.** The field grows with its content up to `maxHeight` (half the viewport, capped 480) and only then scrolls internally; a contradiction resolves in favour of the floor (asserted). `expand: true` opts out — the parent bounds it, which is what the desktop notes pane does.
+**`height` is a floor, not a size.** The field grows with its content up to `maxHeight` (half the viewport, capped 480) and only then scrolls internally; a contradiction resolves in favour of the floor (asserted). `expand: true` opts out — the parent bounds it, which is what the desktop notes pane does. That pane's height is the user's: `PaneResizeHandle` under it, kept in `DevicePrefKeys.billingNotesHeight` and shared by the five documents.
 
 ## No new editor instances
 
@@ -33,6 +33,12 @@ Companion to CLAUDE.md § Rich text editing. `MarkdownTextField` is the shared W
 ## The editor's own scroll host is `primary: false`, or the form cannot be dragged
 
 **The editor's own scroll host is `primary: false`, or the form around it cannot be dragged.** A vertical `ScrollView` built with no `controller` and no `primary` counts as primary, and a primary one defaults to `AlwaysScrollableScrollPhysics` (Flutter `scroll_view.dart`, the `physics` initializer). `_EditorHost`'s nested `CustomScrollView` hit that default, so every field claimed every vertical drag that started on it, overflowing or not, and with nothing to scroll the drag went nowhere. On the phone's invoice Notes tab four 200 px boxes left only the labels and gaps to scroll the page by. The tester reported it as the touch screen lacking "broad sensitivity across the area". `primary: false` takes the platform physics, which bid for a drag only when the content overflows, so a short field hands it to the enclosing list and a long one still scrolls itself (#107). super_editor is not involved: its Android touch interactor accepts a pan only over the caret or after a long press. Pinned by `markdown_text_field_test.dart` › *a drag on a field whose content fits scrolls the form around it*, for both the reader and the live editor.
+
+## Dragging a selection scrolls only at the field's edge
+
+**A mouse drag scrolls the field only within 20 px of its edge, or past it (`EditorScrollController`).** super_editor's `AutoScrollController` scrolls on every frame while the drag's pointer is within 100 px of the viewport's top or bottom, checks the top first, and is built inside `SuperEditor` / `SuperReader` with no parameter for it. The Terms card's viewport is around 200 px, so the two bands met: any drag that began while the text was scrolled down pulled it up from under the pointer, and the selection swallowed lines the user never touched. At the very top there is nothing to scroll up to, which is why it "worked" only there (beta feedback, 2026-12-30). A sideways drag from offset 300 ended at 0, 239 or 626, depending on where it began.
+
+The controller handed to `_EditorHost`'s `CustomScrollView` makes a position whose `jumpTo` re-scales the package's steps. A step is proportional to the pointer's depth in the band, so the step alone says where the pointer is. It touches only jumps made in the `transientCallbacks` phase, which is the package's ticker: the scrollbar jumps from a pointer event, and `animateTo` never goes through `jumpTo`. Pinned by `editor_drag_scroll_test.dart`. Two traps when testing it: let the editor's mount, caret and reveal frames pass before scrolling, and let a reveal finish before the next press, because a scroll view ignores the pointer while it animates.
 
 ## The editor reveals its caret in the enclosing form itself
 

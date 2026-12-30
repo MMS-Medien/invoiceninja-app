@@ -345,6 +345,10 @@ final Map<PrefKey<Object>, _Probe> _probes = {
     (s) => s.devicePrefs.write(DevicePrefKeys.assistantSetUpHidden, true),
     (s) => s.devicePrefs.read(DevicePrefKeys.assistantSetUpHidden) == null,
   ),
+  DevicePrefKeys.billingNotesHeight: _Probe(
+    (s) => s.devicePrefs.write(DevicePrefKeys.billingNotesHeight, 420.0),
+    (s) => s.devicePrefs.read(DevicePrefKeys.billingNotesHeight) == null,
+  ),
   // An Apple install's own consent is the user's: the next person is asked.
   DevicePrefKeys.assistantInstallConsent: _Probe(
     (s) => s.devicePrefs.write(DevicePrefKeys.assistantInstallConsent, '1'),
