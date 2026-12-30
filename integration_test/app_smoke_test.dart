@@ -564,7 +564,14 @@ void main() {
     await _pumpUntilFound(tester, input('login_password'));
     await tester.enterText(input('login_password'), 'hunter2');
     await tester.tap(find.byKey(const ValueKey('login_submit')));
-    await _pumpUntilFound(tester, find.byType(DashboardScreen));
+    // This page counts as the hosted service, so the login first gives
+    // Cloudflare's check 20 seconds, or two minutes more if it asks something,
+    // and then goes without it (`TurnstileTokens.take`).
+    await _pumpUntilFound(
+      tester,
+      find.byType(DashboardScreen),
+      timeout: const Duration(seconds: 160),
+    );
 
     expect(find.byType(DashboardScreen), findsOneWidget);
   });
