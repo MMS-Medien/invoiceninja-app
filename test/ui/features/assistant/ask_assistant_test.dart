@@ -76,6 +76,8 @@ class _Assistant extends ChangeNotifier implements AssistantController {
   @override
   bool isOnline = true;
   @override
+  bool get showsSetUpRow => false;
+  @override
   dynamic noSuchMethod(Invocation i) =>
       throw UnimplementedError('${i.memberName}');
 }
