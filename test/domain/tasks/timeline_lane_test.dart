@@ -347,6 +347,39 @@ void main() {
     });
   });
 
+  group('editLaneEntry', () {
+    final nine = entry(at(9), at(10));
+    final t = task('t', [nine, entry(at(11), at(12))], due: day);
+
+    test('replaces the entry, and says when the server would refuse it', () {
+      final edit = editLaneEntry(
+        t,
+        nine,
+        nine.copyWith(stop: at(10, 30).toLocal(), description: 'Note'),
+        now: now,
+      )!;
+      expect(edit.problem, isNull);
+      expect(edit.log.first.description, 'Note');
+      expect(edit.log.first.stop, at(10, 30));
+      final over = editLaneEntry(
+        t,
+        nine,
+        nine.copyWith(stop: at(11, 30)),
+        now: now,
+      )!;
+      expect(over.problem!.kind, TimeLogProblemKind.overlap);
+    });
+
+    test('is no edit without a length, for an entry that is gone, or a timer '
+        'started in the future', () {
+      LaneEdit? to(TimeEntry was, TimeEntry next) =>
+          editLaneEntry(t, was, next, now: now);
+      expect(to(nine, nine.copyWith(stop: at(9))), isNull);
+      expect(to(entry(at(7), at(8)), nine), isNull);
+      expect(to(nine, entry(at(15), null)), isNull);
+    });
+  });
+
   test('snapMinute rounds to the nearest quarter, or not at all', () {
     expect(snapMinute(7), 0);
     expect(snapMinute(8), 15);

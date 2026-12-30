@@ -327,6 +327,26 @@ LaneEdit _replace(
   );
 }
 
+/// [was] of [task]'s log become [next] (the Edit entry form). Null when the
+/// log no longer holds [was], or [next] has no length or a timer that starts
+/// in the future.
+LaneEdit? editLaneEntry(
+  Task task,
+  TimeEntry was,
+  TimeEntry next, {
+  required DateTime now,
+}) {
+  final log = laneLog(task);
+  final index = log.indexOf(was);
+  final start = next.start;
+  if (index < 0 || start == null) return null;
+  if (!start.isBefore(next.stop ?? now)) return null;
+  // In UTC as the log is read back: a local time of the same instant is not
+  // equal to it, and Undo would take the entry for one changed elsewhere.
+  final entry = next.copyWith(start: start.toUtc(), stop: next.stop?.toUtc());
+  return _replace(task, log, index, entry, now);
+}
+
 /// A new finished entry from wall-clock [startMinute] to [stopMinute] of
 /// [day] on [task]. Null when it has no length.
 LaneEdit? addLaneEntry(

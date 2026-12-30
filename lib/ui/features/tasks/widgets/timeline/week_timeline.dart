@@ -25,6 +25,7 @@ import 'package:admin/ui/features/tasks/view_models/task_calendar_view_model.dar
 import 'package:admin/ui/features/tasks/widgets/calendar/calendar_event_chip.dart';
 import 'package:admin/ui/features/tasks/widgets/calendar/convert_event_to_task_sheet.dart';
 import 'package:admin/ui/features/tasks/widgets/task_actions.dart';
+import 'package:admin/ui/features/tasks/widgets/timeline/edit_entry_form.dart';
 import 'package:admin/ui/features/tasks/widgets/timeline/new_entry_form.dart';
 import 'package:admin/ui/features/tasks/widgets/timeline/timeline_edits.dart';
 import 'package:admin/ui/features/tasks/time_check/time_check_views.dart'
@@ -198,6 +199,13 @@ class WeekTimeline extends StatelessWidget {
         onCommit: (block, edit, change) =>
             edits.commit(context, block, edit, change),
         onOpen: (task) => context.go('/tasks/${task.id}/edit'),
+        onEdit: (block, anchor) => showEditEntryForm(
+          context,
+          companyId: companyId,
+          block: block,
+          anchor: anchor,
+          edits: edits,
+        ),
         onUndo: () => unawaited(edits.undoLast(context)),
         suggestions: suggestions,
         meetingMatch: meetingMatch,

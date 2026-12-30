@@ -54,6 +54,7 @@ void main() {
     List<Task> tasks, {
     TextDirection direction = TextDirection.ltr,
     List<Date> days = const [day],
+    Future<void> Function(LaneBlock block, Rect anchor)? onEdit,
   }) async {
     commits = [];
     creates = [];
@@ -85,6 +86,7 @@ void main() {
                 onCommit: (block, edit, change) async =>
                     commits.add((block: block, edit: edit, change: change)),
                 onOpen: (t) => opened.add(t.id),
+                onEdit: onEdit,
                 onChoose: (b) => chosen.add(b.task.id),
                 isChosen: (b) => chosen.contains(b.task.id),
                 splitRequest: splitRequest,
@@ -367,5 +369,30 @@ void main() {
       (at(9), at(10, 30)),
       (at(10, 30), at(11)),
     ]);
+  });
+
+  testWidgets('a click or Enter edits the entry beside its block, and opens '
+      'the task where it can\'t be changed', (tester) async {
+    final edited = <(String, Rect)>[];
+    await pumpLane(tester, [
+      task('Design', [TimeEntry(start: at(11), stop: at(12))]),
+      task('Billed', [TimeEntry(start: at(9), stop: at(10))], invoiceId: 'i'),
+    ], onEdit: (b, anchor) async => edited.add((b.task.id, anchor)));
+    await tester.tap(find.text('Design'), kind: PointerDeviceKind.mouse);
+    await tester.pump();
+    expect(edited.single.$1, 'Design');
+    final block = tester.getRect(
+      find.byKey(const ValueKey('lane-2026-03-17-Design#0')),
+    );
+    expect(edited.single.$2, block);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pump();
+    expect(edited, hasLength(2));
+    expect(edited.last.$2.top, closeTo(block.top, 2));
+    expect(opened, isEmpty);
+    await tester.tap(find.text('Billed'), kind: PointerDeviceKind.mouse);
+    await tester.pump();
+    expect(opened, ['Billed']);
+    expect(edited, hasLength(2));
   });
 }

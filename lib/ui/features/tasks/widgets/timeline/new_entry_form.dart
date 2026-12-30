@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -15,7 +14,6 @@ import 'package:admin/domain/tasks/quick_log.dart';
 import 'package:admin/domain/tasks/task_day.dart';
 import 'package:admin/domain/tasks/timeline_lane.dart';
 import 'package:admin/l10n/localization.dart';
-import 'package:admin/ui/core/fold_geometry.dart';
 import 'package:admin/ui/core/widgets/entity_picker_field.dart';
 import 'package:admin/ui/core/widgets/field_label.dart';
 import 'package:admin/ui/core/widgets/form_save_scope.dart';
@@ -27,10 +25,10 @@ import 'package:admin/ui/features/tasks/view_models/task_edit_view_model.dart'
 import 'package:admin/ui/features/tasks/widgets/quick_log_time_sheet.dart'
     show quickLogTaskLabel;
 import 'package:admin/ui/features/tasks/widgets/time_log_problem_message.dart';
+import 'package:admin/ui/features/tasks/widgets/timeline/lane_popover.dart';
 import 'package:admin/ui/features/tasks/widgets/timeline/timeline_edits.dart';
 import 'package:admin/ui/features/tasks/widgets/timeline/timeline_lane.dart';
 import 'package:admin/utils/formatting.dart';
-import 'package:admin/utils/notes_html.dart';
 
 /// The task a drawn block most likely belongs to: the one with the latest
 /// entry already started, among [candidates] (docs/timeline-lane.md § New
@@ -73,58 +71,7 @@ Future<void> showNewEntryForm(
     military: military,
     hostContext: context,
   );
-  final size = MediaQuery.sizeOf(context);
-  if (size.width < 600) {
-    return showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      showDragHandle: true,
-      builder: (ctx) => Padding(
-        padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(ctx).bottom),
-        child: body,
-      ),
-    );
-  }
-  const width = 400.0;
-  return showGeneralDialog<void>(
-    context: context,
-    anchorPoint: foldAnchorPoint(context),
-    barrierDismissible: true,
-    barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
-    barrierColor: Colors.transparent,
-    pageBuilder: (ctx, _, _) {
-      // Beside the block, in the room the lane leaves on its right; on its
-      // left when there is none.
-      final screen = MediaQuery.sizeOf(ctx);
-      var left = anchor.right + 12;
-      if (left + width > screen.width - 12) {
-        left = math.max(12.0, anchor.left - width - 12);
-      }
-      final top = anchor.top
-          .clamp(12.0, math.max(12.0, screen.height - 520))
-          .toDouble();
-      return Stack(
-        children: [
-          // rtl: physical — placed in global coordinates beside the block.
-          Positioned(
-            left: left,
-            top: top,
-            width: width,
-            child: Material(
-              elevation: 8,
-              color: ctx.inTheme.surface,
-              borderRadius: BorderRadius.circular(InRadii.r3),
-              child: ConstrainedBox(
-                constraints: BoxConstraints(maxHeight: screen.height - 24),
-                child: body,
-              ),
-            ),
-          ),
-        ],
-      );
-    },
-  );
+  return showBesideBlock(context, anchor: anchor, body: body);
 }
 
 class _NewEntryForm extends StatefulWidget {
@@ -258,7 +205,7 @@ class _NewEntryFormState extends State<_NewEntryForm> {
     final description = _description.text.trim();
     if (_isNew) {
       final draft = emptyTask().copyWith(
-        description: htmlFromPlainText(description),
+        description: description.trim(),
         statusId: _statusId,
         timeLog: [
           TimeEntry(

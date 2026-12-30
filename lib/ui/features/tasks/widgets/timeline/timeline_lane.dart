@@ -151,6 +151,7 @@ class TimelineLane extends StatefulWidget {
     required this.canEdit,
     required this.onCommit,
     required this.onOpen,
+    this.onEdit,
     this.onCreate,
     this.onUndo,
     this.isChosen,
@@ -198,8 +199,12 @@ class TimelineLane extends StatefulWidget {
   final bool Function(Task task) canEdit;
   final LaneCommit onCommit;
 
-  /// Opens the task's editor (a click, Enter, Edit).
+  /// Opens the task's editor: what a click, Enter or Edit does on a block the
+  /// user can't change, and on every block without [onEdit].
   final void Function(Task task) onOpen;
+
+  /// Edits a block's entry in place, beside [anchor] (global).
+  final Future<void> Function(LaneBlock block, Rect anchor)? onEdit;
 
   /// Null where the user may not log time: no drawing new blocks.
   final LaneCreate? onCreate;
@@ -312,6 +317,9 @@ class TimelineLaneState extends State<TimelineLane> {
   /// The block a touch selected, by [LaneBlock.key]: its handles and the
   /// action bar show.
   String? _selected;
+
+  /// The block whose entry the Edit entry form is open on, outlined meanwhile.
+  String? _editing;
 
   /// The split line across a block: its task and entry (by value, so a sync
   /// that moves the log's indices can't move it onto another entry), its day,
@@ -521,6 +529,29 @@ class TimelineLaneState extends State<TimelineLane> {
   }
 
   bool _editable(LaneBlock b) => !b.locked && widget.canEdit(b.task);
+
+  /// A click, Enter or Edit on [b]: its entry's form beside it (at [anchor],
+  /// else where [day]'s column draws it), or the task where the user can't
+  /// change it.
+  Future<void> _open(LaneBlock b, {Date? day, Rect? anchor}) async {
+    final onEdit = widget.onEdit;
+    if (onEdit == null || !_editable(b)) {
+      widget.onOpen(b.task);
+      return;
+    }
+    if (_editing != null) return;
+    final on = day ?? _selectedDay(b);
+    setState(() => _editing = b.key);
+    try {
+      await onEdit(
+        b,
+        anchor ??
+            _globalRect(widget.days.indexOf(on), b.startMinute, b.endMinute),
+      );
+    } finally {
+      if (mounted) setState(() => _editing = null);
+    }
+  }
 
   // ---- drags -------------------------------------------------------------
 
@@ -824,7 +855,7 @@ class TimelineLaneState extends State<TimelineLane> {
     if (event is KeyRepeatEvent) return KeyEventResult.ignored;
     if (key == LogicalKeyboardKey.enter ||
         key == LogicalKeyboardKey.numpadEnter) {
-      widget.onOpen(b.task);
+      unawaited(_open(b, day: day));
       return KeyEventResult.handled;
     }
     if (key == LogicalKeyboardKey.delete ||
@@ -1292,7 +1323,9 @@ class TimelineLaneState extends State<TimelineLane> {
               lane: this,
               day: day,
               selected:
-                  _selected == b.key || (widget.isChosen?.call(b) ?? false),
+                  _selected == b.key ||
+                  _editing == b.key ||
+                  (widget.isChosen?.call(b) ?? false),
               editable: _editable(b),
               touch: _touch,
               compact: w < 260,
@@ -1561,7 +1594,7 @@ class TimelineLaneState extends State<TimelineLane> {
           ),
         ),
         TextButton.icon(
-          onPressed: () => widget.onOpen(selected.task),
+          onPressed: () => unawaited(_open(selected)),
           icon: const Icon(Icons.edit_outlined, size: 18),
           label: Text(context.tr('edit')),
         ),
@@ -1834,7 +1867,7 @@ class _OverflowChip extends StatelessWidget {
         'count': '${blocks.length}',
       }),
       padding: EdgeInsets.zero,
-      onSelected: (b) => lane.widget.onOpen(b.task),
+      onSelected: (b) => unawaited(lane._open(b)),
       itemBuilder: (_) => [
         for (final b in blocks)
           PopupMenuItem(
@@ -1907,6 +1940,20 @@ class _BlockViewState extends State<_BlockView> {
   LaneBlock get b => widget.block;
   TimelineLaneState get lane => widget.lane;
 
+  /// Opens the block's entry beside where it is drawn.
+  void _openHere() {
+    final box = context.findRenderObject();
+    unawaited(
+      lane._open(
+        b,
+        day: widget.day,
+        anchor: box is RenderBox && box.hasSize
+            ? box.localToGlobal(Offset.zero) & box.size
+            : null,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final tokens = context.inTheme;
@@ -1977,7 +2024,7 @@ class _BlockViewState extends State<_BlockView> {
           choose(b);
           return;
         }
-        lane.widget.onOpen(b.task);
+        _openHere();
       },
       onPanStart: canMove
           ? (d) {
@@ -2013,7 +2060,7 @@ class _BlockViewState extends State<_BlockView> {
       behavior: HitTestBehavior.opaque,
       onTap: () {
         if (widget.selected) {
-          lane.widget.onOpen(b.task);
+          _openHere();
         } else {
           lane.setState(() {
             lane._pending = null;
@@ -2057,7 +2104,7 @@ class _BlockViewState extends State<_BlockView> {
     return Semantics(
       button: true,
       label: label,
-      onTap: () => lane.widget.onOpen(b.task),
+      onTap: _openHere,
       customSemanticsActions: editable
           ? {
               if (canMove || b.isRunning)
@@ -2296,7 +2343,7 @@ class _BlockFace extends StatelessWidget {
               fontFeatures: const [FontFeature.tabularFigures()],
             ),
           );
-    final names = _ClientProject(task: b.task, style: subStyle);
+    final names = LaneClientProject(task: b.task, style: subStyle);
 
     final h = lane._y(minutes);
     final Widget content;
@@ -2477,8 +2524,9 @@ class _BlockFace extends StatelessWidget {
   }
 }
 
-class _ClientProject extends StatelessWidget {
-  const _ClientProject({required this.task, required this.style});
+/// A task's "client · project", as a block shows it.
+class LaneClientProject extends StatelessWidget {
+  const LaneClientProject({super.key, required this.task, required this.style});
 
   final Task task;
   final TextStyle style;

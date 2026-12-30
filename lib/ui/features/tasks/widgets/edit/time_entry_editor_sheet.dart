@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import 'package:admin/app/design_tokens.dart';
@@ -41,9 +43,14 @@ class TimeEntryEditorSheet extends StatefulWidget {
     this.formatter,
     this.keepsEnd = false,
     this.draft,
+    this.host,
   });
 
   final TimeEntry initial;
+
+  /// Set where the sheet saves the entry itself (the timeline's Edit entry)
+  /// instead of handing it back to a form.
+  final TimeEntryEditorHost? host;
 
   /// Whether the duration moves the start, not the end ([entrySpanFor]): an
   /// entry just added, until its start time is picked here.
@@ -160,6 +167,8 @@ class _TimeEntryEditorSheetState extends State<TimeEntryEditorSheet> {
   late TextEditingController _duration;
   late bool _billable;
   late bool _keepsEnd = widget.keepsEnd;
+  bool _busy = false;
+  String? _error;
 
   @override
   void initState() {
@@ -208,16 +217,18 @@ class _TimeEntryEditorSheetState extends State<TimeEntryEditorSheet> {
     final draft = widget.draft;
     if (draft == null) return;
     final e = _compose();
+    draft.edited = _isUnchanged(e) ? null : e;
+    draft.keepsEnd = _keepsEnd && !e.isRunning;
+  }
+
+  bool _isUnchanged(TimeEntry e) {
     final i = widget.initial;
     bool same(DateTime? a, DateTime? b) =>
         a == null ? b == null : (b != null && a.isAtSameMomentAs(b));
-    final unchanged =
-        e.description == i.description &&
+    return e.description == i.description &&
         e.billable == i.billable &&
         same(e.start, i.start ?? e.start) &&
         same(e.stop, i.stop ?? (i.isRunning ? null : e.stop));
-    draft.edited = unchanged ? null : e;
-    draft.keepsEnd = _keepsEnd && !e.isRunning;
   }
 
   void _cancel() {
@@ -341,7 +352,11 @@ class _TimeEntryEditorSheetState extends State<TimeEntryEditorSheet> {
 
   /// The date and time fields take what was typed when they lose the focus,
   /// which a tap on a phone's Done does not move: taken from them first.
-  Future<void> _commit() async {
+  ///
+  /// With a [TimeEntryEditorHost] it saves here and closes only once saved,
+  /// then runs [then].
+  Future<void> _commit({VoidCallback? then}) async {
+    if (_busy) return;
     final focus = FocusManager.instance.primaryFocus;
     if (focus != null && focus.context != null) {
       focus.unfocus();
@@ -349,7 +364,46 @@ class _TimeEntryEditorSheetState extends State<TimeEntryEditorSheet> {
       await Future<void>.delayed(Duration.zero);
       if (!mounted) return;
     }
-    Navigator.of(context).pop(_compose());
+    final host = widget.host;
+    final entry = _compose();
+    final navigator = Navigator.of(context);
+    if (host == null) {
+      navigator.pop(entry);
+      return;
+    }
+    if (!_isUnchanged(entry)) {
+      setState(() {
+        _busy = true;
+        _error = null;
+      });
+      String? error;
+      try {
+        error = await host.onSave(entry);
+      } catch (_) {
+        if (mounted) error = context.tr('timeline_not_saved');
+      }
+      if (!mounted) return;
+      if (error != null) {
+        setState(() {
+          _busy = false;
+          _error = error;
+        });
+        return;
+      }
+    }
+    navigator.pop();
+    then?.call();
+  }
+
+  Future<void> _remove() async {
+    if (_busy) return;
+    final host = widget.host;
+    if (host == null) {
+      Navigator.of(context).pop(TimeEntryEditorSheet.removeSentinel);
+      return;
+    }
+    Navigator.of(context).pop();
+    await host.onRemove();
   }
 
   @override
@@ -367,7 +421,57 @@ class _TimeEntryEditorSheetState extends State<TimeEntryEditorSheet> {
           },
         ),
       },
-      child: _body(context, tokens),
+      child: widget.host == null
+          ? _body(context, tokens)
+          // Closing it any way but Cancel saves first, and stays when that is
+          // refused. The scope keeps the focus in here, or Escape after a
+          // click beside the fields would be the route's own and save.
+          : PopScope(
+              canPop: false,
+              onPopInvokedWithResult: (didPop, _) {
+                if (!didPop) unawaited(_commit());
+              },
+              child: FocusScope(autofocus: true, child: _body(context, tokens)),
+            ),
+    );
+  }
+
+  Widget _title(BuildContext context, InTheme tokens) {
+    final host = widget.host;
+    final title = Semantics(
+      header: true,
+      headingLevel: 1,
+      child: Text(
+        host?.title ?? context.tr('time_entry'),
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
+        style: TextStyle(
+          fontSize: 16,
+          fontWeight: FontWeight.w600,
+          color: tokens.ink,
+        ),
+      ),
+    );
+    if (host == null) return title;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [title, host.subtitle],
+          ),
+        ),
+        const SizedBox(width: InSpacing.sm),
+        TextButton.icon(
+          key: const Key('time_entry_open_task'),
+          onPressed: _busy
+              ? null
+              : () => unawaited(_commit(then: host.onOpenTask)),
+          icon: const Icon(Icons.open_in_new, size: 16),
+          label: Text(context.tr('timer_open_task')),
+        ),
+      ],
     );
   }
 
@@ -382,14 +486,7 @@ class _TimeEntryEditorSheetState extends State<TimeEntryEditorSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
-              context.tr('time_entry'),
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
-                color: tokens.ink,
-              ),
-            ),
+            _title(context, tokens),
             SizedBox(height: InSpacing.lg(context)),
             // Typed date + time fields with picker fallback. Same shared
             // widgets the desktop time-log table uses — short forms like
@@ -449,6 +546,9 @@ class _TimeEntryEditorSheetState extends State<TimeEntryEditorSheet> {
                         ),
                       ),
                       onChanged: _onDurationChanged,
+                      onSubmitted: widget.host == null
+                          ? null
+                          : (_) => unawaited(_commit()),
                     ),
                   ),
                 ),
@@ -482,38 +582,55 @@ class _TimeEntryEditorSheetState extends State<TimeEntryEditorSheet> {
                 contentPadding: EdgeInsets.zero,
               ),
             ],
+            if (_error case final error?) ...[
+              const SizedBox(height: InSpacing.sm),
+              Semantics(
+                liveRegion: true,
+                child: Text(
+                  error,
+                  key: const Key('time_entry_error'),
+                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                ),
+              ),
+            ],
             SizedBox(height: InSpacing.lg(context)),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.end,
+            // Remove goes above the other two where a language's words don't
+            // fit one line of a phone.
+            Wrap(
+              alignment: WrapAlignment.end,
+              spacing: InSpacing.md(context),
+              runSpacing: InSpacing.sm,
               children: [
-                if (widget.allowRemove) ...[
+                if (widget.allowRemove)
                   OutlinedButton(
                     style: OutlinedButton.styleFrom(
                       minimumSize: const Size(64, 40),
                       foregroundColor: tokens.overdue,
                     ),
-                    onPressed: () => Navigator.of(
-                      context,
-                    ).pop(TimeEntryEditorSheet.removeSentinel),
+                    onPressed: _busy ? null : () => unawaited(_remove()),
                     child: Text(context.tr('remove')),
                   ),
-                  SizedBox(width: InSpacing.md(context)),
-                ],
-                OutlinedButton(
-                  style: OutlinedButton.styleFrom(
-                    minimumSize: const Size(64, 40),
-                  ),
-                  onPressed: _cancel,
-                  child: Text(context.tr('cancel')),
-                ),
-                SizedBox(width: InSpacing.md(context)),
-                PrimaryDialogAction(
-                  label: context.tr('done'),
-                  onPressed: _commit,
-                  // Multi-field editor — don't grab focus from the fields or
-                  // promise Enter-to-submit.
-                  autofocus: false,
-                  showEnterHint: false,
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    OutlinedButton(
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size(64, 40),
+                      ),
+                      onPressed: _busy ? null : _cancel,
+                      child: Text(context.tr('cancel')),
+                    ),
+                    SizedBox(width: InSpacing.md(context)),
+                    PrimaryDialogAction(
+                      label: context.tr(widget.host == null ? 'done' : 'save'),
+                      busy: _busy,
+                      onPressed: () => unawaited(_commit()),
+                      // Multi-field editor — don't grab focus from the fields
+                      // or promise Enter-to-submit.
+                      autofocus: false,
+                      showEnterHint: false,
+                    ),
+                  ],
                 ),
               ],
             ),
@@ -522,6 +639,32 @@ class _TimeEntryEditorSheetState extends State<TimeEntryEditorSheet> {
       ),
     );
   }
+}
+
+/// What [TimeEntryEditorSheet] needs to save an entry itself, over the task it
+/// belongs to.
+class TimeEntryEditorHost {
+  const TimeEntryEditorHost({
+    required this.title,
+    required this.subtitle,
+    required this.onSave,
+    required this.onRemove,
+    required this.onOpenTask,
+  });
+
+  /// The task, and its client and project.
+  final String title;
+  final Widget subtitle;
+
+  /// Saves the entry: null once saved, else what to say. The sheet stays open
+  /// on the latter, so nothing typed is lost.
+  final Future<String?> Function(TimeEntry entry) onSave;
+
+  /// Runs once the sheet has closed.
+  final Future<void> Function() onRemove;
+
+  /// Runs once the sheet has closed, what was changed saved.
+  final VoidCallback onOpenTask;
 }
 
 /// The sheet's edit as of its last change — what [TimeEntryEditorSheet.show]

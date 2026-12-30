@@ -328,6 +328,19 @@ class TimelineEdits {
     message: (_) => message,
   );
 
+  /// Saves an entry changed in the Edit entry form, with Undo: [edit] is
+  /// worked out from the log [task] holds now. Returns whether it was saved.
+  Future<bool> saveEntry(BuildContext context, Task task, LaneEdit edit) =>
+      _save(
+        context,
+        taskId: task.id,
+        before: laneLog(task),
+        beforeDue: task.dueDate,
+        after: edit.log,
+        afterDue: edit.dueDate,
+        message: (_) => context.tr('entries_changed_one'),
+      );
+
   /// Saves a new entry's log on an existing task (the New entry form).
   /// Returns whether it was saved.
   Future<bool> logOn(

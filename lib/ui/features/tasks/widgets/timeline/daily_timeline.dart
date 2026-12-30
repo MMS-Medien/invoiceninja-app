@@ -18,6 +18,7 @@ import 'package:admin/ui/core/widgets/content_panel.dart';
 import 'package:admin/ui/core/widgets/shortcut_hint_scope.dart';
 import 'package:admin/ui/features/tasks/view_models/task_daily_view_model.dart';
 import 'package:admin/ui/features/tasks/widgets/task_actions.dart';
+import 'package:admin/ui/features/tasks/widgets/timeline/edit_entry_form.dart';
 import 'package:admin/ui/features/tasks/widgets/timeline/lane_draft.dart';
 import 'package:admin/ui/features/tasks/widgets/timeline/new_entry_form.dart';
 import 'package:admin/ui/features/tasks/widgets/timeline/timeline_edits.dart';
@@ -155,6 +156,13 @@ class DailyTimeline extends StatelessWidget {
             onCommit: (block, edit, change) =>
                 edits.commit(context, block, edit, change),
             onOpen: (task) => context.go('/tasks/${task.id}/edit'),
+            onEdit: (block, anchor) => showEditEntryForm(
+              context,
+              companyId: companyId,
+              block: block,
+              anchor: anchor,
+              edits: edits,
+            ),
             onUndo: () => unawaited(edits.undoLast(context)),
             isChosen: selection == null
                 ? null
