@@ -5088,5 +5088,6 @@
   "widget_to_remind_count": "Jāatgādina: :count",
   "widget_due_week_count": ":count termiņš 7 dienās",
   "widget_quotes_expiring_one": "1 piedāvājums drīz beigsies",
-  "widget_quotes_expiring_many": "Piedāvājumi, kas drīz beigsies: :count"
+  "widget_quotes_expiring_many": "Piedāvājumi, kas drīz beigsies: :count",
+  "use_default": "Izmantot noklusējumu"
 }

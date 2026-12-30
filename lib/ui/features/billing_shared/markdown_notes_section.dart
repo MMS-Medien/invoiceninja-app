@@ -26,6 +26,7 @@ class MarkdownNotesField extends StatefulWidget {
     this.maxHeight,
     this.expand = false,
     this.defaultValue,
+    this.defaultText,
     this.caption,
   });
 
@@ -39,6 +40,11 @@ class MarkdownNotesField extends StatefulWidget {
   /// so an untouched default still saves blank and the server applies the
   /// default it resolves then. See [MarkdownTextField.defaultValue].
   final String? defaultValue;
+
+  /// The default for a document already saved, where a blank field stays blank:
+  /// "Use default" writes this text. Set one of this and [defaultValue]; with
+  /// [defaultValue] the button empties the field, and the server fills it.
+  final String? defaultText;
 
   /// Localized label shown above the editor.
   final String label;
@@ -96,6 +102,14 @@ class _MarkdownNotesFieldState extends State<MarkdownNotesField> {
   final _controller = MarkdownFieldController();
   VoidCallback? _unregisterBeforeSave;
 
+  /// What "Use default" replaced, and what it put there. While the field still
+  /// holds the latter the button is an Undo, as the press takes the user's own
+  /// text away and the editor's history starts again with the new value.
+  ({String before, String after})? _replaced;
+
+  /// Bumped to have the editor take a value this widget set.
+  int _reseed = 0;
+
   @override
   void initState() {
     super.initState();
@@ -128,6 +142,29 @@ class _MarkdownNotesFieldState extends State<MarkdownNotesField> {
     widget.onSaveAsDefault!(current);
   }
 
+  /// What "Use default" leaves in the field; null when there is no default.
+  String? get _defaultTarget =>
+      _isBlank(widget.defaultValue ?? '') ? widget.defaultText : '';
+
+  void _set(String value) {
+    setState(() => _reseed++);
+    widget.onChanged(value);
+  }
+
+  void _handleUseDefault(String target) {
+    // First, or text still inside the debounce is lost to Undo and comes in
+    // after the default.
+    final before = _controller.flush() ?? widget.value;
+    _replaced = (before: before, after: target);
+    _set(target);
+  }
+
+  void _handleUndo(String before) {
+    _controller.flush();
+    _replaced = null;
+    _set(before);
+  }
+
   /// Markup with no text in it (`<p><br></p>`) is as empty as `''`.
   static bool _isBlank(String html) => plainTextFromHtml(html).trim().isEmpty;
 
@@ -149,6 +186,23 @@ class _MarkdownNotesFieldState extends State<MarkdownNotesField> {
             onPressed: showingDefault ? null : _handleSaveAsDefault,
             child: Text(context.tr('save_as_default')),
           );
+
+    final target = _defaultTarget;
+    final replaced = _replaced;
+    final canUndo = replaced != null && widget.value == replaced.after;
+    final useDefaultButton = target == null
+        ? null
+        : TextButton(
+            style: TextButton.styleFrom(minimumSize: const Size(64, 32)),
+            // Disabled over the default, not removed, as "Save as default" is.
+            onPressed: canUndo
+                ? () => _handleUndo(replaced.before)
+                : widget.value == target
+                ? null
+                : () => _handleUseDefault(target),
+            child: Text(context.tr(canUndo ? 'undo' : 'use_default')),
+          );
+    final buttons = [?useDefaultButton, ?saveButton];
 
     // When the host labels the section (e.g. a TabBar tab name) we drop the
     // redundant header label. The "Save as default" action, if any, now
@@ -191,7 +245,7 @@ class _MarkdownNotesFieldState extends State<MarkdownNotesField> {
       height: widget.height,
       maxHeight: widget.maxHeight,
       expand: widget.expand,
-      externalValueKey: widget.externalValueKey,
+      externalValueKey: (widget.externalValueKey, _reseed),
       controller: _controller,
       // Only a value that is truly `''` stands for the default. Markup with no
       // text in it (`<p><br></p>`, which React saves for an emptied field and
@@ -210,12 +264,14 @@ class _MarkdownNotesFieldState extends State<MarkdownNotesField> {
       children: [
         if (header != null) header,
         if (widget.expand) Expanded(child: editor) else editor,
-        if (saveButton != null)
+        if (buttons.isNotEmpty)
           Padding(
             padding: const EdgeInsets.only(top: 6),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [saveButton],
+            // Two buttons in a language with long words wrap on a phone.
+            child: Wrap(
+              alignment: WrapAlignment.end,
+              spacing: InSpacing.sm,
+              children: buttons,
             ),
           ),
       ],

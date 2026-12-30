@@ -5085,5 +5085,6 @@
   "widget_to_remind_count": ":count hatırlatılacak",
   "widget_due_week_count": "7 günde vadesi gelen: :count",
   "widget_quotes_expiring_one": "1 teklifin süresi doluyor",
-  "widget_quotes_expiring_many": ":count teklifin süresi doluyor"
+  "widget_quotes_expiring_many": ":count teklifin süresi doluyor",
+  "use_default": "Varsayılanı kullan"
 }

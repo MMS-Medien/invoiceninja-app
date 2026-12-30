@@ -1019,6 +1019,21 @@ abstract class BillingDocEditViewModel<T extends BillingDocFields>
   Map<String, dynamic>? get createCascade => _createCascade;
   Map<String, dynamic>? _createCascade;
 
+  /// The same settings for a document being edited, asked for when its form
+  /// opens and again when its client changes. Apart from [createCascade]
+  /// because the server fills nothing in on an update: here a blank field
+  /// stays blank, so the default is only ever offered ("Use default"), never
+  /// shown as what will be saved.
+  Map<String, dynamic>? get editCascade => _editCascade;
+  Map<String, dynamic>? _editCascade;
+
+  void setEditCascade(Map<String, dynamic>? settings) {
+    if (isDisposed || isCreate) return;
+    if (const DeepCollectionEquality().equals(settings, _editCascade)) return;
+    _editCascade = settings;
+    notifyListeners();
+  }
+
   void setCreateCascade(Map<String, dynamic>? settings) {
     if (isDisposed || !isCreate) return;
     if (const DeepCollectionEquality().equals(settings, _createCascade)) return;

@@ -5001,5 +5001,6 @@
   "widget_to_remind_count": ":count perlu diingatkan",
   "widget_due_week_count": ":count jatuh tempo dalam 7 hari",
   "widget_quotes_expiring_one": "1 penawaran segera berakhir",
-  "widget_quotes_expiring_many": ":count penawaran segera berakhir"
+  "widget_quotes_expiring_many": ":count penawaran segera berakhir",
+  "use_default": "Gunakan default"
 }

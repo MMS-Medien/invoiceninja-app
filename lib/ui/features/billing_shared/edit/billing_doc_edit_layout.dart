@@ -455,6 +455,27 @@ class _BillingDocEditLayoutState<T extends BillingDocFields>
       if (!mounted || !identical(vm, _vm)) return;
       if (clientId == _rappenClientId) vm.rappenRounding = on;
     }());
+    if (!vm.isCreate) unawaited(_resolveEditCascade(vm, clientId));
+  }
+
+  /// The defaults "Use default" puts back on a saved document's terms and
+  /// footer ([BillingDocEditViewModel.editCascade]).
+  Future<void> _resolveEditCascade(
+    BillingDocEditViewModel<T> vm,
+    String clientId,
+  ) async {
+    // The previous client's defaults go at once, and for good if this fails.
+    vm.setEditCascade(null);
+    try {
+      final settings = await context.read<Services>().settings.resolved(
+        companyId: vm.companyId,
+        clientId: clientId.isEmpty ? null : clientId,
+      );
+      if (!mounted || !identical(vm, _vm)) return;
+      if (clientId == _rappenClientId) vm.setEditCascade(settings);
+    } catch (e, st) {
+      _log.fine('reading the default terms failed', e, st);
+    }
   }
 
   /// Reveal the E-Invoice tab if this company files them. The strip resizes
@@ -1743,7 +1764,17 @@ String? _dueDaysHint(
 /// what the server fills in if the field is saved blank. Null on an edit, and
 /// for a blank setting.
 String? _cascadeText(BillingDocEditViewModel<BillingDocFields> vm, String key) {
-  final value = vm.createCascade?[key];
+  return _defaultText(vm.createCascade?[key]);
+}
+
+/// The default "Use default" writes into a saved document, whose blank terms
+/// or footer the server leaves blank. Null on a create: see [_cascadeText].
+String? _editDefaultText(
+  BillingDocEditViewModel<BillingDocFields> vm,
+  String key,
+) => _defaultText(vm.editCascade?[key]);
+
+String? _defaultText(Object? value) {
   // An emptied WYSIWYG field is stored as markup (`<p><br></p>`), which is
   // no default at all.
   return value is String && plainTextFromHtml(value).trim().isNotEmpty
@@ -1930,6 +1961,7 @@ class _NotesTabsCardDesktopState<T extends BillingDocFields>
                   value: vm.draft.terms,
                   onChanged: vm.setTerms,
                   defaultValue: _cascadeText(vm, type.termsCascadeKey),
+                  defaultText: _editDefaultText(vm, type.termsCascadeKey),
                   onSaveAsDefault: _saveAsDefault(
                     context,
                     type,
@@ -1945,6 +1977,7 @@ class _NotesTabsCardDesktopState<T extends BillingDocFields>
                   value: vm.draft.footer,
                   onChanged: vm.setFooter,
                   defaultValue: _cascadeText(vm, type.footerCascadeKey),
+                  defaultText: _editDefaultText(vm, type.footerCascadeKey),
                   onSaveAsDefault: _saveAsDefault(
                     context,
                     type,
@@ -2457,6 +2490,7 @@ class _NotesTab<T extends BillingDocFields> extends StatelessWidget {
       value: vm.draft.terms,
       onChanged: vm.setTerms,
       defaultValue: _cascadeText(vm, type.termsCascadeKey),
+      defaultText: _editDefaultText(vm, type.termsCascadeKey),
       onSaveAsDefault: _saveAsDefault(context, type, vm, terms: true),
     ),
     SizedBox(height: InSpacing.lg(context)),
@@ -2466,6 +2500,7 @@ class _NotesTab<T extends BillingDocFields> extends StatelessWidget {
       value: vm.draft.footer,
       onChanged: vm.setFooter,
       defaultValue: _cascadeText(vm, type.footerCascadeKey),
+      defaultText: _editDefaultText(vm, type.footerCascadeKey),
       onSaveAsDefault: _saveAsDefault(context, type, vm, terms: false),
     ),
   ];

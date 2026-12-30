@@ -5090,5 +5090,6 @@
   "widget_to_remind_count": ":count برای یادآوری",
   "widget_due_week_count": ":count سررسید تا ۷ روز",
   "widget_quotes_expiring_one": "۱ پیش‌فاکتور رو به انقضا",
-  "widget_quotes_expiring_many": ":count پیش‌فاکتور رو به انقضا"
+  "widget_quotes_expiring_many": ":count پیش‌فاکتور رو به انقضا",
+  "use_default": "استفاده از پیش‌فرض"
 }

@@ -71,4 +71,111 @@ void main() {
     expect(find.text(_caption), findsNothing);
     expect(_saveAsDefault(tester).onPressed, isNotNull);
   });
+
+  group('Use default', () {
+    const own = '<p>My own terms</p>';
+    const standard = '<p>Net 30, company terms</p>';
+
+    /// A host that holds the value, as the edit form's view model does.
+    Future<String Function()> pumpHost(
+      WidgetTester tester, {
+      required String value,
+      String? defaultValue,
+      String? defaultText,
+    }) async {
+      var held = value;
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildInTheme(InTheme.light),
+          localizationsDelegates: kTestLocalizationsDelegates,
+          supportedLocales: kTestSupportedLocales,
+          home: Scaffold(
+            body: StatefulBuilder(
+              builder: (context, setState) => MarkdownNotesField(
+                label: 'Terms',
+                value: held,
+                onChanged: (v) => setState(() => held = v),
+                onSaveAsDefault: (_) {},
+                defaultValue: defaultValue,
+                defaultText: defaultText,
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      return () => held;
+    }
+
+    Finder button(String label) => find.widgetWithText(TextButton, label);
+    bool enabled(WidgetTester tester, String label) =>
+        tester.widget<TextButton>(button(label)).onPressed != null;
+
+    testWidgets('empties a new document, whose blank field is the default', (
+      tester,
+    ) async {
+      final held = await pumpHost(tester, value: own, defaultValue: standard);
+      await tester.tap(button('Use default'));
+      await tester.pump();
+      expect(held(), '');
+      expect(find.text(_caption), findsOneWidget);
+      expect(find.textContaining('Net 30', findRichText: true), findsOneWidget);
+    });
+
+    testWidgets('writes the text into a saved document', (tester) async {
+      final held = await pumpHost(tester, value: own, defaultText: standard);
+      expect(
+        find.textContaining('My own terms', findRichText: true),
+        findsOneWidget,
+      );
+      await tester.tap(button('Use default'));
+      await tester.pump();
+      expect(held(), standard);
+      expect(find.textContaining('Net 30', findRichText: true), findsOneWidget);
+      expect(
+        find.textContaining('My own terms', findRichText: true),
+        findsNothing,
+      );
+      expect(find.text(_caption), findsNothing);
+    });
+
+    testWidgets('Undo puts the own text back', (tester) async {
+      final held = await pumpHost(tester, value: own, defaultText: standard);
+      await tester.tap(button('Use default'));
+      await tester.pump();
+      expect(button('Use default'), findsNothing);
+      await tester.tap(button('Undo'));
+      await tester.pump();
+      expect(held(), own);
+      expect(
+        find.textContaining('My own terms', findRichText: true),
+        findsOneWidget,
+      );
+      expect(enabled(tester, 'Use default'), isTrue);
+      // And again, over the same two values.
+      await tester.tap(button('Use default'));
+      await tester.pump();
+      expect(find.textContaining('Net 30', findRichText: true), findsOneWidget);
+    });
+
+    testWidgets('fills a saved document left blank', (tester) async {
+      final held = await pumpHost(tester, value: '', defaultText: standard);
+      expect(find.textContaining('Net 30', findRichText: true), findsNothing);
+      await tester.tap(button('Use default'));
+      await tester.pump();
+      expect(held(), standard);
+    });
+
+    testWidgets('is off over the default, and absent without one', (
+      tester,
+    ) async {
+      await pumpHost(tester, value: '', defaultValue: standard);
+      expect(enabled(tester, 'Use default'), isFalse);
+      await pumpHost(tester, value: standard, defaultText: standard);
+      expect(enabled(tester, 'Use default'), isFalse);
+      await pumpHost(tester, value: own);
+      expect(button('Use default'), findsNothing);
+      expect(button('Save as default'), findsOneWidget);
+    });
+  });
 }

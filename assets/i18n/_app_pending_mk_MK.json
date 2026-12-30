@@ -5083,5 +5083,6 @@
   "widget_to_remind_count": ":count за потсетување",
   "widget_due_week_count": ":count доспеваат за 7 дена",
   "widget_quotes_expiring_one": "1 понуда истекува",
-  "widget_quotes_expiring_many": ":count понуди истекуваат"
+  "widget_quotes_expiring_many": ":count понуди истекуваат",
+  "use_default": "Користи стандард"
 }

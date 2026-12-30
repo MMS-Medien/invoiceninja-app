@@ -5084,5 +5084,6 @@
   "widget_to_remind_count": ":count å minne på",
   "widget_due_week_count": ":count forfaller innen 7 dager",
   "widget_quotes_expiring_one": "1 tilbud utløper snart",
-  "widget_quotes_expiring_many": ":count tilbud utløper snart"
+  "widget_quotes_expiring_many": ":count tilbud utløper snart",
+  "use_default": "Bruk standard"
 }

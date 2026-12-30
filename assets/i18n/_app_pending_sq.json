@@ -5084,5 +5084,6 @@
   "widget_to_remind_count": ":count për t'u kujtuar",
   "widget_due_week_count": ":count me afat brenda 7 ditësh",
   "widget_quotes_expiring_one": "1 ofertë skadon",
-  "widget_quotes_expiring_many": ":count oferta skadojnë"
+  "widget_quotes_expiring_many": ":count oferta skadojnë",
+  "use_default": "Përdor parazgjedhjen"
 }

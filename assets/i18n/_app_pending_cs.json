@@ -5085,5 +5085,6 @@
   "widget_to_remind_count": ":count k upomenutí",
   "widget_due_week_count": ":count splatných do 7 dní",
   "widget_quotes_expiring_one": "1 nabídka brzy vyprší",
-  "widget_quotes_expiring_many": "Brzy vypršící nabídky: :count"
+  "widget_quotes_expiring_many": "Brzy vypršící nabídky: :count",
+  "use_default": "Použít výchozí"
 }

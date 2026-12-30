@@ -7,6 +7,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:admin/ui/features/billing_shared/view_models/billing_doc_edit_view_model.dart';
+import 'package:admin/ui/features/invoices/view_models/invoice_edit_view_model.dart';
+import 'package:admin/ui/features/invoices/widgets/edit/invoice_edit_layout.dart';
 
 import '../../shell/_shell_test_helpers.dart';
 import '_billing_edit_harness.dart';
@@ -122,6 +124,55 @@ void main() {
     vm.setCreateCascade({'valid_until': '0'});
     await settle(tester);
     expect(find.text('0 Days'), findsOneWidget);
+
+    await unmount(tester, fixture);
+  });
+
+  // invoiceninja/app#283. The server fills nothing in on an update, so on a
+  // saved document the default is offered and never shown as what is there.
+  testWidgets('a saved invoice can put the default terms back', (tester) async {
+    setWindow(tester, 1440);
+    final fixture = await buildFixture(
+      closeStreamsSynchronously: true,
+      companies: const [
+        FakeCompany(
+          id: kHarnessCompanyId,
+          name: 'Co',
+          settings: {'invoice_terms': '<p>Pay within 30 days</p>'},
+        ),
+      ],
+    );
+    addTearDown(fixture.dispose);
+    final vm = InvoiceEditViewModel(
+      repo: fixture.services.invoices,
+      companyId: kHarnessCompanyId,
+      clientRequiredMessage: '',
+      crossClientLineItemsMessage: '',
+      partialInvalidMessage: '',
+      existing: emptyInvoice().copyWith(id: 'inv1', terms: '<p>My own</p>'),
+    );
+    addTearDown(vm.dispose);
+    await tester.pumpWidget(
+      wrapWithShell(
+        fixture.services,
+        InvoiceEditLayout(vm: vm, showPdfTab: true),
+      ),
+    );
+    await settle(tester);
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 50)),
+    );
+    await settle(tester);
+    expect(vm.isDirty, isFalse);
+    expect(find.text(caption), findsNothing);
+
+    await tester.tap(find.widgetWithText(TextButton, 'Use default'));
+    await settle(tester);
+    expect(vm.draft.terms, '<p>Pay within 30 days</p>');
+    expect(vm.isDirty, isTrue);
+    await tester.tap(find.widgetWithText(TextButton, 'Undo'));
+    await settle(tester);
+    expect(vm.draft.terms, '<p>My own</p>');
 
     await unmount(tester, fixture);
   });

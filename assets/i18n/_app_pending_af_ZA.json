@@ -5001,5 +5001,6 @@
   "widget_to_remind_count": ":count te herinner",
   "widget_due_week_count": ":count betaalbaar binne 7 dae",
   "widget_quotes_expiring_one": "1 kwotasie verval binnekort",
-  "widget_quotes_expiring_many": ":count kwotasies verval binnekort"
+  "widget_quotes_expiring_many": ":count kwotasies verval binnekort",
+  "use_default": "Gebruik verstek"
 }

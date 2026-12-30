@@ -5084,5 +5084,6 @@
   "widget_to_remind_count": ":count รายที่ต้องเตือน",
   "widget_due_week_count": ":count รายการครบกำหนดใน 7 วัน",
   "widget_quotes_expiring_one": "1 ใบเสนอราคาใกล้หมดอายุ",
-  "widget_quotes_expiring_many": ":count ใบเสนอราคาใกล้หมดอายุ"
+  "widget_quotes_expiring_many": ":count ใบเสนอราคาใกล้หมดอายุ",
+  "use_default": "ใช้ค่าเริ่มต้น"
 }

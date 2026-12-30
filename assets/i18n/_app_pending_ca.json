@@ -4998,5 +4998,6 @@
   "widget_to_remind_count": ":count per recordar",
   "widget_due_week_count": ":count vencen en 7 dies",
   "widget_quotes_expiring_one": "1 pressupost a punt de vèncer",
-  "widget_quotes_expiring_many": ":count pressupostos a punt de vèncer"
+  "widget_quotes_expiring_many": ":count pressupostos a punt de vèncer",
+  "use_default": "Utilitza el valor per defecte"
 }
