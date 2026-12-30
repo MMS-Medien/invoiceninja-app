@@ -204,23 +204,62 @@ Future<void> _confirmDelete(
 
 /// The dialog widget owns the controllers + the enqueue/notify call so its
 /// own post-await `mounted` guards stay valid; this just presents it.
-void _showLocationDialog(
+///
+/// A location with no country opens on the client's, or the company's when the
+/// client has none: the server can't draw the PDF of a document at a location
+/// without one, so neither the PDF nor its email goes out. In the form, not on
+/// Save, so the user sees it and can pick another.
+Future<void> _showLocationDialog(
   BuildContext context,
   Client client,
   Location? existing,
-) {
-  showDialog<bool>(
+) async {
+  final countryId = await _defaultCountryId(context, client, existing);
+  if (!context.mounted) return;
+  await showDialog<bool>(
     context: context,
     anchorPoint: foldAnchorPoint(context),
-    builder: (ctx) => _LocationFormDialog(client: client, existing: existing),
+    builder: (ctx) => _LocationFormDialog(
+      client: client,
+      existing: existing,
+      countryId: countryId,
+    ),
   );
 }
 
+Future<String> _defaultCountryId(
+  BuildContext context,
+  Client client,
+  Location? existing,
+) async {
+  if (existing != null && existing.countryId.isNotEmpty) {
+    return existing.countryId;
+  }
+  if (client.countryId.isNotEmpty) return client.countryId;
+  final services = context.read<Services>();
+  try {
+    final company = await services.settings.resolved(
+      companyId: services.auth.session.value?.currentCompanyId ?? '',
+    );
+    return '${company['country_id'] ?? ''}';
+  } on Object {
+    // A failed read leaves the field blank, never the button dead.
+    return '';
+  }
+}
+
 class _LocationFormDialog extends StatefulWidget {
-  const _LocationFormDialog({required this.client, this.existing});
+  const _LocationFormDialog({
+    required this.client,
+    required this.countryId,
+    this.existing,
+  });
 
   final Client client;
   final Location? existing;
+
+  /// What the country field opens on.
+  final String countryId;
 
   @override
   State<_LocationFormDialog> createState() => _LocationFormDialogState();
@@ -254,7 +293,7 @@ class _LocationFormDialogState extends State<_LocationFormDialog> {
     _city = TextEditingController(text: e?.city ?? '');
     _state = TextEditingController(text: e?.state ?? '');
     _postalCode = TextEditingController(text: e?.postalCode ?? '');
-    _countryId = e?.countryId ?? '';
+    _countryId = widget.countryId;
     _isShipping = e?.isShippingLocation ?? false;
     _custom1 = e?.customValue1 ?? '';
     _custom2 = e?.customValue2 ?? '';

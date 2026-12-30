@@ -4686,3 +4686,11 @@ Each was confirmed in the server source while fixing the app side (the app no lo
 `NinjaMailerJob::logMailError` writes `email_error` on the invitation when a send fails. On a later success `MailSentListener` writes only `sent_date` and `message_id`, so the old error is still sent to every client. Where a mail service reports back, its webhook sets `email_status`, which the app puts first; over plain SMTP nothing does, so the contact reads Error for good. **Fix:** `$invitation->email_error = null;` beside `message_id` in `MailSentListener::handle`.
 
 **Client status:** nothing to do. The invitation says nothing reliable about which came last, the error or the send, so the app shows what it is sent rather than guess and hide a real failure.
+
+## A location without a country breaks the PDF and the email — **O (bug, support email 2026-12-30; read against v5.14.1 and v5-develop, not probed)**
+
+`app/Services/Invoice/LocationData.php`: `getBusinessCountryName` and `getBusinessCountryCode` read `businessLocation->country->name` / `->iso_3166_2` with no fallback, so a document at a location that has no country gets no PDF, and its email needs the PDF. `getBusinessCountry` and both shipping getters already fall back.
+
+- **Ask:** fall back to the company's country, as `getBusinessCountry` does.
+
+**Client status:** the location form opens on the client's country, or the company's (`_showLocationDialog` in `client_locations_tab.dart`). A location made elsewhere, or with the country cleared, still fails.
