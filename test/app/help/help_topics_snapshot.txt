@@ -262,6 +262,7 @@ settings.account_management.integrations.api_webhooks.edit
 settings.account_management.integrations.api_webhooks.new
 settings.account_management.integrations.assistant
 settings.account_management.integrations.assistant.assistant
+settings.account_management.integrations.assistant.mcp_section
 settings.account_management.integrations.chrome_extension
 settings.account_management.integrations.companion_apps_section
 settings.account_management.integrations.quickbooks
