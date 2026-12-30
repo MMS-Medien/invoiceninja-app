@@ -10,6 +10,7 @@ import 'package:admin/data/services/device_calendar.dart';
 import 'package:admin/domain/tasks/recording_platform.dart';
 import 'package:admin/l10n/localization.dart';
 import 'package:admin/ui/core/fold_geometry.dart';
+import 'package:admin/ui/core/widgets/in_scrollbar.dart';
 import 'package:admin/ui/core/widgets/primary_dialog_action.dart';
 import 'package:admin/ui/features/tasks/auto_timesheets/meetings_source.dart';
 
@@ -442,7 +443,7 @@ class _StepFrameState extends State<_StepFrame> {
       children: [
         Flexible(
           // Always drawn when there is more below, or nobody would know.
-          child: Scrollbar(
+          child: InScrollbar(
             controller: _scroll,
             thumbVisibility: true,
             child: SingleChildScrollView(
