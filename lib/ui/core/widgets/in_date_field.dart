@@ -455,7 +455,11 @@ class _InDateFieldState extends State<InDateField> {
                   horizontal: InSpacing.md(context),
                   vertical: InSizes.fieldPadV,
                 ),
-          border: dense ? InputBorder.none : null,
+          // The shared fields' border (`EntityEditField`): with the theme's own
+          // a labelled date is 4 px taller than the fields beside it.
+          border: dense
+              ? InputBorder.none
+              : inFieldBorder(context.inTheme, radius: InRadii.r1),
           enabledBorder: dense ? InputBorder.none : null,
           focusedBorder: dense
               ? UnderlineInputBorder(

@@ -5,7 +5,7 @@ import 'package:admin/app/design_tokens.dart';
 import 'package:admin/app/theme.dart';
 import 'package:admin/data/models/value/company_format_settings.dart';
 import 'package:admin/data/models/value/datetime_format.dart';
-import 'package:admin/ui/core/widgets/field_label.dart';
+import 'package:admin/ui/core/edit/entity_edit_field.dart';
 import 'package:admin/ui/core/widgets/in_date_field.dart';
 import 'package:admin/ui/core/widgets/in_time_field.dart';
 import 'package:admin/utils/formatting.dart';
@@ -509,7 +509,6 @@ void main() {
     tester,
   ) async {
     const label = 'Date';
-    const deco = InputDecoration(labelText: label);
     await tester.pumpWidget(
       MaterialApp(
         theme: buildInTheme(InTheme.light),
@@ -530,13 +529,7 @@ void main() {
                 formatter: _formatter,
                 onChanged: (_) {},
               ),
-              LabeledField(
-                label: label,
-                child: TextField(
-                  controller: TextEditingController(text: 'x'),
-                  decoration: deco,
-                ),
-              ),
+              EntityEditField(label: label, initial: 'x', onChanged: (_) {}),
             ],
           ),
         ),
@@ -548,15 +541,13 @@ void main() {
         (e.renderObject! as RenderBox).size.height,
     ];
     expect(heights, hasLength(3));
-    expect(heights.toSet(), hasLength(1), reason: '$heights');
-    // Only the theme's own border follows hover, focus and error.
+    expect(heights.toSet(), {InSizes.fieldTarget}, reason: '$heights');
+    // A border by state follows hover, focus and error; another one set beside
+    // it would win over it.
     for (final e in find.byType(TextField).evaluate()) {
       final d = (e.widget as TextField).decoration!;
-      expect([
-        d.border,
-        d.enabledBorder,
-        d.focusedBorder,
-      ], everyElement(isNull));
+      expect(d.border, isA<WidgetStateProperty<InputBorder>>());
+      expect([d.enabledBorder, d.focusedBorder], everyElement(isNull));
     }
   });
 }

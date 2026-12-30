@@ -556,6 +556,15 @@ class _TimeEntryEditorSheetState extends State<TimeEntryEditorSheet> {
                     child: TextField(
                       controller: _duration,
                       decoration: InputDecoration(
+                        isDense: true,
+                        contentPadding: EdgeInsets.symmetric(
+                          horizontal: InSpacing.md(context),
+                          vertical: InSizes.fieldPadV,
+                        ),
+                        border: inFieldBorder(
+                          context.inTheme,
+                          radius: InRadii.r1,
+                        ),
                         labelText: context.tr('duration'),
                         hintText: exampleHint(context, kDurationExample),
                         suffixIcon: DurationMenuButton(
@@ -591,6 +600,12 @@ class _TimeEntryEditorSheetState extends State<TimeEntryEditorSheet> {
                   maxLines: 10,
                   textCapitalization: TextCapitalization.sentences,
                   decoration: InputDecoration(
+                    isDense: true,
+                    contentPadding: EdgeInsets.symmetric(
+                      horizontal: InSpacing.md(context),
+                      vertical: InSizes.fieldPadV,
+                    ),
+                    border: inFieldBorder(context.inTheme, radius: InRadii.r1),
                     labelText: context.tr('description'),
                     alignLabelWithHint: true,
                   ),

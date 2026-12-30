@@ -705,6 +705,7 @@ class _DurationCellState extends State<_DurationCell> {
         decoration: InputDecoration(
           isDense: true,
           contentPadding: _cellPadding(context),
+          border: inFieldBorder(context.inTheme, radius: InRadii.r1),
           suffixIcon: DurationMenuButton(
             iconSize: 18,
             padding: EdgeInsets.zero,
@@ -827,6 +828,7 @@ class _DescriptionFieldState extends State<_DescriptionField> {
         hintText: context.tr('description'),
         isDense: true,
         contentPadding: _cellPadding(context),
+        border: inFieldBorder(context.inTheme, radius: InRadii.r1),
       ),
       onChanged: (v) {
         _externalText = v;

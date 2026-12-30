@@ -46,7 +46,11 @@ Future<void> showBesideBlock(
       child: Material(
         elevation: 8,
         color: ctx.inTheme.surface,
-        borderRadius: BorderRadius.circular(InRadii.r3),
+        // Outlined: in a dark theme a shadow alone doesn't part it from the page.
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(InRadii.r3),
+          side: BorderSide(color: ctx.inTheme.borderStrong),
+        ),
         child: body,
       ),
     ),

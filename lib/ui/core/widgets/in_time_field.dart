@@ -324,6 +324,7 @@ class _InTimeFieldState extends State<InTimeField> {
             horizontal: InSpacing.md(context),
             vertical: InSizes.fieldPadV,
           ),
+          border: inFieldBorder(context.inTheme, radius: InRadii.r1),
           suffixIcon: Row(
             mainAxisSize: MainAxisSize.min,
             children: suffixChildren,
