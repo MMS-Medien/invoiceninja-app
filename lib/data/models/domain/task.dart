@@ -8,6 +8,7 @@ import 'package:admin/data/models/value/date.dart';
 import 'package:admin/data/models/value/money.dart';
 import 'package:admin/data/models/value/parsing.dart';
 import 'package:admin/domain/tasks/task_schedule.dart';
+import 'package:admin/utils/notes_html.dart';
 
 part 'task.freezed.dart';
 
@@ -67,7 +68,8 @@ abstract class Task with _$Task {
   factory Task.fromApi(TaskApi a) => Task(
     id: a.id,
     number: a.number,
-    description: a.description,
+    // Plain text on the wire, but earlier versions saved some as HTML.
+    description: plainTextFromOwnParagraphs(a.description),
     rate: parseMoney(a.rate),
     invoiceId: a.invoiceId,
     clientId: a.clientId,

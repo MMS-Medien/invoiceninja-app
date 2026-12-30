@@ -73,6 +73,30 @@ String htmlFromPlainText(String text) {
   return buffer.toString();
 }
 
+/// [value] with [htmlFromPlainText] undone, when that is all the markup it has:
+/// whole `<p>` paragraphs holding nothing but text and `<br>`.
+///
+/// For a field that is plain text on the wire. Until 5.1.50 Log Time, a logged
+/// meeting and quick entry saved a task's description as HTML, and it showed
+/// its tags in the task's form, its title and on the invoice. Markup anyone
+/// wrote themselves is returned as it is, since a save would lose it.
+String plainTextFromOwnParagraphs(String value) {
+  if (!value.startsWith('<p>') || !value.endsWith('</p>')) return value;
+  final paragraphs = value
+      .substring(3, value.length - 4)
+      .split('</p><p>')
+      .map((p) => p.replaceAll('<br>', '\n'))
+      .toList(growable: false);
+  if (paragraphs.any((p) => p.contains('<') || p.contains('>'))) return value;
+  // The three [escapeHtmlText] writes, and `&` last, so a typed `&lt;` that
+  // was stored as `&amp;lt;` comes back as it was typed.
+  return paragraphs
+      .join('\n\n')
+      .replaceAll('&lt;', '<')
+      .replaceAll('&gt;', '>')
+      .replaceAll('&amp;', '&');
+}
+
 /// The readable text of a stored notes value, for a read-only surface.
 ///
 /// Keeps the line structure a reader needs (`<br>` and every block close

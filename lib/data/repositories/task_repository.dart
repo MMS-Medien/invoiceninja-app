@@ -29,6 +29,7 @@ import 'package:admin/data/models/value/parsing.dart';
 import 'package:admin/domain/sidebar_badge_modes.dart';
 import 'package:admin/domain/tasks/logged_here.dart' show LogSaved;
 import 'package:admin/domain/tasks/task_schedule.dart';
+import 'package:admin/utils/notes_html.dart';
 
 /// What [TaskRepository.stopRunningTimer] did.
 enum TimerStopResult {
@@ -1540,7 +1541,7 @@ class TaskRepository extends BaseEntityRepository<Task, TaskApi>
       id: a.id,
       companyId: companyId,
       taskNumber: Value(a.number),
-      description: Value(a.description),
+      description: Value(plainTextFromOwnParagraphs(a.description)),
       rate: Value(moneyString(a.rate)),
       clientId: Value(a.clientId),
       projectId: Value(a.projectId),

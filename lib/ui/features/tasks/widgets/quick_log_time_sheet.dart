@@ -257,7 +257,7 @@ class _QuickLogTimeSheetState extends State<_QuickLogTimeSheet> {
 
   Task _newTaskDraft({List<TimeEntry> timeLog = const []}) =>
       emptyTask().copyWith(
-        description: htmlFromPlainText(_description.text.trim()),
+        description: _description.text.trim(),
         clientId: _clientId,
         // A project always belongs to a client; sending one without the other
         // 422s, so the project picker sets the client too.

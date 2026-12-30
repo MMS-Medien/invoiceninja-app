@@ -89,6 +89,8 @@ void main() {
       _at(12),
     ]);
     final made = await read(done.changes.last.taskId);
+    // Plain text: a task's form and its title show the value as it is.
+    expect(made.description, isNot(contains('<')));
     expect(made.description, contains('Kickoff call'));
     expect((made.clientId, made.projectId, made.statusId), ('c1', 'p1', 's1'));
     expect(made.timeLog.single.stop, _at(15));

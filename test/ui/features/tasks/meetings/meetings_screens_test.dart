@@ -490,7 +490,10 @@ void main() {
       await tester.pumpWidget(
         wrapWithShell(
           fixture.services,
-          MeetingsSource(builder: (_, control) => Center(child: control)),
+          MeetingsSource(
+            builder: (_, control, help) =>
+                Center(child: Column(children: [control, Text(help)])),
+          ),
         ),
       );
       await _settle(tester);
@@ -500,6 +503,7 @@ void main() {
     bool on() => tester.widget<Switch>(toggle).value;
     await open();
     expect(on(), isFalse);
+    expect(find.textContaining('macOS asks to let'), findsOneWidget);
     await tester.tap(toggle);
     await _settle(tester);
     expect(calendar.requests, 0);
@@ -509,9 +513,11 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, 'Show meetings'));
     await _settle(tester);
     expect(on(), isTrue);
+    expect(find.textContaining('On. Meetings are read'), findsOneWidget);
     await tester.tap(toggle);
     await _settle(tester);
     expect(on(), isFalse);
+    expect(find.textContaining('Off. Turn it on to draft'), findsOneWidget);
     expect(
       DeviceMeetingsPrefs.decode(
         fixture.services.devicePrefs.read(DevicePrefKeys.deviceMeetings),

@@ -21,7 +21,6 @@ import 'package:admin/ui/features/tasks/widgets/time_log_problem_message.dart';
 import 'package:admin/ui/features/tasks/widgets/timeline/timeline_lane.dart'
     show laneDurationLabel;
 import 'package:admin/utils/formatting.dart';
-import 'package:admin/utils/notes_html.dart';
 
 /// Quick entry in the timer panel's field (docs/quick-entry.md): "2h acme
 /// homepage" read as you type, previewed, logged on Enter. The parsing and
@@ -354,7 +353,7 @@ Future<bool> logQuickEntry(
       await services.tasks.create(
         companyId: companyId,
         draft: emptyTask().copyWith(
-          description: htmlFromPlainText(name),
+          description: name.trim(),
           clientId: plan.clientId,
           projectId: plan.clientId.isEmpty ? '' : plan.projectId,
           statusId: statuses.isEmpty ? '' : statuses.first.id,

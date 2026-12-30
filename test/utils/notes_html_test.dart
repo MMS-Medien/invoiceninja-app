@@ -103,4 +103,31 @@ void main() {
       );
     });
   });
+
+  group('plainTextFromOwnParagraphs', () {
+    test('undoes what an earlier version wrote', () {
+      for (final text in [
+        'Testing timer',
+        'one\ntwo\n\nthree',
+        'A & B <c> 5 > 3',
+        'typed &lt;b&gt; and &amp;amp;',
+      ]) {
+        expect(plainTextFromOwnParagraphs(htmlFromPlainText(text)), text);
+      }
+    });
+
+    test('leaves markup someone wrote, and plain text, as they are', () {
+      for (final text in [
+        '',
+        'Homepage',
+        'a <b>bold</b> word',
+        '<p>a <b>bold</b> word</p>',
+        '<p>one</p>\n<ul><li>two</li></ul><p>x</p>',
+        '<p>',
+        '<p class="x">one</p>',
+      ]) {
+        expect(plainTextFromOwnParagraphs(text), text);
+      }
+    });
+  });
 }

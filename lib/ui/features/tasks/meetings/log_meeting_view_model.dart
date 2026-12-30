@@ -19,7 +19,6 @@ import 'package:admin/ui/features/tasks/view_models/task_edit_view_model.dart'
     show emptyTask;
 import 'package:admin/ui/features/tasks/widgets/timeline/new_entry_form.dart'
     show lastUsedTask;
-import 'package:admin/utils/notes_html.dart';
 
 /// Where a logged meeting goes.
 enum LogMeetingTarget { task, newTask }
@@ -305,7 +304,7 @@ class LogMeetingViewModel extends ChangeNotifier {
         .first;
     final entry = _entry('');
     final draft = emptyTask().copyWith(
-      description: htmlFromPlainText(description),
+      description: description.trim(),
       clientId: clientId,
       projectId: projectId,
       statusId: statuses.isEmpty ? '' : statuses.first.id,

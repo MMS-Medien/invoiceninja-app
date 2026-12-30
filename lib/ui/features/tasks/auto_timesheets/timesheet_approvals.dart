@@ -12,7 +12,6 @@ import 'package:admin/domain/tasks/draft_rounding.dart';
 import 'package:admin/domain/tasks/handled_time.dart';
 import 'package:admin/domain/tasks/task_rounding.dart';
 import 'package:admin/domain/tasks/timeline_lane.dart' show laneLog;
-import 'package:admin/utils/notes_html.dart';
 
 final _log = Logger('TimesheetApprovals');
 
@@ -346,7 +345,7 @@ class TimesheetApprovals {
     if (to.name.trim().isEmpty || timeLogProblem(entries) != null) {
       return (TimeLogReplaceResult.invalid, null);
     }
-    final name = htmlFromPlainText(to.name);
+    final name = to.name.trim();
     final draft = emptyTask().copyWith(
       description: name,
       clientId: to.clientId,
