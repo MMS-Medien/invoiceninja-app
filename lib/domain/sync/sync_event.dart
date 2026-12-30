@@ -103,7 +103,11 @@ class PasswordRequiredEvent extends SyncEvent {
   const PasswordRequiredEvent({
     required super.entityType,
     required super.entityId,
+    this.wrongPassword = false,
   });
+
+  /// The password that was typed was refused, which the prompt says.
+  final bool wrongPassword;
 }
 
 /// Row reached a terminal failure — gave up after the max retry count, or

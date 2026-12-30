@@ -846,7 +846,12 @@ class ApiClient {
     if (response.statusCode >= 200 && response.statusCode < 300) {
       return responseBody;
     }
-    _raiseFromResponse(response);
+    try {
+      _raiseFromResponse(response);
+    } on PasswordRequiredException {
+      if (password == null && oauthToken == null) rethrow;
+      throw _credentialRefused(password: password, oauthToken: oauthToken);
+    }
   }
 
   /// Send a request without following redirects. Without this guard, the
@@ -1521,6 +1526,21 @@ class ApiClient {
       if (passwordBase64 != null) 'X-API-PASSWORD-BASE64': passwordBase64,
       if (oauthPassword != null) 'X-API-OAUTH-PASSWORD': oauthPassword,
     };
+  }
+
+  /// The server refused the credential a request carried. It is forgotten at
+  /// once, or every retry of the next five minutes sends it again and nobody
+  /// is ever told (invoiceninja/app#280) — unless another was typed while the
+  /// request was on its way.
+  PasswordRequiredException _credentialRefused({
+    required String? password,
+    required String? oauthToken,
+  }) {
+    if (_passwordCache.read() == password &&
+        _passwordCache.readOAuthToken() == oauthToken) {
+      _passwordCache.clear();
+    }
+    return PasswordRequiredException.refused(wrongPassword: password != null);
   }
 
   /// The credential a password-protected request carries: the cached

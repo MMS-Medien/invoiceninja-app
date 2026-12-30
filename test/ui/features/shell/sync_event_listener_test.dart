@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 // Verifies the SyncEventListener escalation added for unrecoverable outbox
 // failures: when the user is online and no caller is surfacing the failure
 // itself, a dead row pops a MODAL (so the user can't miss it); offline it
@@ -237,8 +239,11 @@ void main() {
       companies: const [FakeCompany(id: 'co', name: 'Co')],
       currentCompanyId: 'co',
       online: true,
+      // Any password is the right one.
       httpClient: MockClient(
-        (_) async => http.Response('{"message":"Invalid Password"}', 412),
+        (r) async => r.headers.containsKey('X-API-PASSWORD-BASE64')
+            ? http.Response('{"data":{}}', 200)
+            : http.Response('{"message":"Invalid Password"}', 412),
       ),
     );
     addTearDown(fixture.dispose);
@@ -269,6 +274,137 @@ void main() {
       find.byType(AlertDialog),
       findsNothing,
       reason: 'the deferred second password event must not re-prompt',
+    );
+  });
+
+  /// A document delete the server wants a password for, then a change to
+  /// the same record, held behind it.
+  Future<void> enqueueDeleteThenArchive(ShellFixture fixture) async {
+    for (final (kind, payload) in [
+      ('document_delete', '{"entity_id":"c1","document_id":"d1"}'),
+      ('archive', '{}'),
+    ]) {
+      await fixture.services.db.outboxDao.enqueue(
+        OutboxCompanion.insert(
+          companyId: 'co',
+          entityType: 'client',
+          entityId: 'c1',
+          mutationKind: kind,
+          payload: payload,
+          idempotencyKey: 'k-$kind',
+          nextAttemptAt: 0,
+          createdAt: 0,
+        ),
+      );
+    }
+    await fixture.services.sync.drainOnce(companyId: 'co');
+  }
+
+  Future<(ShellFixture, List<String>)> documentDelete(
+    WidgetTester tester,
+  ) async {
+    final sent = <String>[];
+    final right = base64Encode(utf8.encode('right'));
+    final fixture = await buildFixture(
+      companies: const [FakeCompany(id: 'co', name: 'Co')],
+      currentCompanyId: 'co',
+      online: true,
+      httpClient: MockClient((r) async {
+        final password = r.headers['X-API-PASSWORD-BASE64'];
+        sent.add('${r.method} ${r.url.path} ${password ?? '-'}');
+        return !r.url.path.contains('/documents/') || password == right
+            ? http.Response(
+                '{"data":[]}',
+                200,
+                headers: {'content-type': 'application/json'},
+              )
+            : http.Response('{"message":"Invalid Password"}', 412);
+      }),
+    );
+    addTearDown(fixture.dispose);
+    await tester.pumpWidget(
+      wrapWithShell(
+        fixture.services,
+        const SyncEventListener(child: SizedBox.shrink()),
+      ),
+    );
+    await tester.pump();
+    await enqueueDeleteThenArchive(fixture);
+    await tester.pumpAndSettle();
+    return (fixture, sent);
+  }
+
+  Future<void> type(WidgetTester tester, String password) async {
+    await tester.enterText(find.byType(TextField).first, password);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Confirm'));
+    await tester.pumpAndSettle();
+  }
+
+  const wrong = 'The current password is incorrect.';
+
+  testWidgets('a wrong password says so and is asked for again '
+      '(invoiceninja/app#280)', (tester) async {
+    final (fixture, sent) = await documentDelete(tester);
+    expect(find.byType(AlertDialog), findsOneWidget);
+    expect(find.text(wrong), findsNothing);
+
+    await type(tester, 'nope');
+    expect(find.text(wrong), findsOneWidget);
+    expect(
+      fixture.services.passwordCache.read(),
+      isNull,
+      reason: 'a refused password is not kept for the next five minutes',
+    );
+    // Typing again takes the message away.
+    await tester.enterText(find.byType(TextField).first, 'r');
+    await tester.pumpAndSettle();
+    expect(find.text(wrong), findsNothing);
+
+    await type(tester, 'right');
+    // Finishing the delete does real work, which a pump alone doesn't wait
+    // for.
+    for (var i = 0; i < 100; i++) {
+      if (sent.any((s) => s.contains('/clients/bulk'))) break;
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 5)),
+      );
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    expect(find.byType(AlertDialog), findsNothing);
+    final kinds = [
+      for (final r in await fixture.services.db.outboxDao.rowsForEntity(
+        companyId: 'co',
+        entityType: 'client',
+        entityId: 'c1',
+      ))
+        r.mutationKind,
+    ];
+    expect(kinds, isNot(contains('document_delete')), reason: '$sent');
+  });
+
+  testWidgets('cancelling drops the document delete, and what waited behind '
+      'it goes (invoiceninja/app#280)', (tester) async {
+    final (fixture, sent) = await documentDelete(tester);
+    await type(tester, 'nope');
+    expect(sent.where((s) => s.contains('/clients/bulk')), isEmpty);
+
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(find.byType(AlertDialog), findsNothing);
+    final kinds = [
+      for (final r in await fixture.services.db.outboxDao.rowsForEntity(
+        companyId: 'co',
+        entityType: 'client',
+        entityId: 'c1',
+      ))
+        r.mutationKind,
+    ];
+    expect(kinds, isNot(contains('document_delete')));
+    expect(
+      sent.where((s) => s.contains('/clients/bulk')),
+      isNotEmpty,
+      reason: 'the change held behind the delete is sent: $sent',
     );
   });
 

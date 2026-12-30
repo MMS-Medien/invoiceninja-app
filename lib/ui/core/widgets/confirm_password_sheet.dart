@@ -40,6 +40,8 @@ import 'package:admin/ui/core/guide_keys.dart';
 ///    password" with a way to the Password tab, never a field they cannot
 ///    fill.
 ///
+/// [wrongPassword]: the password just typed was refused, said under the field.
+///
 /// Returns `true` if the user confirmed (cache is populated), `false` if
 /// they cancelled (cache untouched).
 Future<bool> showConfirmPasswordSheet(
@@ -47,6 +49,7 @@ Future<bool> showConfirmPasswordSheet(
   required PasswordCache cache,
   String? message,
   bool afterRejection = false,
+  bool wrongPassword = false,
 }) async {
   if (!afterRejection && cache.isExempt) return true;
   final subject = cache.currentSubject;
@@ -71,6 +74,7 @@ Future<bool> showConfirmPasswordSheet(
       return _ConfirmPasswordDialog(
         message: message ?? ctx.tr('confirm_password_message'),
         showPasswordField: hasPassword,
+        wrongPassword: wrongPassword,
         onConfirm: (pw) {
           cache.set(pw);
           Navigator.of(ctx).pop(true);
@@ -145,6 +149,7 @@ class _ConfirmPasswordDialog extends StatefulWidget {
   const _ConfirmPasswordDialog({
     required this.message,
     required this.showPasswordField,
+    required this.wrongPassword,
     required this.onConfirm,
     required this.reauth,
     required this.onConfirmWithProvider,
@@ -153,6 +158,7 @@ class _ConfirmPasswordDialog extends StatefulWidget {
 
   final String message;
   final bool showPasswordField;
+  final bool wrongPassword;
   final void Function(String password) onConfirm;
 
   /// Non-null when the user can re-authenticate with their provider instead.
@@ -166,6 +172,9 @@ class _ConfirmPasswordDialog extends StatefulWidget {
 
 class _ConfirmPasswordDialogState extends State<_ConfirmPasswordDialog> {
   bool _obscure = true;
+
+  /// Until something else is typed.
+  late bool _wrong = widget.wrongPassword;
   bool _providerBusy = false;
   String? _providerError;
 
@@ -243,8 +252,9 @@ class _ConfirmPasswordDialogState extends State<_ConfirmPasswordDialog> {
                 controller: _controller,
                 obscure: _obscure,
                 onObscureToggle: () => setState(() => _obscure = !_obscure),
-                onChanged: (_) => setState(() {}),
+                onChanged: (_) => setState(() => _wrong = false),
                 onSubmitted: _submit,
+                error: _wrong ? context.tr('password_error_incorrect') : null,
               ),
             ],
             if (widget.reauth case final reauth?) ...[
@@ -301,8 +311,10 @@ class _PasswordField extends StatelessWidget {
     required this.onObscureToggle,
     required this.onChanged,
     required this.onSubmitted,
+    this.error,
   });
 
+  final String? error;
   final TextEditingController controller;
   final bool obscure;
   final VoidCallback onObscureToggle;
@@ -327,6 +339,8 @@ class _PasswordField extends StatelessWidget {
         autofocus: true,
         decoration: InputDecoration(
           labelText: context.tr('password'),
+          errorText: error,
+          errorMaxLines: 3,
           suffixIcon: IconButton(
             icon: Icon(obscure ? Icons.visibility : Icons.visibility_off),
             onPressed: onObscureToggle,

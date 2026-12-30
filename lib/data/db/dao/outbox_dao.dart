@@ -1472,6 +1472,20 @@ class OutboxDao extends DatabaseAccessor<AppDatabase> with _$OutboxDaoMixin {
         );
   }
 
+  /// The document deletes of [companyId] the server wants a password for:
+  /// what a cancelled prompt drops.
+  Future<List<OutboxRow>> refusedDocumentDeletes({required String companyId}) =>
+      (select(outbox)
+            ..where(
+              (o) =>
+                  o.companyId.equals(companyId) &
+                  o.state.equals('pending') &
+                  o.mutationKind.equals(MutationKind.documentDelete.wireName) &
+                  o.lastStatusCode.equals(412),
+            )
+            ..orderBy([(o) => OrderingTerm(expression: o.id)]))
+          .get();
+
   /// Make due now the [companyId] rows a not-sent failure parked for a short
   /// wait — pending, with no status (nothing answered), due within [window]
   /// — after whatever held them has cleared: a passed Cloudflare check

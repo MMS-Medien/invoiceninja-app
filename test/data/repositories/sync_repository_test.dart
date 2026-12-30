@@ -1533,12 +1533,35 @@ void main() {
       },
     );
 
+    test('a refused password prompts again each time, until the row dies '
+        '(invoiceninja/app#280)', () async {
+      final disp = _ProgrammableDispatcher()
+        ..queueThrow(const PasswordRequiredException());
+      for (var i = 1; i < kMaxAttempts; i++) {
+        disp.queueThrow(
+          const PasswordRequiredException.refused(wrongPassword: true),
+        );
+      }
+      final engine = makeEngine(disp);
+      final events = <SyncEvent>[];
+      engine.events.listen(events.add);
+      await enqueueClient(entityId: 'c1', kind: MutationKind.delete);
+      for (var i = 0; i < kMaxAttempts; i++) {
+        await engine.retryPasswordRows(companyId: 'co');
+        await Future<void>.delayed(Duration.zero);
+      }
+      expect(
+        events.whereType<PasswordRequiredEvent>().map((e) => e.wrongPassword),
+        [false, for (var i = 2; i < kMaxAttempts; i++) true],
+        reason: 'the last one is reported as failed, not asked again',
+      );
+      expect(events.whereType<DeadEvent>(), hasLength(1));
+    });
+
     test(
       'repeated 412s back off, prompt only once, and finally mark the row dead',
       () async {
-        // A user who cancels the sheet — or mistypes (the sheet does no
-        // server-side validation, so a wrong password is cached and 412s
-        // here) — must land in a terminal, visible state instead of being
+        // A user who cancels the sheet must land in a terminal, visible state instead of being
         // re-prompted every few minutes forever.
         final disp = _ProgrammableDispatcher();
         for (var i = 0; i < kMaxAttempts; i++) {

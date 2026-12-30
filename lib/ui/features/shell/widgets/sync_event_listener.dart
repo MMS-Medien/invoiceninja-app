@@ -340,8 +340,8 @@ class _SyncEventListenerState extends State<SyncEventListener> {
     }
 
     switch (event) {
-      case PasswordRequiredEvent():
-        await _handlePasswordRequired();
+      case PasswordRequiredEvent(:final wrongPassword):
+        await _handlePasswordRequired(wrongPassword: wrongPassword);
       case ConflictEvent():
         await _handleConflict(event);
       case ValidationFailedEvent():
@@ -569,7 +569,7 @@ class _SyncEventListenerState extends State<SyncEventListener> {
     }
   }
 
-  Future<void> _handlePasswordRequired() async {
+  Future<void> _handlePasswordRequired({required bool wrongPassword}) async {
     _dialogOpen = true;
     try {
       final services = context.read<Services>();
@@ -579,6 +579,7 @@ class _SyncEventListenerState extends State<SyncEventListener> {
         // The server just refused this row without a credential, so an
         // "exempt" OAuth user's session copy of the setting is stale — ask.
         afterRejection: true,
+        wrongPassword: wrongPassword,
       );
       // Drop deferred password events on EVERY outcome, before the `ok` check
       // below — one prompt answers for all of them, either way:
@@ -588,21 +589,28 @@ class _SyncEventListenerState extends State<SyncEventListener> {
       //  * cancelled → the user was prompted once and declined. Re-prompting is
       //    the "a cancel means ask again" behaviour #36 set out to kill, and
       //    replaying from the `finally` makes it immediate rather than in five
-      //    minutes. The rows still terminate visibly (backoff → DeadEvent →
-      //    failure toast → Outbox), which is the documented fallback.
+      //    minutes. A document delete is dropped below; the other rows still
+      //    terminate visibly (backoff → DeadEvent → failure toast → Outbox),
+      //    which is the documented fallback.
       //
       // Two rows 412-ing in one drain pass is the ordinary case (e.g. two
       // offline deletes), so this is reachable, not theoretical. Conflicts are
       // NOT dropped: each is per-entity and still needs its own resolution.
       _deferredEvents.removeWhere((e) => e is PasswordRequiredEvent);
-      if (!ok || !mounted) return;
+      final companyId = services.auth.session.value?.currentCompanyId;
+      if (companyId == null) return;
+      if (!ok) {
+        // Gone with the screen under it is not a no.
+        if (!mounted) return;
+        unawaited(
+          services.sync.discardDeclinedDocumentDeletes(companyId: companyId),
+        );
+        return;
+      }
       // Re-arm the parked password-required rows (the cache is now warm) and
       // kick a drain so they retry immediately instead of waiting out their
       // +1 min park.
-      final companyId = services.auth.session.value?.currentCompanyId;
-      if (companyId != null) {
-        unawaited(services.sync.retryPasswordRows(companyId: companyId));
-      }
+      unawaited(services.sync.retryPasswordRows(companyId: companyId));
     } finally {
       _dialogOpen = false;
       _replayDeferredEvents();

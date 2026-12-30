@@ -1875,6 +1875,25 @@ class SyncRepository {
     await drainOnce(companyId: companyId);
   }
 
+  /// The password prompt was cancelled: drop the document deletes that were
+  /// waiting for it, then send what was held behind them. The prompt is the
+  /// only confirmation a document delete has, so a cancel is a no; left
+  /// queued, it held back every later change to its record until it ran out
+  /// of attempts, a quarter of an hour later (invoiceninja/app#280). Anything
+  /// else waiting for the password stays for the Outbox to show.
+  Future<void> discardDeclinedDocumentDeletes({
+    required String companyId,
+  }) async {
+    final rows = await db.outboxDao.refusedDocumentDeletes(
+      companyId: companyId,
+    );
+    if (rows.isEmpty) return;
+    for (final row in rows) {
+      await discardOutboxRow(row.id);
+    }
+    await drainOnce(companyId: companyId);
+  }
+
   /// Send now what a not-sent failure parked for [companyId] — rows waiting
   /// out [kOfflineRetryDelay] — then kick a drain. Called once what held them
   /// is gone (a passed Cloudflare check, the network coming back), so the
@@ -2908,7 +2927,7 @@ class SyncRepository {
       await _markDead(row, e.message, 402);
       await _settleDependentsOfDeadCreate(row);
       return false;
-    } on PasswordRequiredException {
+    } on PasswordRequiredException catch (e) {
       _log.info('Password required for ${row.entityType}/${row.entityId}');
       // The server gates this mutation behind a password (e.g. a plain user
       // PUT). Upgrade the row so that once the user enters their password the
@@ -2922,22 +2941,25 @@ class SyncRepository {
       // could never reach `kMaxAttempts` and every drain trigger (the 5-min
       // refresh tick, app resume, connectivity, any new enqueue) re-emitted
       // the event below and reopened the sheet. A user who cancelled, or who
-      // mistyped (the sheet does no server-side validation, so a wrong
-      // password is cached and 412s here), got that modal every few minutes
-      // forever with no terminal state. Now it backs off and dies into the
+      // mistyped, got that modal every few minutes forever with no terminal
+      // state. Now it backs off and dies into the
       // Outbox screen like any other permanent failure — and
       // `readyPasswordRows` resurrects it if a password arrives later.
       final isFirstPark = row.attempts == 0;
       await _retryWithBackoff(row, 'Password required', 412);
-      // Prompt ONCE per row. Re-emitting on every retry is what made a cancel
-      // mean "ask again in five minutes" instead of "leave me alone"; the
-      // death path (DeadEvent → failure toast → Outbox) is the visible
-      // fallback for a row the user never unlocked.
-      if (isFirstPark) {
+      // Prompt ONCE per row, and again only for a credential the server
+      // refused: the user has just typed it, and has to be told
+      // (invoiceninja/app#280). `ApiClient` has forgotten it, so a retry nobody
+      // typed for sends none and can't come here. Re-emitting on every retry is
+      // what made a cancel mean "ask again in five minutes" instead of "leave
+      // me alone"; the death path (DeadEvent → failure toast → Outbox) is the
+      // visible fallback for a row the user never unlocked.
+      if (isFirstPark || (e.refused && row.attempts + 1 < kMaxAttempts)) {
         _events.add(
           PasswordRequiredEvent(
             entityType: handlers.type,
             entityId: row.entityId,
+            wrongPassword: e.wrongPassword,
           ),
         );
       }

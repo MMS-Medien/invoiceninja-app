@@ -48,7 +48,19 @@ class UnauthorizedException extends ApiException {
 
 /// Server demands re-auth with the user's password (e.g. on delete / purge).
 class PasswordRequiredException extends ApiException {
-  const PasswordRequiredException([super.message = 'Password required']);
+  const PasswordRequiredException([super.message = 'Password required'])
+    : refused = false,
+      wrongPassword = false;
+
+  /// The server refused the credential that was sent: a password
+  /// ([wrongPassword]), or a sign-in provider's token.
+  const PasswordRequiredException.refused({required this.wrongPassword})
+    : refused = true,
+      super('Password required');
+
+  /// A credential went out and the server said no, as opposed to none sent.
+  final bool refused;
+  final bool wrongPassword;
 }
 
 /// Server refused the request because the account's plan tier doesn't cover
