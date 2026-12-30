@@ -232,6 +232,9 @@ class _TimeEntryEditorSheetState extends State<TimeEntryEditorSheet> {
   }
 
   void _cancel() {
+    // Too late: Escape during a save would close it, and the save would then
+    // close the page under it.
+    if (_busy) return;
     widget.draft?.discarded = true;
     Navigator.of(context).pop();
   }
@@ -357,6 +360,7 @@ class _TimeEntryEditorSheetState extends State<TimeEntryEditorSheet> {
   /// then runs [then].
   Future<void> _commit({VoidCallback? then}) async {
     if (_busy) return;
+    _busy = true;
     final focus = FocusManager.instance.primaryFocus;
     if (focus != null && focus.context != null) {
       focus.unfocus();
@@ -368,14 +372,11 @@ class _TimeEntryEditorSheetState extends State<TimeEntryEditorSheet> {
     final entry = _compose();
     final navigator = Navigator.of(context);
     if (host == null) {
-      navigator.pop(entry);
+      if (_isOnTop) navigator.pop(entry);
       return;
     }
     if (!_isUnchanged(entry)) {
-      setState(() {
-        _busy = true;
-        _error = null;
-      });
+      setState(() => _error = null);
       String? error;
       try {
         error = await host.onSave(entry);
@@ -391,9 +392,13 @@ class _TimeEntryEditorSheetState extends State<TimeEntryEditorSheet> {
         return;
       }
     }
-    navigator.pop();
+    if (_isOnTop) navigator.pop();
     then?.call();
   }
+
+  /// Closed already, it stays mounted while it fades out, and another pop would
+  /// take the page under it.
+  bool get _isOnTop => ModalRoute.of(context)?.isCurrent ?? true;
 
   Future<void> _remove() async {
     if (_busy) return;
@@ -402,6 +407,7 @@ class _TimeEntryEditorSheetState extends State<TimeEntryEditorSheet> {
       Navigator.of(context).pop(TimeEntryEditorSheet.removeSentinel);
       return;
     }
+    _busy = true;
     Navigator.of(context).pop();
     await host.onRemove();
   }

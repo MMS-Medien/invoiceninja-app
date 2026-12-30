@@ -3,7 +3,9 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:admin/data/models/value/date.dart';
+import 'package:admin/domain/entity_type.dart';
 import 'package:admin/domain/tasks/tasks_view_mode.dart';
+import 'package:admin/ui/core/list/list_entry_signal.dart';
 import 'package:admin/ui/features/tasks/views/task_calendar_screen.dart';
 import 'package:admin/ui/features/tasks/views/task_daily_screen.dart';
 import 'package:admin/ui/features/tasks/views/task_weekly_screen.dart';
@@ -66,6 +68,15 @@ void main() {
       expect(before, isNot(today));
       await away(tester, router, '/tasks/t1/edit');
       expect(shown(), before);
+      router.go('/tasks/t1/edit');
+      await _frames(tester);
+      // Tasks in the side menu, from the task itself.
+      router.go('/tasks');
+      ListEntrySignal.announce(EntityType.task);
+      await _frames(tester);
+      expect(shown(), today);
+      await tester.tap(find.byIcon(Icons.chevron_left).first);
+      await _frames(tester);
       await away(tester, router, '/clients');
       expect(shown(), today);
       await tester.pumpWidget(const SizedBox.shrink());

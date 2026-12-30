@@ -30,6 +30,8 @@ final _ten = TimeEntry(start: _at(10), stop: _at(11));
 void main() {
   late ShellFixture fixture;
   late BuildContext host;
+  final laneShown = ValueNotifier(true);
+  final laneHome = find.byKey(const Key('home'));
 
   Future<void> store(
     WidgetTester tester,
@@ -87,11 +89,18 @@ void main() {
     addTearDown(fixture.dispose);
     await tester.runAsync(() => fixture.services.auth.restore());
     await store(tester, [_nine, _ten]);
-    final home = Builder(
-      builder: (c) {
-        host = c;
-        return const SizedBox.expand();
-      },
+    laneShown.value = true;
+    final home = ValueListenableBuilder(
+      key: const Key('home'),
+      valueListenable: laneShown,
+      builder: (_, shown, _) => !shown
+          ? const SizedBox.shrink()
+          : Builder(
+              builder: (c) {
+                host = c;
+                return const SizedBox.expand();
+              },
+            ),
     );
     await tester.pumpWidget(
       wrapWithShell(fixture.services, home, router: router?.call(home)),
@@ -151,6 +160,36 @@ void main() {
     await tester.tap(find.text('UNDO'));
     await settle(tester);
     expect((await log(tester)).first.description, 'Sketch');
+    await done(tester);
+  });
+
+  testWidgets('it still saves once the page under it dropped the timeline', (
+    tester,
+  ) async {
+    await open(tester);
+    await tester.enterText(note, 'Kept');
+    // A tablet turned: the Day view shows its list instead.
+    laneShown.value = false;
+    await tester.pump();
+    expect(host.mounted, isFalse);
+    await tester.tap(find.text('Save'));
+    await settle(tester);
+    expect(form, findsNothing);
+    expect((await log(tester)).first.description, 'Kept');
+    await done(tester);
+  });
+
+  testWidgets('Escape during a save closes nothing more than the form', (
+    tester,
+  ) async {
+    await open(tester);
+    await tester.enterText(note, 'Once');
+    await tester.tap(find.text('Save'));
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await settle(tester);
+    expect(form, findsNothing);
+    expect(laneHome, findsOneWidget);
+    expect((await log(tester)).first.description, 'Once');
     await done(tester);
   });
 

@@ -204,7 +204,8 @@ class TimelineLane extends StatefulWidget {
   final void Function(Task task) onOpen;
 
   /// Edits a block's entry in place, beside [anchor] (global).
-  final Future<void> Function(LaneBlock block, Rect anchor)? onEdit;
+  /// Returns whether the task's time was changed.
+  final Future<bool> Function(LaneBlock block, Rect anchor)? onEdit;
 
   /// Null where the user may not log time: no drawing new blocks.
   final LaneCreate? onCreate;
@@ -542,14 +543,23 @@ class TimelineLaneState extends State<TimelineLane> {
     if (_editing != null) return;
     final on = day ?? _selectedDay(b);
     setState(() => _editing = b.key);
+    var changed = false;
     try {
-      await onEdit(
+      changed = await onEdit(
         b,
         anchor ??
             _globalRect(widget.days.indexOf(on), b.startMinute, b.endMinute),
       );
     } finally {
-      if (mounted) setState(() => _editing = null);
+      if (mounted) {
+        setState(() {
+          _editing = null;
+          // A block's key is its place in the log, which the change may have
+          // given to another entry: Delete or an arrow key would hit that one.
+          if (changed) _selected = null;
+        });
+        if (changed) _laneFocus.requestFocus();
+      }
     }
   }
 

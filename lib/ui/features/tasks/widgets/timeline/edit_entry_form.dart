@@ -20,7 +20,8 @@ import 'package:admin/ui/features/tasks/widgets/timeline/timeline_lane.dart';
 /// editor beside it, or a bottom sheet on a narrow window, so a small fix
 /// doesn't leave the day (docs/timeline-lane.md § A click edits the entry).
 /// Every way out but Cancel saves, and a refused save keeps the form open.
-Future<void> showEditEntryForm(
+/// Returns whether the task's time was changed.
+Future<bool> showEditEntryForm(
   BuildContext context, {
   required String companyId,
   required LaneBlock block,
@@ -30,6 +31,7 @@ Future<void> showEditEntryForm(
   final services = context.read<Services>();
   final task = block.task;
   final was = block.entry;
+  final router = GoRouter.maybeOf(context);
   Company? company;
   try {
     company = await services.company
@@ -39,7 +41,12 @@ Future<void> showEditEntryForm(
   } catch (_) {
     // The defaults below.
   }
-  if (!context.mounted) return;
+  if (!context.mounted) return false;
+  // The page under the form may drop its timeline while the form is open (a
+  // tablet turned, a window made narrow), and the lane's context with it: the
+  // form saves through the navigator's.
+  final app = Navigator.of(context, rootNavigator: true).context;
+  var changed = false;
 
   /// Null once saved, else why not.
   Future<String?> save(TimeEntry next) async {
@@ -47,25 +54,27 @@ Future<void> showEditEntryForm(
         .watch(companyId: companyId, id: task.id)
         .first
         .timeout(const Duration(seconds: 5), onTimeout: () => task);
-    if (!context.mounted) return null;
+    // Never null for a change that was not saved: null closes the form.
+    if (!app.mounted) return '';
     if (fresh == null || fresh.isDeleted) {
-      return context.tr('timeline_not_saved');
+      return app.tr('timeline_not_saved');
     }
-    if (fresh.isInvoiced) return context.tr('timeline_invoiced');
+    if (fresh.isInvoiced) return app.tr('timeline_invoiced');
     if (!laneLog(fresh).contains(was)) {
-      return context.tr('timeline_changed_elsewhere');
+      return app.tr('timeline_changed_elsewhere');
     }
     final edit = editLaneEntry(fresh, was, next, now: DateTime.now());
-    if (edit == null) return context.tr('please_enter_a_valid_duration');
+    if (edit == null) return app.tr('please_enter_a_valid_duration');
     if (edit.problem case final problem?) {
       return timeLogProblemMessage(
-        context,
+        app,
         problem,
         formatter: services.formatterIfReady(companyId),
       );
     }
-    final saved = await edits.saveEntry(context, fresh, edit);
-    return saved || !context.mounted ? null : context.tr('timeline_not_saved');
+    changed = await edits.saveEntry(app, fresh, edit);
+    if (changed) return null;
+    return app.mounted ? app.tr('timeline_not_saved') : '';
   }
 
   final start = was.start?.toLocal();
@@ -95,13 +104,13 @@ Future<void> showEditEntryForm(
         onSave: save,
         onRemove: () async {
           final edit = removeLaneEntry(task, block.index);
-          if (edit == null || !context.mounted) return;
-          await edits.commit(context, block, edit, LaneChange.remove);
+          if (edit == null || !app.mounted) return;
+          changed = true;
+          await edits.commit(app, block, edit, LaneChange.remove);
         },
-        onOpenTask: () {
-          if (context.mounted) context.go('/tasks/${task.id}/edit');
-        },
+        onOpenTask: () => router?.go('/tasks/${task.id}/edit'),
       ),
     ),
   );
+  return changed;
 }

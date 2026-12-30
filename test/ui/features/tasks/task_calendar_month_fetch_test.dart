@@ -356,6 +356,26 @@ void main() {
     });
   });
 
+  test(
+    'a week come back to stays that week once the first weekday is known',
+    () {
+      // Seeded with Sunday until the company's first weekday is read.
+      final vm = TaskCalendarViewModel(
+        repo: _RecordingRepo(),
+        companyId: 'co',
+        focusDay: const Date(2026, 12, 14),
+      )..setShowsWeek(true);
+      addTearDown(vm.dispose);
+      expect(vm.weekStart, const Date(2026, 12, 13));
+      vm.setFirstDayOfWeek(1);
+      expect(vm.weekStart, const Date(2026, 12, 14));
+      vm
+        ..prevMonth()
+        ..setFirstDayOfWeek(0);
+      expect(vm.weekStart, const Date(2026, 12, 6));
+    },
+  );
+
   test('setFirstDayOfWeek fires NO refetch', () async {
     // The assertion that pins month alignment. Hosts seed `firstDayOfWeek`
     // from the company and correct it from the locale on their first frame,

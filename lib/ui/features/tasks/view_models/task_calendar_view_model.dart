@@ -58,6 +58,7 @@ class TaskCalendarViewModel extends ChangeNotifier with TaskFiltersMixin {
     // Back from a task opened here: its month, and its week should Week show.
     if (focusDay != null) {
       _month = Date(focusDay.year, focusDay.month, 1);
+      _weekOf = focusDay;
       _weekStart = startOfWeek(focusDay, _firstDayOfWeek);
     }
     _sub = repo.watchAllActive(companyId: companyId).listen(_onTasks);
@@ -324,8 +325,9 @@ class TaskCalendarViewModel extends ChangeNotifier with TaskFiltersMixin {
   void setFirstDayOfWeek(int value) {
     if (_firstDayOfWeek == value) return;
     _firstDayOfWeek = value;
-    // A week already shown follows the company's first weekday.
-    final shown = _weekStart;
+    // A week already shown follows the company's first weekday: from the day it
+    // was opened on, since a Monday snapped to its Sunday first is a week early.
+    final shown = _weekOf ?? _weekStart;
     if (shown != null) _weekStart = startOfWeek(shown, value);
     if (!_disposed) notifyListeners();
   }
@@ -344,6 +346,9 @@ class TaskCalendarViewModel extends ChangeNotifier with TaskFiltersMixin {
 
   bool _week = false;
   Date? _weekStart;
+
+  /// The day [_weekStart] was worked out from, until another week is shown.
+  Date? _weekOf;
 
   /// Whether the calendar shows a week on the timeline lane, not the month.
   bool get showsWeek => _week;
@@ -370,6 +375,7 @@ class TaskCalendarViewModel extends ChangeNotifier with TaskFiltersMixin {
   /// week (today's if it is there), Month on the week's month.
   void setShowsWeek(bool week) {
     if (week == _week) return;
+    if (!week) _weekOf = null;
     if (week) {
       _weekStart = weekStart;
     } else {
@@ -383,6 +389,7 @@ class TaskCalendarViewModel extends ChangeNotifier with TaskFiltersMixin {
 
   void _setWeekStart(Date start) {
     if (start == _weekStart) return;
+    _weekOf = null;
     _weekStart = start;
     _month = Date(start.year, start.month, 1);
     if (!_disposed) notifyListeners();
@@ -438,6 +445,7 @@ class TaskCalendarViewModel extends ChangeNotifier with TaskFiltersMixin {
     if (next == _month) return;
     _month = next;
     _weekStart = null;
+    _weekOf = null;
     if (!_disposed) notifyListeners();
     unawaited(ensureMonthLoaded());
   }

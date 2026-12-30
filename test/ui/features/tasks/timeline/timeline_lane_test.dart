@@ -54,7 +54,7 @@ void main() {
     List<Task> tasks, {
     TextDirection direction = TextDirection.ltr,
     List<Date> days = const [day],
-    Future<void> Function(LaneBlock block, Rect anchor)? onEdit,
+    Future<bool> Function(LaneBlock block, Rect anchor)? onEdit,
   }) async {
     commits = [];
     creates = [];
@@ -374,10 +374,17 @@ void main() {
   testWidgets('a click or Enter edits the entry beside its block, and opens '
       'the task where it can\'t be changed', (tester) async {
     final edited = <(String, Rect)>[];
-    await pumpLane(tester, [
-      task('Design', [TimeEntry(start: at(11), stop: at(12))]),
-      task('Billed', [TimeEntry(start: at(9), stop: at(10))], invoiceId: 'i'),
-    ], onEdit: (b, anchor) async => edited.add((b.task.id, anchor)));
+    await pumpLane(
+      tester,
+      [
+        task('Design', [TimeEntry(start: at(11), stop: at(12))]),
+        task('Billed', [TimeEntry(start: at(9), stop: at(10))], invoiceId: 'i'),
+      ],
+      onEdit: (b, anchor) async {
+        edited.add((b.task.id, anchor));
+        return false;
+      },
+    );
     await tester.tap(find.text('Design'), kind: PointerDeviceKind.mouse);
     await tester.pump();
     expect(edited.single.$1, 'Design');
@@ -394,5 +401,24 @@ void main() {
     await tester.pump();
     expect(opened, ['Billed']);
     expect(edited, hasLength(2));
+  });
+
+  testWidgets('once an edit changed the time, no block is left selected: its '
+      'place may be another entry by now', (tester) async {
+    for (final changed in [false, true]) {
+      await pumpLane(tester, [
+        task('Design', [
+          TimeEntry(start: at(9), stop: at(10)),
+          TimeEntry(start: at(11), stop: at(12)),
+        ]),
+      ], onEdit: (_, _) async => changed);
+      final block = find.byKey(const ValueKey('lane-2026-03-17-Design#0'));
+      await tester.tap(block, kind: PointerDeviceKind.mouse);
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.delete);
+      await tester.pump();
+      expect(commits, hasLength(changed ? 0 : 1));
+      await tester.pumpWidget(const SizedBox.shrink());
+    }
   });
 }
