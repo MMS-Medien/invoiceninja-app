@@ -89,6 +89,21 @@
     <control>touch</control>
   </supports>
   <releases>
+    <release version="5.1.50" date="2026-12-30">
+      <description>
+        <ul>
+          <li>Money brief: who to remind, what is due and what to invoice, on one page</li>
+          <li>Click a time entry on the timeline to edit it beside its block</li>
+          <li>Dictate to the AI assistant on your phone</li>
+          <li>Tap a tag to see only its products when adding items</li>
+          <li>Arrows step the dashboard a month, a quarter or a year</li>
+          <li>Emailing a draft with an old date asks first</li>
+          <li>A paperclip marks records with documents</li>
+          <li>Web addresses in custom fields are links</li>
+          <li>After a wrong password, the app says so</li>
+        </ul>
+      </description>
+    </release>
     <release version="5.1.49" date="2026-12-25">
       <description>
         <ul>
