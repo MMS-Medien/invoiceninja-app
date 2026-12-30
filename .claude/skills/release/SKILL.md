@@ -143,12 +143,16 @@ Flathub (`docs/flatpak.md`). Run the wait with `run_in_background`, so it ends
 with one notification:
 
 ```sh
-for i in {1..180}; do gh release view "v<version>" >/dev/null 2>&1 && break; sleep 60; done
-gh release view "v<version>" >/dev/null 2>&1 \
+live() { [ "$(gh release view "v<version>" --json isDraft -q .isDraft 2>/dev/null)" = false ]; }
+for i in {1..180}; do live && break; sleep 60; done
+live \
   && gh workflow run update.yml -R flathub/com.invoiceninja.InvoiceNinja \
   || echo "no v<version> release after 3 h: Deploy to all's release job failed?"
 ```
 
+- The release is a draft for up to a minute before it is published, and `gh release view`
+  finds a draft too: started then, the update sees the previous version, does nothing and
+  still ends green (5.1.50). Hence `isDraft`.
 - If the release job failed, say so and skip this; the failed run is what to report.
 - Deploy to all's `flathub` leg then sees the update PR within minutes and follows it
   to the merge.
