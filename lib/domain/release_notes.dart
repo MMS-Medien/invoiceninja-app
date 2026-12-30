@@ -421,6 +421,237 @@ List<ReleaseNotes> releasesToShow({
 
 const List<ReleaseNotes> kReleaseNotes = [
   ReleaseNotes(
+    version: '5.1.50',
+    highlights: [
+      ReleaseHighlight(
+        icon: Icons.wb_sunny_outlined,
+        title: 'Money brief',
+        body:
+            'Who to remind, what is due and what to invoice, on one page. Open '
+            'it from the dashboard, or get it each morning.',
+        target: ReleaseHighlightRoute('/brief'),
+        major: true,
+      ),
+      ReleaseHighlight(
+        icon: Icons.auto_awesome_outlined,
+        title: 'Automatic timesheets',
+        body:
+            "Drafts your day's time entries from the apps you worked in. What "
+            'is recorded stays on your Mac. Turn it on here.',
+        target: ReleaseHighlightRoute(
+          '/settings/device_settings',
+          setting: 'automatic_timesheets',
+        ),
+        major: true,
+        onlyOn: {ReleaseNoteSurface.mac},
+      ),
+      ReleaseHighlight(
+        icon: Icons.auto_awesome_outlined,
+        title: 'AI on your own server',
+        body:
+            'Set up the AI assistant with your own Anthropic key, or connect '
+            'your own AI app.',
+        target: ReleaseHighlightRoute(
+          '/settings/account_management',
+          setting: 'assistant',
+          adminOnly: true,
+        ),
+        major: true,
+        hiddenOn: {ReleaseNoteSurface.hosted},
+      ),
+      ReleaseHighlight(
+        icon: Icons.mic_none_outlined,
+        title: 'Dictate to the AI assistant',
+        body:
+            'Tap the microphone and speak. You check the text before it goes.',
+        target: ReleaseHighlightAssistant(),
+        onlyOn: {ReleaseNoteSurface.ios, ReleaseNoteSurface.mac, ...kOnAndroid},
+      ),
+      ReleaseHighlight(
+        icon: Icons.edit_calendar_outlined,
+        title: 'Edit time on the timeline',
+        body:
+            'Click an entry to change it beside its block, without leaving the day.',
+        target: ReleaseHighlightRoute('/tasks', module: EntityType.task),
+      ),
+    ],
+    items: [
+      ReleaseNoteItem(
+        'Added: Money brief, one page with what to do about your money '
+        'today: who to remind about late invoices, quotes about to '
+        'expire, work to invoice and what is due. Open it from the '
+        'dashboard, or have it sent as a message each morning in Device '
+        'Settings > Notifications',
+      ),
+      ReleaseNoteItem(
+        "Added: On the Mac, automatic timesheets draft your day's time "
+        'entries from the apps you worked in, for you to approve. What '
+        'is recorded stays on your Mac. It is off until you turn it on '
+        'in Device Settings > Time Tracking',
+        inApp:
+            "Added: Automatic timesheets draft your day's time entries from "
+            'the apps you worked in, for you to approve. What is recorded '
+            'stays on your Mac. It is off until you turn it on in Device '
+            'Settings > Time Tracking',
+        onlyOn: {ReleaseNoteSurface.mac},
+      ),
+      ReleaseNoteItem(
+        'Added: On self-hosted servers, the AI assistant answers '
+        'questions about your invoices, clients and payments, using '
+        'your own Anthropic key. Settings > Account Management > '
+        'Integrations > AI shows how to set it up, and how to connect '
+        'your own AI app, such as Claude Code',
+        hiddenOn: {ReleaseNoteSurface.hosted},
+      ),
+      ReleaseNoteItem(
+        'Added: On iPhone, iPad, Android and Mac, dictate to the AI '
+        'assistant with the new microphone. You can check the text '
+        'before you send it',
+        inApp:
+            'Added: Dictate to the AI assistant with the new microphone. '
+            'You can check the text before you send it',
+        onlyOn: {ReleaseNoteSurface.ios, ReleaseNoteSurface.mac, ...kOnAndroid},
+        hiddenOn: {ReleaseNoteSurface.hosted},
+      ),
+      ReleaseNoteItem(
+        'Added: Click a time entry on the timeline to edit it beside '
+        'its block, without leaving the day',
+      ),
+      ReleaseNoteItem(
+        "Added: Add items has a row of your products' tags. Tap one to "
+        'see only the products that have it',
+      ),
+      ReleaseNoteItem(
+        'Added: Create a new expense while adding items to an invoice, '
+        'already set to its client',
+      ),
+      ReleaseNoteItem(
+        "Added: Arrows beside the dashboard's date range go a month, a "
+        'quarter or a year back and forward',
+      ),
+      ReleaseNoteItem(
+        'Added: Emailing a draft with an old date or a due date that '
+        "has passed now asks first, and can use today's date "
+        '[#282](https://github.com/invoiceninja/app/issues/282)',
+      ),
+      ReleaseNoteItem(
+        'Added: A Use default button brings back your standard terms '
+        'and footer '
+        '[#283](https://github.com/invoiceninja/app/issues/283)',
+      ),
+      ReleaseNoteItem(
+        'Added: A paperclip marks the records that have documents, in '
+        'lists and on the task board',
+      ),
+      ReleaseNoteItem('Added: A web address in a custom field is now a link'),
+      ReleaseNoteItem(
+        "Added: Finishing a project's last open task offers to archive "
+        'the project '
+        '[#264](https://github.com/invoiceninja/app/issues/264)',
+      ),
+      ReleaseNoteItem(
+        "Updated: Pick an invoice's project beside its client, from "
+        "that client's own projects "
+        '[#270](https://github.com/invoiceninja/app/issues/270)',
+      ),
+      ReleaseNoteItem(
+        'Updated: Going back from a task returns to the day you were on',
+      ),
+      ReleaseNoteItem(
+        'Updated: The product search also finds products by the name of '
+        'a tag',
+      ),
+      ReleaseNoteItem(
+        'Updated: The mouse wheel and the up and down keys change a '
+        'time [#273](https://github.com/invoiceninja/app/issues/273)',
+      ),
+      ReleaseNoteItem(
+        'Updated: Editing in a side pane or on a phone now shows '
+        'whether your changes are saved '
+        '[#272](https://github.com/invoiceninja/app/issues/272)',
+      ),
+      ReleaseNoteItem(
+        'Updated: On iPhone, Android and Mac, the Needs attention '
+        'widget says who to remind today',
+        inApp: 'Updated: The Needs attention widget says who to remind today',
+        onlyOn: {ReleaseNoteSurface.ios, ReleaseNoteSurface.mac, ...kOnAndroid},
+      ),
+      ReleaseNoteItem(
+        "Updated: A client's statement can be opened in full screen",
+      ),
+      ReleaseNoteItem(
+        'Updated: Signing in to the hosted service and resetting a '
+        'password are now protected from bots by Cloudflare',
+        hiddenOn: {ReleaseNoteSurface.selfHosted},
+      ),
+      ReleaseNoteItem(
+        'Updated: Account owners find a Delete Account link in User '
+        'Details',
+      ),
+      ReleaseNoteItem(
+        "Updated: In German, a record's number no longer has a # before "
+        'it',
+      ),
+      ReleaseNoteItem(
+        'Fixed: After a wrong password, the app now says so and asks '
+        'again [#280](https://github.com/invoiceninja/app/issues/280)',
+      ),
+      ReleaseNoteItem(
+        "Fixed: A project's hours now show two decimals, so 15 minutes "
+        'reads 0.25 h '
+        '[#277](https://github.com/invoiceninja/app/issues/277)',
+      ),
+      ReleaseNoteItem(
+        "Fixed: A project's rate no longer disappears when it comes "
+        'from a group with a long name '
+        '[#278](https://github.com/invoiceninja/app/issues/278)',
+      ),
+      ReleaseNoteItem(
+        'Fixed: On phones, a time you typed is kept when you tap Done '
+        'on the keyboard',
+        onlyOn: {ReleaseNoteSurface.ios, ...kOnAndroid, ReleaseNoteSurface.web},
+      ),
+      ReleaseNoteItem(
+        'Fixed: Scan Receipt no longer takes the number of articles, a '
+        "loyalty card's total or a VAT line for the total",
+        onlyOn: {
+          ReleaseNoteSurface.ios,
+          ReleaseNoteSurface.mac,
+          ReleaseNoteSurface.android,
+          ReleaseNoteSurface.windows,
+        },
+      ),
+      ReleaseNoteItem(
+        "Fixed: An email refused for your account's daily limit now "
+        'says so, and when to try again',
+      ),
+      ReleaseNoteItem(
+        "Fixed: The date picker on a client's statement is no longer "
+        'cut off',
+      ),
+      ReleaseNoteItem(
+        'Fixed: Comparing whole months on the dashboard now uses whole '
+        'months on both sides',
+      ),
+      ReleaseNoteItem(
+        'Fixed: The plus on the Log Time button is easy to read again',
+      ),
+      ReleaseNoteItem('Fixed: An error after tapping away from selected text'),
+      ReleaseNoteItem(
+        "Fixed: A client's new location now starts with a country, as "
+        'an invoice or quote at one without a country could not be '
+        'opened or emailed',
+      ),
+      ReleaseNoteItem(
+        'Fixed: A task description logged from the timer no longer '
+        'shows stray codes around the text',
+      ),
+      ReleaseNoteItem(
+        'Fixed: The fields of a time entry are all the same height',
+      ),
+    ],
+  ),
+  ReleaseNotes(
     version: '5.1.49',
     highlights: [
       ReleaseHighlight(

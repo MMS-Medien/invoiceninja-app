@@ -1,0 +1,9 @@
+- Money brief: who to remind, what is due and what to invoice, on one page
+- Click a time entry on the timeline to edit it beside its block
+- Dictate to the AI assistant on your phone
+- Tap a tag to see only its products when adding items
+- Arrows step the dashboard a month, a quarter or a year
+- Emailing a draft with an old date asks first
+- A paperclip marks records with documents
+- Web addresses in custom fields are links
+- After a wrong password, the app says so
