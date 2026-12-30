@@ -22,6 +22,14 @@ import 'package:admin/utils/formatting.dart';
 /// just sliced), which is why this shipped unnoticed.
 const double _kCellMinHeight = 36;
 
+/// The padding `InDateField` and `InTimeField` have, so the duration and the
+/// description beside and under them are the same height with their text on the
+/// same line.
+EdgeInsetsGeometry _cellPadding(BuildContext context) => EdgeInsets.symmetric(
+  horizontal: InSpacing.md(context),
+  vertical: InSizes.fieldPadV,
+);
+
 /// Desktop time-log editor: a tabular layout with inline-editable cells
 /// per entry plus a full-width description `TextField` underneath. Lives
 /// alongside the mobile [TimeEntryRow] list — `TaskEditTimesSection`
@@ -691,18 +699,16 @@ class _DurationCellState extends State<_DurationCell> {
         focusNode: _focusNode,
         textAlignVertical: TextAlignVertical.center,
         style: const TextStyle(
-          fontSize: 12,
+          fontSize: 14,
           fontFeatures: [FontFeature.tabularFigures()],
         ),
         decoration: InputDecoration(
           isDense: true,
-          contentPadding: const EdgeInsets.symmetric(
-            horizontal: 8,
-            vertical: 8,
-          ),
+          contentPadding: _cellPadding(context),
           suffixIcon: DurationMenuButton(
             iconSize: 18,
             padding: EdgeInsets.zero,
+            compact: true,
             onSelected: _applyPreset,
           ),
           suffixIconConstraints: const BoxConstraints(
@@ -816,11 +822,11 @@ class _DescriptionFieldState extends State<_DescriptionField> {
       minLines: 1,
       maxLines: 10,
       textCapitalization: TextCapitalization.sentences,
-      style: const TextStyle(fontSize: 13),
+      style: const TextStyle(fontSize: 14),
       decoration: InputDecoration(
         hintText: context.tr('description'),
         isDense: true,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+        contentPadding: _cellPadding(context),
       ),
       onChanged: (v) {
         _externalText = v;

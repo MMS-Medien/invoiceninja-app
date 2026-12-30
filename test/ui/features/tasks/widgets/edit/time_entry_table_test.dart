@@ -80,6 +80,35 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
+  testWidgets(
+    'every field of an entry is the same height',
+    (tester) async {
+      await pumpTable(tester, vmWith([stopped(8)]));
+      while (tester.takeException() != null) {}
+
+      final heights = [
+        for (final e in find.byType(InputDecorator).evaluate())
+          (e.renderObject! as RenderBox).size.height,
+      ];
+      // Date, start, end, duration and the description under them.
+      expect(heights, hasLength(5));
+      expect(heights.toSet(), hasLength(1), reason: '$heights');
+      // And no taller than its text asks for: a floor above that stretches the
+      // cell but not the box drawn in it, which is how they came to differ.
+      expect(heights.first, greaterThan(36));
+
+      final row = [
+        for (final e in find.byType(EditableText).evaluate().take(4))
+          tester.getCenter(find.byWidget(e.widget)).dy,
+      ];
+      expect(row.toSet(), hasLength(1), reason: '$row');
+    },
+    variant: const TargetPlatformVariant({
+      TargetPlatform.macOS,
+      TargetPlatform.android,
+    }),
+  );
+
   testWidgets('renders the normal single-running log fine', (tester) async {
     await pumpTable(tester, vmWith([stopped(8), running(9)]));
 

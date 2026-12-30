@@ -2,6 +2,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:admin/app/design_tokens.dart';
 import 'package:admin/l10n/localization.dart';
 import 'package:admin/ui/core/widgets/example_hint.dart';
 import 'package:admin/ui/core/widgets/field_label.dart';
@@ -312,14 +313,16 @@ class _InTimeFieldState extends State<InTimeField> {
         enabled: widget.enabled,
         autofocus: widget.autofocus,
         textAlignVertical: TextAlignVertical.center,
-        style: const TextStyle(fontSize: 12),
+        // The size and padding of [InDateField], which it nearly always sits
+        // beside: at its own smaller ones it came out 12 px shorter.
+        style: const TextStyle(fontSize: 14),
         decoration: InputDecoration(
           isDense: true,
           labelText: widget.labelText,
           hintText: _hint(context),
-          contentPadding: const EdgeInsets.symmetric(
-            horizontal: 8,
-            vertical: 8,
+          contentPadding: EdgeInsets.symmetric(
+            horizontal: InSpacing.md(context),
+            vertical: InSizes.fieldPadV,
           ),
           suffixIcon: Row(
             mainAxisSize: MainAxisSize.min,

@@ -13,11 +13,16 @@ class DurationMenuButton extends StatelessWidget {
     required this.onSelected,
     this.iconSize = 24,
     this.padding = const EdgeInsets.all(8),
+    this.compact = false,
   });
 
   final ValueChanged<Duration> onSelected;
   final double iconSize;
   final EdgeInsetsGeometry padding;
+
+  /// For a field in a row of them: the size of the date and time fields' own
+  /// buttons, so it doesn't make this one taller.
+  final bool compact;
 
   /// Eight rows and half of the ninth: the cut row says there is more.
   static const double _maxHeight = 8.5 * kMinInteractiveDimension + 8;
@@ -29,6 +34,9 @@ class DurationMenuButton extends StatelessWidget {
       icon: Icon(Icons.arrow_drop_down, size: iconSize),
       padding: padding,
       iconSize: iconSize,
+      style: compact
+          ? IconButton.styleFrom(visualDensity: VisualDensity.compact)
+          : null,
       constraints: const BoxConstraints(
         minWidth: 112,
         maxWidth: 280,

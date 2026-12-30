@@ -318,11 +318,6 @@ class _InDateFieldState extends State<InDateField> {
     widget.onChanged(picked);
   }
 
-  OutlineInputBorder _border(BuildContext context) => InFieldOutlineBorder(
-    borderRadius: BorderRadius.circular(InRadii.r1),
-    borderSide: BorderSide(color: context.inTheme.border),
-  );
-
   /// Where [InDateField.trailingAction] goes in a field [width] wide: inside
   /// it only while the longer of the hint and the value still fits beside
   /// every icon (the clear button counted whenever the field is clearable,
@@ -460,8 +455,10 @@ class _InDateFieldState extends State<InDateField> {
                   horizontal: InSpacing.md(context),
                   vertical: InSizes.fieldPadV,
                 ),
-          border: dense ? InputBorder.none : _border(context),
-          enabledBorder: dense ? InputBorder.none : _border(context),
+          // Its edge is still the theme's. Without this a labelled one is 4 px
+          // taller than the text field beside it.
+          border: dense ? InputBorder.none : const InFieldOutlineBorder(),
+          enabledBorder: dense ? InputBorder.none : null,
           focusedBorder: dense
               ? UnderlineInputBorder(
                   borderSide: BorderSide(
