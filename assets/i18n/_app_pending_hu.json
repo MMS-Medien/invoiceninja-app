@@ -5112,5 +5112,6 @@
   "expenses_paid_left_out": "Már kifizetve, kihagyva: :count",
   "expenses_already_paid": "Már ki van fizetve, ezért semmi sem változott.",
   "copy_from_task": "Másolás feladatból",
-  "copy_from_task_help": "Kitölti a még üres mezőket. Az időnapló, a dátumok és az állapot nem másolódik."
+  "copy_from_task_help": "Kitölti a még üres mezőket. Az időnapló, a dátumok és az állapot nem másolódik.",
+  "expenses_paid_emails_vendors": "A szállítók e-mailt kapnak a fizetésről."
 }

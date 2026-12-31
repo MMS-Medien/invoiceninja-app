@@ -5130,5 +5130,6 @@
   "expenses_paid_left_out": "Reeds betaal, uitgelaat: :count",
   "expenses_already_paid": "Reeds betaal, so niks is verander nie.",
   "copy_from_task": "Kopieer van ’n taak",
-  "copy_from_task_help": "Vul die velde in wat nog leeg is. Die tydlog, datums en status word nie gekopieer nie."
+  "copy_from_task_help": "Vul die velde in wat nog leeg is. Die tydlog, datums en status word nie gekopieer nie.",
+  "expenses_paid_emails_vendors": "Verskaffers word per e-pos van die betaling in kennis gestel."
 }

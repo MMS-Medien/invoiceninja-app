@@ -5041,5 +5041,6 @@
   "expenses_paid_left_out": "Déjà payées, laissées de côté : :count",
   "expenses_already_paid": "Déjà payé, rien n'a donc été modifié.",
   "copy_from_task": "Copier d'une tâche",
-  "copy_from_task_help": "Remplit les champs encore vides. Le journal de temps, les dates et le statut ne sont pas copiés."
+  "copy_from_task_help": "Remplit les champs encore vides. Le journal de temps, les dates et le statut ne sont pas copiés.",
+  "expenses_paid_emails_vendors": "Les fournisseurs recevront un courriel au sujet du paiement."
 }

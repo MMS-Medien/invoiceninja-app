@@ -5124,5 +5124,6 @@
   "expenses_paid_left_out": "Jau apmokėta, praleista: :count",
   "expenses_already_paid": "Jau apmokėta, todėl nieko nepakeista.",
   "copy_from_task": "Kopijuoti iš užduoties",
-  "copy_from_task_help": "Užpildo dar tuščius laukus. Laiko žurnalas, datos ir būsena nekopijuojami."
+  "copy_from_task_help": "Užpildo dar tuščius laukus. Laiko žurnalas, datos ir būsena nekopijuojami.",
+  "expenses_paid_emails_vendors": "Tiekėjai gaus el. laišką apie mokėjimą."
 }

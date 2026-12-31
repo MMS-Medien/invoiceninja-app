@@ -5207,5 +5207,6 @@
   "expenses_paid_left_out": "Jau apmaksāti, izlaisti: :count",
   "expenses_already_paid": "Jau apmaksāts, tāpēc nekas netika mainīts.",
   "copy_from_task": "Kopēt no uzdevuma",
-  "copy_from_task_help": "Aizpilda laukus, kas vēl ir tukši. Laika žurnāls, datumi un statuss netiek kopēti."
+  "copy_from_task_help": "Aizpilda laukus, kas vēl ir tukši. Laika žurnāls, datumi un statuss netiek kopēti.",
+  "expenses_paid_emails_vendors": "Piegādātāji saņems e-pastu par maksājumu."
 }

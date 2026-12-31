@@ -5164,5 +5164,6 @@
   "expenses_paid_left_out": "Bereits bezahlt, ausgelassen: :count",
   "expenses_already_paid": "Bereits bezahlt, daher wurde nichts geändert.",
   "copy_from_task": "Aus Aufgabe übernehmen",
-  "copy_from_task_help": "Füllt die noch leeren Felder aus. Zeiten, Datumsangaben und Status werden nicht übernommen."
+  "copy_from_task_help": "Füllt die noch leeren Felder aus. Zeiten, Datumsangaben und Status werden nicht übernommen.",
+  "expenses_paid_emails_vendors": "Die Lieferanten werden per E-Mail über die Zahlung informiert."
 }

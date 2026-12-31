@@ -5075,5 +5075,6 @@
   "expenses_paid_left_out": "Już zapłacone, pominięte: :count",
   "expenses_already_paid": "Już zapłacono, więc niczego nie zmieniono.",
   "copy_from_task": "Kopiuj z zadania",
-  "copy_from_task_help": "Wypełnia pola, które są jeszcze puste. Dziennik czasu, daty i status nie są kopiowane."
+  "copy_from_task_help": "Wypełnia pola, które są jeszcze puste. Dziennik czasu, daty i status nie są kopiowane.",
+  "expenses_paid_emails_vendors": "Dostawcy otrzymają e-mail o płatności."
 }

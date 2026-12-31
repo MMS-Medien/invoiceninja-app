@@ -14,8 +14,10 @@ import 'package:admin/app/services.dart';
 import 'package:admin/app/theme.dart';
 import 'package:admin/data/models/api/company_api_model.dart';
 import 'package:admin/data/models/api/expense_api_model.dart';
+import 'package:admin/data/models/api/vendor_api_model.dart';
 import 'package:admin/data/models/domain/company.dart';
 import 'package:admin/data/models/domain/expense.dart';
+import 'package:admin/data/models/domain/vendor.dart';
 import 'package:admin/data/models/value/company_format_settings.dart';
 import 'package:admin/data/models/value/date.dart';
 import 'package:admin/data/models/value/datetime_format.dart';
@@ -23,6 +25,7 @@ import 'package:admin/data/models/value/payment_type.dart';
 import 'package:admin/data/repositories/auth_repository.dart';
 import 'package:admin/data/repositories/company_repository.dart';
 import 'package:admin/data/repositories/statics_repository.dart';
+import 'package:admin/data/repositories/vendor_repository.dart';
 import 'package:admin/ui/core/widgets/in_date_field.dart';
 import 'package:admin/ui/core/widgets/primary_dialog_action.dart';
 import 'package:admin/ui/features/expenses/widgets/mark_expenses_paid_dialog.dart';
@@ -67,8 +70,32 @@ class _Statics implements StaticsRepository {
       throw UnimplementedError(i.memberName.toString());
 }
 
+class _Vendors implements VendorRepository {
+  @override
+  Stream<Vendor?> watch({required String companyId, required String id}) =>
+      Stream.value(
+        Vendor.fromApi(
+          VendorApi(
+            id: id,
+            contacts: [
+              VendorContactApi(
+                id: 'k',
+                email: id == 'mail' ? 'ann@example.test' : '',
+                sendEmail: true,
+              ),
+            ],
+          ),
+        ),
+      );
+  @override
+  dynamic noSuchMethod(Invocation i) =>
+      throw UnimplementedError(i.memberName.toString());
+}
+
 class _Services implements Services {
   _Services(this.company);
+  @override
+  final VendorRepository vendors = _Vendors();
   @override
   final CompanyRepository company;
   @override
@@ -98,10 +125,19 @@ class _Services implements Services {
       throw UnimplementedError(i.memberName.toString());
 }
 
-Expense _expense(String id, {String typeId = '', String paidOn = ''}) =>
-    Expense.fromApi(
-      ExpenseApi(id: id, paymentTypeId: typeId, paymentDate: paidOn),
-    );
+Expense _expense(
+  String id, {
+  String typeId = '',
+  String paidOn = '',
+  String vendorId = '',
+}) => Expense.fromApi(
+  ExpenseApi(
+    id: id,
+    paymentTypeId: typeId,
+    paymentDate: paidOn,
+    vendorId: vendorId,
+  ),
+);
 
 void main() {
   late List<Object?>? kept;
@@ -111,11 +147,13 @@ void main() {
     WidgetTester tester,
     List<Expense> selected, {
     String defaultType = '2',
+    bool notifies = false,
   }) async {
     final flow = MarkExpensesPaid();
     final company = Company.fromApi(
       CompanyApi(
         id: 'co',
+        notifyVendorWhenPaid: notifies,
         settings: {'default_expense_payment_type_id': defaultType},
       ),
     );
@@ -201,6 +239,23 @@ void main() {
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
     expect(await result, isNull);
+  });
+
+  testWidgets('says vendors are emailed only when one would be', (
+    tester,
+  ) async {
+    final line = find.textContaining('Vendors will get an email');
+    for (final (notifies, vendor, shown) in [
+      (true, 'mail', true),
+      (false, 'mail', false),
+      (true, 'none', false),
+      (true, '', false),
+    ]) {
+      await open(tester, [_expense('a', vendorId: vendor)], notifies: notifies);
+      expect(line, shown ? findsOneWidget : findsNothing);
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+    }
   });
 
   testWidgets('all paid: says so and asks nothing', (tester) async {

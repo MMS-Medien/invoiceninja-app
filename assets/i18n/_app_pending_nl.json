@@ -5162,5 +5162,6 @@
   "expenses_paid_left_out": "Al betaald, weggelaten: :count",
   "expenses_already_paid": "Al betaald, dus er is niets gewijzigd.",
   "copy_from_task": "Kopiëren uit een taak",
-  "copy_from_task_help": "Vult de velden in die nog leeg zijn. Het tijdlogboek, de datums en de status worden niet gekopieerd."
+  "copy_from_task_help": "Vult de velden in die nog leeg zijn. Het tijdlogboek, de datums en de status worden niet gekopieerd.",
+  "expenses_paid_emails_vendors": "Leveranciers krijgen een e-mail over de betaling."
 }

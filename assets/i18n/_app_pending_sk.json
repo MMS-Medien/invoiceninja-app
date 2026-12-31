@@ -5075,5 +5075,6 @@
   "expenses_paid_left_out": "Už zaplatené, vynechané: :count",
   "expenses_already_paid": "Už zaplatené, preto sa nič nezmenilo.",
   "copy_from_task": "Kopírovať z úlohy",
-  "copy_from_task_help": "Vyplní polia, ktoré sú ešte prázdne. Záznam času, dátumy a stav sa nekopírujú."
+  "copy_from_task_help": "Vyplní polia, ktoré sú ešte prázdne. Záznam času, dátumy a stav sa nekopírujú.",
+  "expenses_paid_emails_vendors": "Dodávatelia dostanú o platbe e-mail."
 }

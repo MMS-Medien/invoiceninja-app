@@ -5162,5 +5162,6 @@
   "expenses_paid_left_out": "Že plačano, izpuščeno: :count",
   "expenses_already_paid": "Že plačano, zato ni bilo nič spremenjeno.",
   "copy_from_task": "Kopiraj iz opravila",
-  "copy_from_task_help": "Izpolni polja, ki so še prazna. Dnevnik časa, datumi in stanje se ne kopirajo."
+  "copy_from_task_help": "Izpolni polja, ki so še prazna. Dnevnik časa, datumi in stanje se ne kopirajo.",
+  "expenses_paid_emails_vendors": "Dobavitelji bodo o plačilu prejeli e-pošto."
 }

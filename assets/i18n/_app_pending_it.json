@@ -5163,5 +5163,6 @@
   "expenses_paid_left_out": "Già pagate, escluse: :count",
   "expenses_already_paid": "Già pagato, quindi non è stato modificato nulla.",
   "copy_from_task": "Copia da un'attività",
-  "copy_from_task_help": "Compila i campi ancora vuoti. Il registro del tempo, le date e lo stato non vengono copiati."
+  "copy_from_task_help": "Compila i campi ancora vuoti. Il registro del tempo, le date e lo stato non vengono copiati.",
+  "expenses_paid_emails_vendors": "I fornitori riceveranno un'email sul pagamento."
 }

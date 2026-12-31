@@ -5,6 +5,7 @@ import 'package:admin/app/design_tokens.dart';
 import 'package:admin/app/services.dart';
 import 'package:admin/data/models/domain/expense.dart';
 import 'package:admin/data/models/value/date.dart';
+import 'package:admin/domain/expenses/expense_split.dart' show emailsPaidVendor;
 import 'package:admin/l10n/localization.dart';
 import 'package:admin/ui/core/edit/entity_edit_field.dart';
 import 'package:admin/ui/core/fold_geometry.dart';
@@ -36,7 +37,7 @@ class ExpensePayment {
 ///
 /// Built with its bulk action: one run calls both, in that order.
 class MarkExpensesPaid {
-  int _count = 0;
+  List<Expense> _unpaid = const [];
   int _leftOut = 0;
 
   /// The expenses of [eligible] to mark, or null when every one is paid.
@@ -54,7 +55,7 @@ class MarkExpensesPaid {
       Notify.info(context, context.tr('expenses_already_paid'));
       return null;
     }
-    _count = unpaid.length;
+    _unpaid = unpaid;
     _leftOut = eligible.length - unpaid.length;
     return unpaid;
   }
@@ -67,6 +68,11 @@ class MarkExpensesPaid {
     final formatter = await services.formatterFor(companyId);
     if (!context.mounted) return null;
     final company = await services.company.get(companyId);
+    final emails = await _emailsVendors(
+      services,
+      companyId,
+      notifies: company?.notifyVendorWhenPaid ?? false,
+    );
     if (!context.mounted) return null;
     return showDialog<ExpensePayment>(
       context: context,
@@ -74,11 +80,38 @@ class MarkExpensesPaid {
       builder: (_) => MarkExpensesPaidDialog(
         companyId: companyId,
         formatter: formatter,
-        count: _count,
+        count: _unpaid.length,
         leftOut: _leftOut,
+        emailsVendors: emails,
         defaultPaymentTypeId: ExpenseEditViewModel.usablePaymentTypeId(
           company?.settings.defaultExpensePaymentTypeId,
         ),
+      ),
+    );
+  }
+
+  /// Whether the server emails any of their vendors, as it does for one
+  /// expense saved as paid: with many at once that is worth saying first.
+  Future<bool> _emailsVendors(
+    Services services,
+    String companyId, {
+    required bool notifies,
+  }) async {
+    final ids = {
+      for (final e in _unpaid)
+        if (e.vendorId.isNotEmpty) e.vendorId,
+    };
+    if (!notifies || ids.isEmpty) return false;
+    final byId = {
+      for (final id in ids)
+        id: await services.vendors.watch(companyId: companyId, id: id).first,
+    };
+    final today = Date.today();
+    return _unpaid.any(
+      (e) => emailsPaidVendor(
+        notifies: notifies,
+        expense: e.copyWith(paymentDate: today),
+        vendor: byId[e.vendorId],
       ),
     );
   }
@@ -90,6 +123,7 @@ class MarkExpensesPaidDialog extends StatefulWidget {
     required this.companyId,
     required this.count,
     this.leftOut = 0,
+    this.emailsVendors = false,
     this.formatter,
     this.defaultPaymentTypeId = '',
   });
@@ -102,6 +136,10 @@ class MarkExpensesPaidDialog extends StatefulWidget {
 
   /// How many of the selection are paid already.
   final int leftOut;
+
+  /// The company has vendors emailed when their expense is paid, and one of
+  /// these has a vendor to email.
+  final bool emailsVendors;
 
   /// The company's default expense payment type, what one expense's own
   /// "Mark paid" starts with.
@@ -163,6 +201,11 @@ class _MarkExpensesPaidDialogState extends State<MarkExpensesPaidDialog> {
                       'count': '${widget.leftOut}',
                     }),
                     style: muted,
+                  ),
+                if (widget.emailsVendors)
+                  Text(
+                    context.tr('expenses_paid_emails_vendors'),
+                    style: muted.copyWith(color: context.inTheme.warningInk),
                   ),
                 gap,
                 InDateField(

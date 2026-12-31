@@ -5079,5 +5079,6 @@
   "expenses_paid_left_out": "Allerede betalt, udeladt: :count",
   "expenses_already_paid": "Allerede betalt, så intet blev ændret.",
   "copy_from_task": "Kopiér fra en opgave",
-  "copy_from_task_help": "Udfylder de felter, der stadig er tomme. Tidslog, datoer og status kopieres ikke."
+  "copy_from_task_help": "Udfylder de felter, der stadig er tomme. Tidslog, datoer og status kopieres ikke.",
+  "expenses_paid_emails_vendors": "Leverandørerne får en e-mail om betalingen."
 }

@@ -5148,5 +5148,6 @@
   "expenses_paid_left_out": "Deja plătite, lăsate deoparte: :count",
   "expenses_already_paid": "Este deja plătit, așa că nu s-a schimbat nimic.",
   "copy_from_task": "Copiază dintr-o sarcină",
-  "copy_from_task_help": "Completează câmpurile care sunt încă goale. Jurnalul de timp, datele și starea nu se copiază."
+  "copy_from_task_help": "Completează câmpurile care sunt încă goale. Jurnalul de timp, datele și starea nu se copiază.",
+  "expenses_paid_emails_vendors": "Furnizorii vor primi un e-mail despre plată."
 }

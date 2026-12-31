@@ -5160,5 +5160,6 @@
   "expenses_paid_left_out": "支払い済みのため対象外: :count 件",
   "expenses_already_paid": "すでに支払い済みのため、何も変更しませんでした。",
   "copy_from_task": "タスクからコピー",
-  "copy_from_task_help": "まだ空の項目を入力します。作業時間の記録、日付、ステータスはコピーされません。"
+  "copy_from_task_help": "まだ空の項目を入力します。作業時間の記録、日付、ステータスはコピーされません。",
+  "expenses_paid_emails_vendors": "仕入先に支払いのメールが送信されます。"
 }

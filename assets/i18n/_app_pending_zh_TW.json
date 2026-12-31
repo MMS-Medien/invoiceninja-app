@@ -5073,5 +5073,6 @@
   "expenses_paid_left_out": "已付款，未包含：:count",
   "expenses_already_paid": "已付款，因此沒有變更任何內容。",
   "copy_from_task": "從任務複製",
-  "copy_from_task_help": "填寫仍為空白的欄位。時間記錄、日期和狀態不會被複製。"
+  "copy_from_task_help": "填寫仍為空白的欄位。時間記錄、日期和狀態不會被複製。",
+  "expenses_paid_emails_vendors": "供應商將收到有關付款的電子郵件。"
 }

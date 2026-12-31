@@ -5078,5 +5078,6 @@
   "expenses_paid_left_out": "Já pagas, deixadas de fora: :count",
   "expenses_already_paid": "Já está pago, por isso nada foi alterado.",
   "copy_from_task": "Copiar de uma tarefa",
-  "copy_from_task_help": "Preenche os campos que ainda estão em branco. O registo de tempo, as datas e o estado não são copiados."
+  "copy_from_task_help": "Preenche os campos que ainda estão em branco. O registo de tempo, as datas e o estado não são copiados.",
+  "expenses_paid_emails_vendors": "Os fornecedores receberão um e-mail sobre o pagamento."
 }

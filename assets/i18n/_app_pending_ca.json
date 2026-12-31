@@ -5120,5 +5120,6 @@
   "expenses_paid_left_out": "Ja pagades, no incloses: :count",
   "expenses_already_paid": "Ja està pagat, així que no s'ha canviat res.",
   "copy_from_task": "Copia d'una tasca",
-  "copy_from_task_help": "Omple els camps que encara estan en blanc. El registre de temps, les dates i l'estat no es copien."
+  "copy_from_task_help": "Omple els camps que encara estan en blanc. El registre de temps, les dates i l'estat no es copien.",
+  "expenses_paid_emails_vendors": "Els proveïdors rebran un correu sobre el pagament."
 }
