@@ -421,6 +421,82 @@ List<ReleaseNotes> releasesToShow({
 
 const List<ReleaseNotes> kReleaseNotes = [
   ReleaseNotes(
+    version: '5.1.51',
+    highlights: [
+      ReleaseHighlight(
+        icon: Icons.percent_outlined,
+        title: 'Lines with no tax',
+        body:
+            'With a default tax rate set for lines, one tap adds it to the '
+            'lines you typed without a tax.',
+        target: ReleaseHighlightRoute('/invoices', module: EntityType.invoice),
+      ),
+      ReleaseHighlight(
+        icon: Icons.price_check_outlined,
+        title: 'Mark expenses paid together',
+        body:
+            'Select expenses and set one payment date, type and reference for '
+            'all of them.',
+        target: ReleaseHighlightRoute('/expenses', module: EntityType.expense),
+      ),
+      ReleaseHighlight(
+        icon: Icons.copy_all_outlined,
+        title: 'Copy from a task',
+        body: 'Start a new task from an earlier one, without its time.',
+        target: ReleaseHighlightRoute('/tasks', module: EntityType.task),
+      ),
+    ],
+    items: [
+      ReleaseNoteItem(
+        'Added: When lines on an invoice, quote or other document have no '
+        'tax and a default tax rate is set for lines, one tap adds the '
+        'rate to them',
+      ),
+      ReleaseNoteItem(
+        'Added: Mark several expenses as paid at once, with one payment '
+        'date, type and reference. Expenses already paid are left out',
+      ),
+      ReleaseNoteItem(
+        'Added: Copy from a task, on a new task, fills in the description, '
+        'client, project and rate from an earlier one',
+      ),
+      ReleaseNoteItem(
+        'Added: Payment gateways can be removed for one client or group, '
+        'and added back',
+      ),
+      ReleaseNoteItem(
+        "Added: When a self-hosted server doesn't answer the first check, "
+        'Continue anyway lets you sign in',
+        hiddenOn: {ReleaseNoteSurface.hosted},
+      ),
+      ReleaseNoteItem(
+        'Updated: Saved payment gateway and email credentials load when you '
+        'open their tab or press Show, and other changes leave them as '
+        'they are',
+      ),
+      ReleaseNoteItem(
+        'Updated: The Terms and notes card on invoices and other documents '
+        'can be dragged taller, and keeps its height',
+      ),
+      ReleaseNoteItem(
+        'Updated: On a receipt, a town or a street is far less often taken '
+        "for the shop's name, and a name that can't be read is left blank",
+      ),
+      ReleaseNoteItem(
+        'Updated: Many menu and settings names that were still in English '
+        'are translated, in 36 languages',
+      ),
+      ReleaseNoteItem(
+        'Fixed: Selecting text in Terms and notes with the mouse no longer '
+        'scrolls it away',
+      ),
+      ReleaseNoteItem(
+        'Fixed: The rate on a new task shows when it is filled in from the '
+        'project',
+      ),
+    ],
+  ),
+  ReleaseNotes(
     version: '5.1.50',
     highlights: [
       ReleaseHighlight(
