@@ -5070,5 +5070,6 @@
   "mcp_other_apps": "Inne aplikacje: dodaj ten adres i wysyłaj token w nagłówku o nazwie X-API-TOKEN",
   "mcp_no_header": "Aplikacji, które pozwalają tylko się zalogować i nie mają miejsca na nagłówek, nie można połączyć.",
   "ai_show_in_menu_help": "Administratorzy widzą tam link do tej strony, dopóki asystent nie zostanie skonfigurowany.",
-  "gateways_not_offered_here": "Nieoferowane"
+  "gateways_not_offered_here": "Nieoferowane",
+  "postmark_webhook_key_help": "W Postmark dodaj ten klucz jako niestandardowy nagłówek o nazwie X-API-SECURITY."
 }

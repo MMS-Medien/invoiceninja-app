@@ -5226,5 +5226,6 @@
   "user_management": "مدیریت کاربران",
   "vendors": "فروشندگان",
   "workflow_settings": "تنظیمات گردش کار",
-  "activity": "فعالیت"
+  "activity": "فعالیت",
+  "postmark_webhook_key_help": "در Postmark این کلید را به‌عنوان یک سرآیند سفارشی با نام X-API-SECURITY اضافه کنید."
 }

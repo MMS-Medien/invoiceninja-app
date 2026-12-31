@@ -5183,5 +5183,6 @@
   "tags": "Štítky",
   "task_statuses": "Stavy úloh",
   "transaction_rules": "Pravidla transakcí",
-  "workflow_settings": "Nastavení pracovního postupu"
+  "workflow_settings": "Nastavení pracovního postupu",
+  "postmark_webhook_key_help": "V Postmarku přidejte tento klíč jako vlastní hlavičku s názvem X-API-SECURITY."
 }

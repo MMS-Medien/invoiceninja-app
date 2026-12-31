@@ -445,6 +445,11 @@ class EmailSettingsBody extends StatelessWidget {
       OverridableTextField(
         label: context.tr('webhook_signing_key'),
         apiKey: '${provider}_webhook_signing_key',
+        // Mailgun signs its calls with the key; Postmark has no signature, so
+        // the server reads the key itself from this header.
+        helperText: provider == 'postmark'
+            ? context.tr('postmark_webhook_key_help')
+            : null,
         obscureToggle: true,
         // Stored service credential, like the key above.
         keyboardType: TextInputType.visiblePassword,

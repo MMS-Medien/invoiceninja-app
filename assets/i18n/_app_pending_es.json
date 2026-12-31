@@ -5164,5 +5164,6 @@
   "api_tokens": "Tokens de API",
   "documents": "Documentos",
   "expense_categories": "Categorías de gasto",
-  "payment_settings": "Configuración de pagos"
+  "payment_settings": "Configuración de pagos",
+  "postmark_webhook_key_help": "En Postmark, agregue esta clave como un encabezado personalizado llamado X-API-SECURITY."
 }

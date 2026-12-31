@@ -5185,5 +5185,6 @@
   "transaction_rules": "กฎธุรกรรม",
   "transactions": "ธุรกรรม",
   "vendors": "ผู้ขาย",
-  "workflow_settings": "การตั้งค่าเวิร์กโฟลว์"
+  "workflow_settings": "การตั้งค่าเวิร์กโฟลว์",
+  "postmark_webhook_key_help": "ใน Postmark ให้เพิ่มคีย์นี้เป็นส่วนหัวที่กำหนดเองชื่อ X-API-SECURITY"
 }

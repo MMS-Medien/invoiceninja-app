@@ -5193,5 +5193,6 @@
   "transaction_rules": "İşlem Kuralları",
   "transactions": "İşlemler",
   "vendors": "Tedarikçiler",
-  "workflow_settings": "İş Akışı Ayarları"
+  "workflow_settings": "İş Akışı Ayarları",
+  "postmark_webhook_key_help": "Postmark’ta bu anahtarı X-API-SECURITY adlı özel bir başlık olarak ekleyin."
 }

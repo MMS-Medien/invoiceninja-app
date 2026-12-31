@@ -5076,5 +5076,6 @@
   "gateways_not_offered_here": "Non proposées",
   "api_webhooks": "Webhooks API",
   "schedules": "Planifications",
-  "transaction_rules": "Règles de transaction"
+  "transaction_rules": "Règles de transaction",
+  "postmark_webhook_key_help": "Dans Postmark, ajoutez cette clé comme en-tête personnalisé nommé X-API-SECURITY."
 }

@@ -5182,5 +5182,6 @@
   "task_statuses": "Статуси на задачи",
   "transaction_rules": "Правила за трансакции",
   "transactions": "Трансакции",
-  "vendors": "Продавачи"
+  "vendors": "Продавачи",
+  "postmark_webhook_key_help": "Во Postmark додајте го овој клуч како прилагодено заглавие со име X-API-SECURITY."
 }

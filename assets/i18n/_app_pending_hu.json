@@ -5107,5 +5107,6 @@
   "mcp_no_header": "Azok az alkalmazások, amelyekbe csak bejelentkezni lehet, és nincs bennük hely fejlécnek, nem csatlakoztathatók.",
   "ai_show_in_menu_help": "Az adminisztrátorok ott egy erre az oldalra mutató hivatkozást látnak, amíg az asszisztens nincs beállítva.",
   "gateways_not_offered_here": "Nem kínált",
-  "import_export": "Importálás | Exportálás"
+  "import_export": "Importálás | Exportálás",
+  "postmark_webhook_key_help": "A Postmarkban adja hozzá ezt a kulcsot X-API-SECURITY nevű egyéni fejlécként."
 }

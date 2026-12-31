@@ -5068,5 +5068,6 @@
   "mcp_other_apps": "其他應用程式：加入這個網址，並在名為 X-API-TOKEN 的標頭中傳送安全代碼",
   "mcp_no_header": "只能登入、無法設定標頭的應用程式無法連接。",
   "ai_show_in_menu_help": "在助理設定完成之前，管理員會在主選單中看到前往此頁面的連結。",
-  "gateways_not_offered_here": "未提供"
+  "gateways_not_offered_here": "未提供",
+  "postmark_webhook_key_help": "在 Postmark 中，將此金鑰新增為名為 X-API-SECURITY 的自訂標頭。"
 }

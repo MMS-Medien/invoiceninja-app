@@ -5143,5 +5143,6 @@
   "ai_show_in_menu_help": "Administratorii văd acolo un link către această pagină până când asistentul este configurat.",
   "gateways_not_offered_here": "Neoferiți",
   "api_webhooks": "Webhook-uri API",
-  "import_export": "Importă | Exportă"
+  "import_export": "Importă | Exportă",
+  "postmark_webhook_key_help": "În Postmark, adăugați această cheie ca antet personalizat cu numele X-API-SECURITY."
 }

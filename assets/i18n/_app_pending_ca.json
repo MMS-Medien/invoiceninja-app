@@ -5115,5 +5115,6 @@
   "transactions": "Transaccions",
   "user_details": "Dades de l'usuari",
   "user_management": "Gestió d'usuaris",
-  "workflow_settings": "Configuració del flux de treball"
+  "workflow_settings": "Configuració del flux de treball",
+  "postmark_webhook_key_help": "A Postmark, afegiu aquesta clau com a capçalera personalitzada amb el nom X-API-SECURITY."
 }

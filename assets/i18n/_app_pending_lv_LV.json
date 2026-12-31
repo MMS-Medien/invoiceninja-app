@@ -5202,5 +5202,6 @@
   "transactions": "Darījumi",
   "user_management": "Lietotāju pārvaldība",
   "vendors": "Piegādātāji",
-  "workflow_settings": "Darbplūsmas iestatījumi"
+  "workflow_settings": "Darbplūsmas iestatījumi",
+  "postmark_webhook_key_help": "Postmark sistēmā pievienojiet šo atslēgu kā pielāgotu galveni ar nosaukumu X-API-SECURITY."
 }

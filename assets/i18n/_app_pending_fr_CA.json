@@ -5036,5 +5036,6 @@
   "mcp_no_header": "Les applications qui permettent seulement de se connecter à un compte, sans endroit pour un en-tête, ne sont pas compatibles.",
   "ai_show_in_menu_help": "Les administrateurs y voient un lien vers cette page jusqu'à ce que l'assistant soit configuré.",
   "gateways_not_offered_here": "Non offertes",
-  "api_webhooks": "Webhooks API"
+  "api_webhooks": "Webhooks API",
+  "postmark_webhook_key_help": "Dans Postmark, ajoutez cette clé comme en-tête personnalisé nommé X-API-SECURITY."
 }

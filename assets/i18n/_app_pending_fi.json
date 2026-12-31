@@ -5077,5 +5077,6 @@
   "api_webhooks": "API-webhookit",
   "generated_numbers": "Luodut numerot",
   "keyboard_shortcuts": "Pikanäppäimet",
-  "tags": "Tunnisteet"
+  "tags": "Tunnisteet",
+  "postmark_webhook_key_help": "Lisää tämä avain Postmarkissa mukautettuna otsakkeena nimellä X-API-SECURITY."
 }

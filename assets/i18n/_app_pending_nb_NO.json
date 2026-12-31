@@ -5182,5 +5182,6 @@
   "transaction_rules": "Transaksjonsregler",
   "transactions": "Transaksjoner",
   "vendors": "Leverandører",
-  "workflow_settings": "Innstillinger for arbeidsflyt"
+  "workflow_settings": "Innstillinger for arbeidsflyt",
+  "postmark_webhook_key_help": "Legg til denne nøkkelen i Postmark som en egendefinert header med navnet X-API-SECURITY."
 }

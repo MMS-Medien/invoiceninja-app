@@ -5076,5 +5076,6 @@
   "freq_daily": "Dnevno",
   "keyboard_shortcuts": "Tipkovni prečaci",
   "payment_settings": "Postavke plaćanja",
-  "workflow_settings": "Postavke tijeka rada"
+  "workflow_settings": "Postavke tijeka rada",
+  "postmark_webhook_key_help": "U Postmarku dodajte ovaj ključ kao prilagođeno zaglavlje s nazivom X-API-SECURITY."
 }

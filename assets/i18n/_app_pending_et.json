@@ -5068,5 +5068,6 @@
   "mcp_other_apps": "Muud rakendused: lisage see aadress ja saatke token päises nimega X-API-TOKEN",
   "mcp_no_header": "Rakendusi, mis lubavad ainult sisse logida ja kus päist lisada ei saa, ei saa ühendada.",
   "ai_show_in_menu_help": "Administraatorid näevad seal linki sellele lehele, kuni assistent on seadistatud.",
-  "gateways_not_offered_here": "Ei pakuta"
+  "gateways_not_offered_here": "Ei pakuta",
+  "postmark_webhook_key_help": "Lisage see võti Postmarkis kohandatud päisena nimega X-API-SECURITY."
 }

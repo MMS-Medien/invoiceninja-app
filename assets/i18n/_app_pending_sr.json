@@ -5069,5 +5069,6 @@
   "ai_show_in_menu_help": "Administratori tamo vide link ka ovoj stranici dok se asistent ne podesi.",
   "gateways_not_offered_here": "Ne nude se",
   "api_webhooks": "API webhookovi",
-  "backup_restore": "Rezervna kopija | Vraćanje"
+  "backup_restore": "Rezervna kopija | Vraćanje",
+  "postmark_webhook_key_help": "U Postmarku dodajte ovaj ključ kao prilagođeno zaglavlje pod nazivom X-API-SECURITY."
 }

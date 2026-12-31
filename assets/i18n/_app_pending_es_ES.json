@@ -5072,5 +5072,6 @@
   "ai_show_in_menu_help": "Los administradores ven ahí un enlace a esta página hasta que el asistente esté configurado.",
   "gateways_not_offered_here": "No se ofrecen",
   "api_tokens": "Tokens de API",
-  "api_webhooks": "Webhooks de API"
+  "api_webhooks": "Webhooks de API",
+  "postmark_webhook_key_help": "En Postmark, añada esta clave como una cabecera personalizada llamada X-API-SECURITY."
 }

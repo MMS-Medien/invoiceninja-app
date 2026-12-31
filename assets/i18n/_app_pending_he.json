@@ -5077,5 +5077,6 @@
   "freq_daily": "יומי",
   "generated_numbers": "מספור אוטומטי",
   "payment_settings": "הגדרות תשלום",
-  "workflow_settings": "הגדרות תהליך עבודה"
+  "workflow_settings": "הגדרות תהליך עבודה",
+  "postmark_webhook_key_help": "ב-Postmark, הוסיפו את המפתח הזה ככותרת מותאמת אישית בשם X-API-SECURITY."
 }

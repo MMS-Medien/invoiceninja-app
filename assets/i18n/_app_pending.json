@@ -5166,5 +5166,6 @@
   "mcp_other_apps": "Other apps: add this address, and send the token in a header named X-API-TOKEN",
   "mcp_no_header": "Apps that only let you sign in, with no place for a header, can't connect.",
   "ai_show_in_menu_help": "Admins see a link to this page there until the assistant is set up.",
-  "gateways_not_offered_here": "Not offered"
+  "gateways_not_offered_here": "Not offered",
+  "postmark_webhook_key_help": "In Postmark, add this key as a custom header named X-API-SECURITY."
 }

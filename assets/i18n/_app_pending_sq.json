@@ -5188,5 +5188,6 @@
   "task_statuses": "Statuset e detyrave",
   "transaction_rules": "Rregullat e transaksioneve",
   "transactions": "Transaksionet",
-  "workflow_settings": "Rregullimet e rrjedhës së punës"
+  "workflow_settings": "Rregullimet e rrjedhës së punës",
+  "postmark_webhook_key_help": "Në Postmark, shtojeni këtë çelës si kokë të personalizuar me emrin X-API-SECURITY."
 }

@@ -5073,5 +5073,6 @@
   "gateways_not_offered_here": "Não oferecidos",
   "api_tokens": "Tokens da API",
   "api_webhooks": "Webhooks da API",
-  "tags": "Etiquetas"
+  "tags": "Etiquetas",
+  "postmark_webhook_key_help": "No Postmark, adicione esta chave como um cabeçalho personalizado com o nome X-API-SECURITY."
 }

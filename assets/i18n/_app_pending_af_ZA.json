@@ -5125,5 +5125,6 @@
   "user_details": "Gebruikerbesonderhede",
   "user_management": "Gebruikerbestuur",
   "vendors": "Verskaffers",
-  "workflow_settings": "Werkvloei-instellings"
+  "workflow_settings": "Werkvloei-instellings",
+  "postmark_webhook_key_help": "Voeg dit in Postmark by as ’n pasgemaakte opskrif met die naam X-API-SECURITY."
 }

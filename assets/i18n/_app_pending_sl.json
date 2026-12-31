@@ -5157,5 +5157,6 @@
   "mcp_no_header": "Aplikacij, ki omogočajo samo prijavo in nimajo mesta za glavo, ni mogoče povezati.",
   "ai_show_in_menu_help": "Skrbniki tam vidijo povezavo do te strani, dokler pomočnik ni nastavljen.",
   "gateways_not_offered_here": "Niso ponujeni",
-  "api_webhooks": "API webhooki"
+  "api_webhooks": "API webhooki",
+  "postmark_webhook_key_help": "V Postmarku dodajte ta ključ kot glavo po meri z imenom X-API-SECURITY."
 }

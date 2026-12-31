@@ -5159,5 +5159,6 @@
   "mcp_no_header": "Apps, bei denen Sie sich nur anmelden und keinen Header angeben können, lassen sich nicht verbinden.",
   "ai_show_in_menu_help": "Administratoren sehen dort einen Link zu dieser Seite, bis der Assistent eingerichtet ist.",
   "gateways_not_offered_here": "Nicht angeboten",
-  "api_webhooks": "API-Webhooks"
+  "api_webhooks": "API-Webhooks",
+  "postmark_webhook_key_help": "Fügen Sie diesen Schlüssel in Postmark als benutzerdefinierten Header mit dem Namen X-API-SECURITY hinzu."
 }

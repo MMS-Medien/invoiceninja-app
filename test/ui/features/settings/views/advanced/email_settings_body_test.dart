@@ -313,6 +313,10 @@ void main() {
           findsOneWidget,
         );
         expect(field, findsOneWidget);
+        expect(
+          find.textContaining('X-API-SECURITY'),
+          provider == 'postmark' ? findsOneWidget : findsNothing,
+        );
         await tester.enterText(
           find.descendant(of: field, matching: find.byType(TextField)),
           'sign-1',

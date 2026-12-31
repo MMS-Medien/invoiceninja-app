@@ -5141,5 +5141,6 @@
   "ai_show_in_menu_help": "Administratörer ser en länk till den här sidan där tills assistenten är konfigurerad.",
   "gateways_not_offered_here": "Erbjuds inte",
   "api_tokens": "API-tokens",
-  "api_webhooks": "API-webhooks"
+  "api_webhooks": "API-webhooks",
+  "postmark_webhook_key_help": "Lägg till nyckeln i Postmark som en anpassad header med namnet X-API-SECURITY."
 }

@@ -5158,5 +5158,6 @@
   "mcp_no_header": "Le app che permettono solo di accedere, senza spazio per un'intestazione, non possono collegarsi.",
   "ai_show_in_menu_help": "Gli amministratori vedono lì un link a questa pagina finché l'assistente non è configurato.",
   "gateways_not_offered_here": "Non offerti",
-  "e_invoicing": "Fatturazione elettronica"
+  "e_invoicing": "Fatturazione elettronica",
+  "postmark_webhook_key_help": "In Postmark, aggiungi questa chiave come intestazione personalizzata con il nome X-API-SECURITY."
 }

@@ -5068,5 +5068,6 @@
   "mcp_other_apps": "التطبيقات الأخرى: أضف هذا العنوان، وأرسل الرمز في ترويسة باسم X-API-TOKEN",
   "mcp_no_header": "التطبيقات التي لا تتيح سوى تسجيل الدخول، دون مكان لإضافة ترويسة، لا يمكنها الاتصال.",
   "ai_show_in_menu_help": "يرى المسؤولون هناك رابطًا إلى هذه الصفحة حتى يتم إعداد المساعد.",
-  "gateways_not_offered_here": "غير معروضة"
+  "gateways_not_offered_here": "غير معروضة",
+  "postmark_webhook_key_help": "في Postmark، أضف هذا المفتاح كترويسة مخصصة باسم X-API-SECURITY."
 }
