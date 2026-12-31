@@ -15,6 +15,7 @@ import 'package:decimal/decimal.dart';
 import 'package:admin/data/models/value/currency.dart';
 import 'package:admin/data/models/value/date.dart';
 import 'package:admin/domain/ocr/ocr_rows.dart';
+import 'package:admin/utils/search_fold.dart';
 
 export 'package:admin/domain/ocr/ocr_rows.dart';
 
@@ -1095,20 +1096,318 @@ String? cleanVendorName(String raw) {
   return s;
 }
 
+/// Printed above a name as often as below it, and never a name itself. What
+/// follows one is still read as usual.
+const _headings = [
+  'purchase',
+  'reprint',
+  'duplicado',
+  'segunda via',
+  'fatura',
+  'place your',
+  'card here',
+];
+
+/// Rows of the till's own: `Table 6`, `Order 45`. They come after the name,
+/// unless one is the first thing on the receipt. Only at the start of the row
+/// and with a number (`Station Grill` is a name), and for a word that names use
+/// too, with no word behind it (`Station 6 Diner`).
+final _tillRow = RegExp(
+  r'^\W*(?:\d+\s+)?(?:order|table|tbl|check|chk|guests?|gst|cust|seat|'
+  r'register|reg|term|trans|ref|auth|'
+  r'(?:party|station|terminal|store|unit|lane|batch)'
+  r'(?![\s:#.]*\d+\s+\p{L}{3}))\b[\s:#.]*\d',
+  caseSensitive: false,
+  unicode: true,
+);
+
+/// A row that starts as a phone or tax number, folded: like [_tillRow], it says
+/// nothing of the name when it is the first thing on the receipt.
+final _labelOnTop = RegExp(
+  r'^\W*(?:\d|(?:tel\p{L}*|tlf|puh|ph|p|phone|vat|abn|gst|ust|siret|'
+  r'kasse|caisse|server|cashier)(?!\p{L}))',
+  caseSensitive: false,
+  unicode: true,
+);
+
+/// The rows [_boilerplate] skips that come after the name too. Not `order`: an
+/// `ORDER CONFIRMATION` stands over it.
+const _afterName = [
+  'tel',
+  'phone',
+  'vat no',
+  'vat reg',
+  'abn',
+  'gst no',
+  'ust-id',
+  'siret',
+  'server',
+  'cashier',
+  'kasse',
+  'caisse',
+];
+
+/// Words that say what kind of place it is, or which part of it: a row of
+/// nothing else (`RESTAURANTE BAR`, `CAFE`) names none.
+const _kindWords = {
+  'restaurant', 'restaurants', 'restaurante', 'ristorante', 'cafe', 'bar', //
+  'snack', 'dining', 'room', 'main', 'takeaway', 'shop', 'store', //
+  'and', 'e', 'y', 'et', 'und', 'inc', 'llc', 'ltd', 'lda', 'sa', 'gmbh',
+};
+
+/// `Springfield, IL`, with or without the postcode a misreading spoiled, or an
+/// Italian province: `Verona (VR)`.
+final _townAndState = RegExp(
+  r',\s*(?:A[BKLRZ]|BC|C[AOT]|D[CE]|FL|GA|HI|I[ADLN]|K[SY]|LA|M[ABDEINOST]|'
+  r'N[BCDEHJLMSTVY]|O[HKNR]|P[AE]|QC|RI|S[CDK]|T[NX]|UT|V[AT]|W[AIVY]|YT)'
+  r'(?:\s+\d\S*)?$'
+  r'|\((?!UK|US|EU|HK|SG|NZ)[A-Z]{2}\)$',
+);
+
+/// `Blue Heron - Springfield`, once [_townAndState] knows the end of it.
+final _nameBeforeTown = RegExp(r'^(.*\p{L}{3}.*?)\s+[-–]\s', unicode: true);
+
+/// A street whose number was lost, `Harbour Blvd`, one whose word comes first,
+/// `Via Verde 5`, or a house number before its floor, `7C R/C`.
+final _streetPart = RegExp(
+  r'\S\s+(?:ave|blvd|hwy|pkwy|rd)\.?$|\b\d+\s?[a-z]?\s+r/c\b'
+  r'|^(?:rua|avenida|av|travessa|largo|praça|via|viale|piazza|corso|plaza|ul)'
+  r'(?!\p{L}).*\s\d{1,3}\s?[a-z]?$',
+  caseSensitive: false,
+  unicode: true,
+);
+final _streetWordLast = RegExp(
+  r'\S\s+(?:ave|blvd|hwy|pkwy|rd)\.?$',
+  caseSensitive: false,
+);
+
+final _streetLine = RegExp(
+  r'^\d+\s.*\b(?:street|st|road|rd|avenue|ave|blvd|lane|ln|drive|dr|way|'
+  r'hwy|pkwy)\.?$',
+  caseSensitive: false,
+);
+
+/// The currency before an amount: `EUR 12,50`.
+final _codeLast = RegExp(r'\b[A-Z]{3}\s*$');
+final _threeLetters = RegExp(r'\p{L}{3}', unicode: true);
+
+/// The town behind a postcode (`1000-205 Lisboa`, `10115 Berlin`) or the
+/// street behind a house number of as many digits.
+final _afterPostcode = RegExp(
+  r'(?:(?:^|[,\-]\s*)\d{4,5}|\b\d{4}[\s-]\d{3})\s*(?:-\s*)?(\p{L}[\p{L} ]*)',
+  unicode: true,
+);
+
+/// The town before a state and its postcode: `Springfield, IL 62701`.
+final _beforeState = RegExp(
+  r"(?:^|,)\s*(\p{L}[\p{L} '.]*?),?\s+[A-Z]{2}\s+\d{5}\b",
+  unicode: true,
+);
+
+/// Letters no name has: a nought or a one inside a word (`Gr0ve`, `Bel1`), a
+/// nought for a word, or a bar inside one.
+final _brokenLetters = RegExp(
+  r'\p{L}[01]\p{L}|\p{Ll}[01]+(?!\S)|^0\s|\S\|\S',
+  unicode: true,
+);
+
+/// A small word with no vowel in it.
+final _noVowel = RegExp(
+  r'(?<!\S)[B-DF-HJ-NP-TV-XZ]?[b-df-hj-np-tv-xz]{2,}(?!\p{L})',
+  unicode: true,
+);
+
+bool _isMisread(String name) =>
+    _brokenLetters.hasMatch(name) ||
+    // Next to a word that can be read, `Bbq` or `Krk` is a word too.
+    !RegExp('[aeiouy]').hasMatch(foldSearchText(name)) &&
+        _noVowel.hasMatch(name);
+
+/// A name with the till's number behind it (`HILLTOP DELI 2200415`): at least
+/// two words, and not the label of a number (`TAX ID 2200415`).
+final _nameAndNumber = RegExp(
+  r"^(\p{L}[\p{L}'’.&-]*(?:\s+\p{L}[\p{L}'’.&-]*)+)\s+\d{5,}$",
+  unicode: true,
+);
+const _numberLabels = [
+  'id', 'no', 'nr', 'num', 'number', 'numero', 'tax', 'vat', 'tva', 'iva', //
+  'nif', 'cif', 'gst', 'ust', 'mwst', 'reg', 'merchant', 'terminal', 'store',
+  'account', 'member', 'card', 'ref',
+];
+
+/// `Name #12`, whatever follows; one digit only at the end (`Pho #1 Heron`).
+final _numberedStore = RegExp(
+  r'^(.*\p{L}{2}\S*)\s*#\s*(?:\d{2,}\b|\d$)',
+  unicode: true,
+);
+final _checkNumber = RegExp(
+  r'\s+(?:check|chk)\s*#?\s*\d+$',
+  caseSensitive: false,
+);
+
+final _endsInPrice = RegExp(
+  r'(?<![\d.,/-])\d{1,6}[.,]\d{2}\s*(?:\p{Lu}{3}|kr|\p{Sc})?$',
+  unicode: true,
+);
+
+/// [row] up to the piece where an address, a town, a phone number or a
+/// date starts:
+/// `Blue Heron Grill | 27 Harbour Blvd` is one row and two lines.
+String _untilAddress(ReceiptRow row) {
+  final kept = <String>[];
+  for (final f in row.fragments) {
+    final t = f.text.trim();
+    if (kept.isNotEmpty &&
+        (_addressLike.hasMatch(t) ||
+            _townAndState.hasMatch(t) ||
+            _streetPart.hasMatch(t) ||
+            _phoneLike.hasMatch(t) ||
+            _dateLike.any((p) => p.hasMatch(t)))) {
+      break;
+    }
+    kept.add(t);
+  }
+  return kept.join(' ');
+}
+
+/// Whether [name] is the town of an address printed on [rows], a letter of a
+/// long one misread or not, or the first words of its street.
+bool _isPlace(String name, List<ReceiptRow> rows) {
+  final folded = foldSearchText(name);
+  for (final row in rows.take(12)) {
+    // An article's code and name look like a postcode and its town.
+    if (_endsInPrice.hasMatch(row.text)) continue;
+    final towns = [
+      for (final m in _beforeState.allMatches(row.text)) m[1]!,
+      for (final m in _afterPostcode.allMatches(row.text)) m[1]!,
+    ].map((t) => foldSearchText(t).trim());
+    final streets = [
+      if (_streetLine.hasMatch(row.text))
+        for (final m in _afterPostcode.allMatches(row.text)) m[1]!,
+    ].map((t) => foldSearchText(t).trim());
+    if (streets.any((s) => s.startsWith('$folded '))) return true;
+    for (final town in towns) {
+      if (town == folded) return true;
+      if (folded.length >= 6 && _oneLetterOff(folded, town.split(' ').first)) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
+bool _oneLetterOff(String a, String b) {
+  if (a.length != b.length) return false;
+  var off = 0;
+  for (var i = 0; i < a.length; i++) {
+    if (a[i] != b[i]) off++;
+  }
+  return off == 1;
+}
+
+/// The shop's name, or null: a wrong one is offered as a new vendor, so what
+/// could be something else is left out.
+///
+/// The name is the first row that can be one. Once a row says the name is
+/// above it, or was there and could not be read, only a row that proves itself
+/// counts: `Green Door #12`, or the name in the shop's own web address.
 String? _vendorIn(List<ReceiptRow> rows) {
-  for (final row in rows.take(6)) {
-    final t = row.text.trim();
-    final letters = t.replaceAll(RegExp(r'[^\p{L}]', unicode: true), '');
-    if (letters.length < 3) continue;
-    if (letters.length < t.replaceAll(' ', '').length / 2) continue;
-    if (_hasWord(row.folded, _boilerplate)) continue;
-    if (_urlLike.hasMatch(t) || _phoneLike.hasMatch(t)) continue;
-    if (_addressLike.hasMatch(t)) continue;
+  var past = false;
+  var first = true;
+  for (final (i, row) in rows.take(6).indexed) {
+    // What was bought: the name is not down here. Not a time with a dot, nor
+    // the amount alone on top.
+    final price = _endsInPrice.firstMatch(row.text);
+    if (price != null &&
+        !_dateLike.any((p) => p.hasMatch(row.text)) &&
+        _threeLetters.hasMatch(
+          row.text.substring(0, price.start).replaceFirst(_codeLast, ''),
+        )) {
+      return null;
+    }
+    final t = _untilAddress(row);
+    final folded = foldSearchText(t);
+    if (_tillRow.hasMatch(t)) {
+      if (!first) past = true;
+      continue;
+    }
+    if (_hasWord(folded, _afterName)) {
+      if (!first || !_labelOnTop.hasMatch(folded)) past = true;
+      continue;
+    }
+    if (_hasWord(folded, _boilerplate) || _hasWord(folded, _headings)) continue;
+    if (_urlLike.hasMatch(t) || _phoneLike.hasMatch(t)) {
+      if (!first || !_labelOnTop.hasMatch(folded)) past = true;
+      continue;
+    }
     if (_dateLike.any((p) => p.hasMatch(t))) continue;
-    final cleaned = cleanVendorName(t);
-    if (cleaned != null) return cleaned;
+    if (_threeLetters.hasMatch(t)) first = false;
+
+    final store = _numberedStore.firstMatch(t);
+    final unchecked = t.replaceFirst(_checkNumber, '');
+    final numbered = _nameAndNumber.firstMatch(unchecked);
+    String line;
+    if (store != null) {
+      line = store[1]!;
+    } else if (numbered != null && !_hasWord(folded, _numberLabels)) {
+      line = numbered[1]!;
+    } else {
+      line = unchecked;
+    }
+    final letters = line.replaceAll(RegExp(r'[^\p{L}]', unicode: true), '');
+    if (letters.length < 3) continue;
+    if (letters.length < line.replaceAll(' ', '').length / 2) continue;
+    if (_addressLike.hasMatch(line) || _streetPart.hasMatch(line)) {
+      // A street can stand over the name; a town and its postcode can't, and
+      // `Harbour Ave` without a number may have been the name.
+      if (!_streetLine.hasMatch(line) &&
+          (_afterPostcode.hasMatch(line) || _streetWordLast.hasMatch(line))) {
+        past = true;
+      }
+      continue;
+    }
+    if (_townAndState.hasMatch(line)) {
+      line = _nameBeforeTown.firstMatch(line)?[1] ?? '';
+    }
+    if (line.isEmpty || _isMisread(line)) {
+      past = true;
+      continue;
+    }
+    if (foldSearchText(line)
+        .split(RegExp(r'[^\p{L}\p{N}]+', unicode: true))
+        .every((w) => w.isEmpty || _kindWords.contains(w))) {
+      continue;
+    }
+    final name = cleanVendorName(line);
+    if (name == null) continue;
+    if (_isPlace(name, rows)) {
+      past = true;
+      continue;
+    }
+    // `Clerk #4` is the till's; two words and a number are a shop's.
+    final proven =
+        store != null &&
+            line.trim().contains(' ') &&
+            !_hasWord(folded, _numberLabels) ||
+        _inWebAddress(name, rows, i);
+    if (past && !proven) continue;
+    return name;
   }
   return null;
+}
+
+/// Whether a web or email address on [rows], other than row [at], holds [name].
+bool _inWebAddress(String name, List<ReceiptRow> rows, int at) {
+  String letters(String s) =>
+      foldSearchText(s).replaceAll(RegExp(r'[^\p{L}\p{N}]', unicode: true), '');
+  final wanted = letters(name);
+  if (wanted.length < 5) return false;
+  return rows.indexed.any(
+    (r) =>
+        r.$1 != at &&
+        (_urlLike.hasMatch(r.$2.text) || r.$2.text.contains('@')) &&
+        letters(r.$2.text).contains(wanted),
+  );
 }
 
 // ── Receipt number ───────────────────────────────────────────────────────

@@ -284,9 +284,19 @@ Rules worth knowing before changing one:
   - **It vouches, and never contradicts.** Its base is the subtotal only when base + tax = total;
     otherwise something is untaxed, rounded for cash or paid by voucher, which is no fault of the
     total.
-- **Vendor**: the first of the top six rows with letters that isn't boilerplate, a phone, a URL,
-  an address or a date; processor prefixes (`SQ *`, `TST*`) and store numbers dropped; an
-  all-caps line title-cased, dotted abbreviations (`S.A.`) kept.
+- **Vendor** (`_vendorIn`): the first of the top six rows that can be a name; processor prefixes
+  (`SQ *`, `TST*`), store and check numbers and an address on the same row dropped; an all-caps line
+  title-cased, dotted abbreviations (`S.A.`) kept. A wrong name is offered as a new vendor with
+  nothing to say it is wrong, so anything doubtful is left out:
+  - **Skipped, and the name may follow:** headings (`PURCHASE`), words for a kind of place
+    (`RESTAURANTE BAR`), a date, a street, `ORDER CONFIRMATION`, and an order, table, phone or tax
+    number that opens the receipt.
+  - **Skipped, and the name was above:** a phone, an email address, a till row (`Server`, `Table 6`), a
+    town (`Springfield, IL`, or the whole town or the start of the street of an address printed
+    below, one misread letter allowed in a town) and letters no name has (`Gr0ve`, or no vowel at all). After one of these only
+    `Green Door #12`, or a name the shop's own web or email address holds, counts.
+  - **An article with its price ends the search.**
+  - A misread name that looks like a name, or a town whose address isn't printed, can't be told.
 
 ## ML Kit lives only in `packages/store_services/android`, which `prepare_foss.sh` removes before F-Droid's scan
 

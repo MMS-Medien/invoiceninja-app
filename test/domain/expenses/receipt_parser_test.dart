@@ -1443,6 +1443,158 @@ void main() {
     });
   });
 
+  // Every shop, street and number here is made up.
+  group('the shop is named only by a row that can be its name:', () {
+    String? shop(List<String> rows) {
+      final fragments = <OcrFragment>[];
+      for (final (i, row) in rows.indexed) {
+        for (final (j, text) in row.split(' | ').indexed) {
+          fragments.add(OcrFragment(text, j * .3, i * .03, .2, .02));
+        }
+      }
+      return parseReceiptText(
+        fragments,
+        const ReceiptParseContext(
+          today: Date(2026, 1, 5),
+          dateOrder: DateOrder.dmy,
+          currencies: [],
+          companyCurrency: null,
+        ),
+      ).vendorName;
+    }
+
+    test('a town is not', () {
+      expect(shop(['SPRINGFIELD, IL', 'Blue Heron']), isNull);
+      expect(shop(['SPRINGFIELD, IL 627O1', 'Blue Heron']), isNull);
+      expect(shop(['ROCCAVERDE (VR)', 'Sala Verde']), isNull);
+      expect(shop(['*LISBOA*', 'Rua Azul 5', '1000-205 Lisboa']), isNull);
+      // One letter misread.
+      expect(shop(['LISBQA', 'Rua Azul 5, 1000-205 Lisboa']), isNull);
+      expect(shop(['Berlin', '10115 Berlin']), isNull);
+      // A short one a letter off is another word.
+      expect(shop(['Pares', '75001 Paris']), 'Pares');
+      expect(shop(['Springfield', 'Springfield, IL 62701']), isNull);
+      // Nor the start of the street's name.
+      expect(shop(['Harbour', '15200 Harbour View Rd']), isNull);
+      // A name may hold one.
+      expect(shop(['Lisboa Grill', '1000-205 Lisboa']), 'Lisboa Grill');
+      expect(shop(['Berlin Döner', '10115 Berlin']), 'Berlin Döner');
+      expect(shop(['Smith & Co, Ltd']), 'Smith & Co, Ltd');
+      expect(shop(['Heron', 'Heron Falls, IL 62701']), 'Heron');
+      expect(shop(['Markthalle', '10115 Markthalle Berlin']), 'Markthalle');
+      expect(shop(['10115 Berlin', 'Green Door']), isNull);
+      // An article's code is no postcode.
+      expect(shop(['Heron', '10012 Heron | 3.50']), 'Heron');
+    });
+
+    test("a street without its number, and a floor, aren't", () {
+      expect(shop(['Harbour Blvd', 'Dine In']), isNull);
+      expect(shop(['Blue Heron Lda 7C R/C']), isNull);
+      expect(shop(['Blue Heron | 27 Harbour Blvd']), 'Blue Heron');
+      expect(shop(['Blue Heron | 01/02/2026']), 'Blue Heron');
+      expect(shop(['Blue Heron | Springfield, IL']), 'Blue Heron');
+      expect(shop(['BLUE HERON - SPRINGFIELD, IL']), 'Blue Heron');
+      expect(shop(['CAFE', 'Via Verde 5']), isNull);
+      expect(shop(['Avó Maria 24']), 'Avó Maria 24');
+      expect(shop(['Plaza 24 Horas']), 'Plaza 24 Horas');
+      // It may stand over the name.
+      expect(shop(['1520 Harbour St', 'Blue Heron']), 'Blue Heron');
+      expect(shop(['27 Harbour Street', 'Blue Heron']), 'Blue Heron');
+    });
+
+    test('a heading is not, and the name follows it', () {
+      for (final heading in [
+        'PURCHASE',
+        'DUPLICADO',
+        'Place your',
+        'Card here',
+        'RESTAURANTE BAR',
+        'ORDER CONFIRMATION',
+        'Order 45',
+        'Order No. 45',
+        'Table 6',
+        '05.01.2026 18.45',
+        'Kvitto 05.01.2026 12.30',
+        r'$12.50',
+        'EUR 12,50',
+        'Tél. 01 23 45 67 89',
+        'Telefon: 030 123 4567',
+        'Tel. 555 010 1234',
+        '(555) 010-1234',
+        'ABN 12 345 678 901',
+        '10412 Harbour Way',
+      ]) {
+        expect(shop([heading, 'Blue Heron']), 'Blue Heron', reason: heading);
+      }
+      expect(
+        shop(['RECEIPT', 'Order 45', 'Table 6', 'Blue Heron']),
+        'Blue Heron',
+      );
+      expect(shop(['Station 6 Diner']), 'Station 6 Diner');
+      expect(shop(['The Bar']), 'The Bar');
+      expect(shop(['Bar 21']), 'Bar 21');
+      expect(shop(['Station Grill']), 'Station Grill');
+    });
+
+    test('letters no name has are not', () {
+      for (final misread in ['Gr0ve', 'Bel1', '0 Heron', 'Blu|eron', 'B rkt']) {
+        expect(shop([misread, 'Green Door']), isNull, reason: misread);
+      }
+      for (final name in [
+        "Mrs Heron's",
+        'Dr. Heron Ltd',
+        'Ash Tree Inc',
+        '7-Eleven',
+        'Studio 54',
+        'KFC',
+        'Heron Bbq',
+        'Mr BBQ',
+        'Konoba Krk',
+        'Blue Heron (UK)',
+      ]) {
+        expect(shop([name]), name, reason: name);
+      }
+    });
+
+    test('nothing under the shop\'s rows is, unless it proves itself', () {
+      expect(shop(['Bel1', 'Tel. 555 010 1234', 'Green Door']), isNull);
+      expect(shop(['Bel1', '(555) 010-1234', 'Green Door']), isNull);
+      expect(shop(['Bel1', 'Server: Kim', 'Green Door']), isNull);
+      expect(shop(['Bel1', '10115 Berlin', 'Green Door']), isNull);
+      expect(shop(['27 Harbour Street', 'Table 6', 'Green Door']), isNull);
+      expect(shop(['Bel1', 'Green Door #12']), 'Green Door');
+      expect(shop(['Bel1', 'Green Door #4']), 'Green Door');
+      expect(shop(['Bel1', 'Clerk #4']), isNull);
+      expect(shop(['Bel1', 'Patient Account #1234']), isNull);
+      expect(shop(['Pho #1 Heron']), 'Pho Heron');
+      expect(
+        shop(['Bel1', 'Green Door', 'www.greendoor.example.com']),
+        'Green Door',
+      );
+      expect(
+        shop(['Bel1', 'Green Door', 'hi@greendoor.example']),
+        'Green Door',
+      );
+      for (final row in ['Tel. 555 010 1234', '(555) 010-1234']) {
+        expect(shop(['27 Harbour Street', row, 'Green Door']), isNull);
+      }
+      // Too short to be sure of, and an address that is its own proof.
+      expect(shop(['Bel1', 'Kim', 'www.kimono.example.com']), isNull);
+      expect(shop(['Bel1', 'hello@greendoor']), isNull);
+      // What was bought, by its price.
+      expect(shop(['Soup | 4.50', 'Green Door']), isNull);
+      expect(shop(['02.03.26', 'Green Door']), 'Green Door');
+    });
+
+    test('its number is no part of it', () {
+      expect(shop(['HILLTOP DELI 2200415']), 'Hilltop Deli');
+      expect(shop(['Hilltop Deli #12 | Spr1ngfield']), 'Hilltop Deli');
+      expect(shop(['Hilltop Deli Check 88']), 'Hilltop Deli');
+      expect(shop(['Hilltop Deli Check 2200415']), 'Hilltop Deli');
+      expect(shop(['TAX ID 2200415', 'Hilltop Deli']), 'Hilltop Deli');
+    });
+  });
+
   group('cleanVendorName', () {
     test('a till line becomes a name', () {
       expect(cleanVendorName('SQ *BLUE BOTTLE #102'), 'Blue Bottle');
