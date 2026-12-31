@@ -37,3 +37,11 @@ Outside debug, `main.dart` sets `ErrorWidget.builder = releaseErrorWidgetBuilder
 - Below 280×220 it paints only a neutral fill and keeps focus out of the panel (`ExcludeFocus`, fed by the render box after layout). The panel is still laid out, so focus traversal never measures an unlaid button (`docs/upstream-workarounds.md` entry 17).
 - A release error still prints to stdout, so launching the binary from Terminal (`"/Applications/Invoice Ninja.app/Contents/MacOS/Invoice Ninja"`) shows it too.
 - Pinned by `test/ui/core/widgets/release_error_widget_test.dart`.
+
+## A Mac or iPhone crash or hang report is read with that release's dSYMs
+
+Sentry names no function in a store build's native report: every frame reads `<redacted>`, with `native_missing_dsym` among the event's errors, because nothing uploads the dSYMs and App Store builds are stripped. Reports of the App Hanging group (`FLUTTER-ADMIN-3`) could not be told apart for that reason alone.
+
+- `appstore-macos.yml` and `appstore-ios.yml` keep each archive's dSYMs as the run's `dsyms-macos` / `dsyms-ios` artifacts, for 90 days, from 5.1.51.
+- `tools/sentry_symbolicate.py <issue> <folder>` names the frames with `atos` and groups the reports by stack. The Dart code is in there too: `App.framework.dSYM` holds the AOT snapshot's symbols.
+- For an older release, rebuild the tag's Dart code (`flutter assemble … release_macos_bundle_flutter_assets`, the workflow's dart-defines) and pass `--assume-app`. The UUIDs then differ or not with the toolchain: trust the names only where the call chain makes sense.

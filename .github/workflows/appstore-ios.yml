@@ -327,6 +327,18 @@ jobs:
           api-key-id: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
           api-private-key: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
 
+      # The names behind the addresses in a crash or hang report. Sentry has
+      # none of them, so a report from this build reads "<redacted>" until its
+      # dSYMs are fetched from here (docs/diagnostics.md). continue-on-error:
+      # the build is already up.
+      - name: Keep the debug symbols
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: dsyms-ios
+          path: build/ios/archive/Runner.xcarchive/dSYMs
+          retention-days: 90
+
       # Hand the build to testers, as used to be done by hand in App Store
       # Connect (tools/testflight_release.py): set its "What to Test" to the
       # release's short digest, the list Google Play gets as "What's new"
