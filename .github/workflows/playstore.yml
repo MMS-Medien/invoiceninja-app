@@ -171,6 +171,27 @@ jobs:
           --dart-define=IN_SENTRY_DSN=${{ secrets.IN_SENTRY_DSN }}
           --dart-define=IN_GOOGLE_SERVER_CLIENT_ID=${{ secrets.IN_GOOGLE_SERVER_CLIENT_ID }}
 
+      # R8's name map and the native libraries' symbols, for a crash report from
+      # this build (docs/diagnostics.md). Play reads the same two out of the
+      # bundle; Sentry's reports need them from here.
+      - name: Collect the debug symbols
+        continue-on-error: true
+        run: >-
+          unzip -q -o build/app/outputs/bundle/release/app-release.aab
+          'BUNDLE-METADATA/com.android.tools.build.obfuscation/*'
+          'BUNDLE-METADATA/com.android.tools.build.debugsymbols/*'
+          -d build/symbols
+
+      # The names behind the addresses in a native crash or hang report from
+      # this build (docs/diagnostics.md). Never fails the release.
+      - name: Keep the debug symbols
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: symbols-android
+          path: build/symbols
+          retention-days: 90
+
       # Upload to the Play Console via the de-facto community action
       # (r0adkll/upload-google-play, @v1 = latest v1.1.x, Play Developer API v3).
       # Credentials: a Google Cloud service-account JSON with the Play Developer

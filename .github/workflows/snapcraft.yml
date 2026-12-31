@@ -88,7 +88,22 @@ jobs:
         # safe no-op (Env.sentryDsn defaults to '' → Sentry stays disabled).
         run: |
           flutter config --enable-linux-desktop
-          flutter build linux --release --dart-define=IN_SENTRY_DSN=${{ secrets.IN_SENTRY_DSN }}
+          # The Dart code ships stripped, so its names go to a file of their own.
+          # A release never waits on them.
+          mkdir -p build/symbols
+          flutter build linux --release --dart-define=IN_SENTRY_DSN=${{ secrets.IN_SENTRY_DSN }} \
+            --extra-gen-snapshot-options=--save-debugging-info="$PWD/build/symbols/app.so.symbols" \
+            || flutter build linux --release --dart-define=IN_SENTRY_DSN=${{ secrets.IN_SENTRY_DSN }}
+
+      # The names behind the addresses in a native crash or hang report from
+      # this build (docs/diagnostics.md). Never fails the release.
+      - name: Keep the debug symbols
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: symbols-snap
+          path: build/symbols
+          retention-days: 90
 
       # Before anything is packed or published: with no keyring the build must
       # end on the keyring screen, not in an abort (invoiceninja/app#194,

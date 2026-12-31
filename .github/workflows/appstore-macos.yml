@@ -304,7 +304,7 @@ jobs:
         continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
-          name: dsyms-macos
+          name: symbols-macos
           path: build/macos-release/Runner.xcarchive/dSYMs
           retention-days: 90
 

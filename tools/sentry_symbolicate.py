@@ -2,10 +2,10 @@
 """Name the functions in a Mac or iPhone crash or hang report from Sentry.
 
 Sentry has no dSYMs of the store builds, so their reports read "<redacted>".
-Deploy to all keeps each release's as the `dsyms-macos` / `dsyms-ios`
+Deploy to all keeps each release's as the `symbols-macos` / `symbols-ios`
 artifacts for 90 days (docs/diagnostics.md):
 
-    gh run download <deploy-all run> -R invoiceninja/app -n dsyms-macos -D /tmp/dsyms
+    gh run download <deploy-all run> -R invoiceninja/app -n symbols-macos -D /tmp/dsyms
     python3 -I tools/sentry_symbolicate.py FLUTTER-ADMIN-3 /tmp/dsyms --release 5.1.51
 
 Reports are grouped by their stack, most frequent first, innermost call on top.

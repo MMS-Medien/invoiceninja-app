@@ -91,7 +91,30 @@ jobs:
       # Empty/unset secret is a safe no-op. This is the ONLY build; the packaging
       # step is told NOT to rebuild, so this DSN-baked binary is the one that ships.
       - name: Build Windows release
-        run: flutter build windows --release --dart-define=IN_SENTRY_DSN=${{ secrets.IN_SENTRY_DSN }}
+        # The Dart code ships stripped here, so gen_snapshot writes its names to
+        # a file of their own; the app itself is the same. Forward slashes: the
+        # path goes through a generated CMake file. A build that will not take
+        # the option is made without it, as a release never waits on this.
+        run: |
+          $symbols = "$($env:GITHUB_WORKSPACE -replace '\\', '/')/build/symbols"
+          New-Item -ItemType Directory -Force $symbols | Out-Null
+          $dsn = "--dart-define=IN_SENTRY_DSN=${{ secrets.IN_SENTRY_DSN }}"
+          flutter build windows --release $dsn "--extra-gen-snapshot-options=--save-debugging-info=$symbols/app.so.symbols"
+          if ($LASTEXITCODE -ne 0) {
+            Write-Host "::warning::Building again without the debug symbols."
+            flutter build windows --release $dsn
+          }
+          exit $LASTEXITCODE
+
+      # The names behind the addresses in a native crash or hang report from
+      # this build (docs/diagnostics.md). Never fails the release.
+      - name: Keep the debug symbols
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: symbols-windows
+          path: build/symbols
+          retention-days: 90
 
       # Package the EXISTING build into an unsigned Store MSIX.
       #   --build-windows false : do NOT re-run `flutter build windows` (its

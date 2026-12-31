@@ -288,6 +288,16 @@ jobs:
           path: build/appimage/InvoiceNinja-*-x86_64.AppImage
           if-no-files-found: error
 
+      # The names behind the addresses in a native crash or hang report from
+      # this build (docs/diagnostics.md). Never fails the release.
+      - name: Keep the debug symbols
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: symbols-appimage
+          path: build/symbols
+          retention-days: 90
+
   # The F-Droid APKs, built twice per ABI by `fdroid build` in F-Droid's own
   # image: `build` is what gets signed, `rebuild` runs on 2 CPUs with another
   # timezone, umask and hostname, so the comparison below proves the first did

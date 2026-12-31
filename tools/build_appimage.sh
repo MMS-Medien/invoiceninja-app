@@ -126,7 +126,12 @@ fi
 echo "==> flutter build linux --release (Sentry: $([[ -n "$dsn" ]] && echo enabled || echo disabled))"
 flutter config --enable-linux-desktop >/dev/null
 set -x
-flutter build linux --release --dart-define=IN_SENTRY_DSN="$dsn"
+# The Dart code ships stripped, so its names go to a file of their own, for a
+# native crash report (docs/diagnostics.md). A release never waits on them.
+mkdir -p "$PWD/build/symbols"
+flutter build linux --release --dart-define=IN_SENTRY_DSN="$dsn" \
+  --extra-gen-snapshot-options=--save-debugging-info="$PWD/build/symbols/app.so.symbols" \
+  || flutter build linux --release --dart-define=IN_SENTRY_DSN="$dsn"
 set +x
 
 # --- clean slate (a stale AppDir must not merge into a re-run) ---

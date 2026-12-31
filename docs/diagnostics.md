@@ -38,10 +38,17 @@ Outside debug, `main.dart` sets `ErrorWidget.builder = releaseErrorWidgetBuilder
 - A release error still prints to stdout, so launching the binary from Terminal (`"/Applications/Invoice Ninja.app/Contents/MacOS/Invoice Ninja"`) shows it too.
 - Pinned by `test/ui/core/widgets/release_error_widget_test.dart`.
 
-## A Mac or iPhone crash or hang report is read with that release's dSYMs
+## A native crash or hang report is read with that release's symbols
 
-Sentry names no function in a store build's native report: every frame reads `<redacted>`, with `native_missing_dsym` among the event's errors, because nothing uploads the dSYMs and App Store builds are stripped. Reports of the App Hanging group (`FLUTTER-ADMIN-3`) could not be told apart for that reason alone.
+A Dart error arrives with its function names on every platform: no build is obfuscated or split. A native report (a crash, a Mac hang, an ANR, a Windows hang's dump) arrives as addresses, since Sentry is sent no symbols; the App Hanging group (`FLUTTER-ADMIN-3`) read `<redacted>` in every frame. From 5.1.51 each store workflow keeps its own build's symbols as an artifact of the release's run, for 90 days, in a step that can't fail the release:
 
-- `appstore-macos.yml` and `appstore-ios.yml` keep each archive's dSYMs as the run's `dsyms-macos` / `dsyms-ios` artifacts, for 90 days, from 5.1.51.
-- `tools/sentry_symbolicate.py <issue> <folder>` names the frames with `atos` and groups the reports by stack. The Dart code is in there too: `App.framework.dSYM` holds the AOT snapshot's symbols.
-- For an older release, rebuild the tag's Dart code (`flutter assemble … release_macos_bundle_flutter_assets`, the workflow's dart-defines) and pass `--assume-app`. The UUIDs then differ or not with the toolchain: trust the names only where the call chain makes sense.
+| Artifact | What it holds |
+|---|---|
+| `symbols-macos`, `symbols-ios` | the archive's dSYMs; `App.framework.dSYM` is the Dart code |
+| `symbols-android` | R8's `proguard.map` and the native libraries' symbols, out of the bundle's `BUNDLE-METADATA` (Play Console has them too) |
+| `symbols-windows`, `symbols-snap`, `symbols-appimage` | `app.so.symbols`, the stripped Dart code's names (`--save-debugging-info`, and not `--split-debug-info`, which would take the names out of ordinary Dart errors) |
+
+- **Mac and iPhone:** `tools/sentry_symbolicate.py <issue> <folder>` names the frames with `atos` and groups the reports by stack.
+- **The Flutter engine's own symbols** are on Flutter's storage for each engine revision, so they are not kept.
+- **Not covered:** the Windows runner's own C++ (no PDB is built). The web and F-Droid builds send no reports.
+- For an older release, rebuild the tag's Dart code (`flutter assemble … release_macos_bundle_flutter_assets`, the workflow's dart-defines) and pass `--assume-app`: trust the names only where the call chain makes sense.
