@@ -54,8 +54,7 @@ bool canRevealMaskedValues(BuildContext context) {
 
 /// The stored value behind the mask of [apiKey] at [companyId], asking for the
 /// password when the server needs it. Null when the user cancelled, when it
-/// failed (said in a toast), or when the server has no way to show it: an
-/// older one masks the SMTP login and cannot reveal it.
+/// failed (said in a toast), or when the server has no such route.
 Future<String?> revealMaskedValue(
   BuildContext context, {
   required String companyId,
@@ -71,9 +70,9 @@ Future<String?> revealMaskedValue(
       return isMaskedValue(value) ? null : value;
     } on PasswordRequiredException catch (e) {
       wrongPassword = e.wrongPassword;
-    } on NotFoundException {
-      return null;
     } catch (e) {
+      // No such route: a 404 is a `ServerException` here, see `ApiClient`.
+      if (e is ServerException && e.statusCode == 404) return null;
       if (context.mounted) {
         Notify.error(context, context.tr('could_not_load_label'), error: e);
       }

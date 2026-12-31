@@ -337,7 +337,12 @@ void main() {
       await _pump(
         tester,
         _Host(settings, company),
-        _Services(_Company((_) async => throw const NotFoundException())),
+        _Services(
+          _Company(
+            (_) async =>
+                throw const ServerException(404, 'Route does not exist'),
+          ),
+        ),
       );
       await tester.tap(find.byTooltip('Show'));
       await tester.pumpAndSettle();
@@ -346,7 +351,9 @@ void main() {
     });
   });
 
-  testWidgets('the SMTP login shows and edits the same way', (tester) async {
+  testWidgets('the SMTP login has no Show: no server ever sends it', (
+    tester,
+  ) async {
     final host = _Host(
       const CompanySettings(),
       const Company(
@@ -358,24 +365,26 @@ void main() {
     await _pump(
       tester,
       host,
-      _Services(
-        _Company(
-          (_) async => {'smtp_username': 'mail@x.test', 'smtp_password': 'pw1'},
-        ),
-      ),
+      _Services(_Company((_) async => fail('nothing to ask for'))),
       child: const SmtpMailDriverCard(),
     );
-    Finder field(String text) => find.byWidgetPredicate(
-      (w) => w is TextField && w.controller?.text == text,
+    final masks = find.byWidgetPredicate(
+      (w) => w is TextField && w.controller?.text == '********',
     );
-    expect(field('********'), findsNWidgets(2));
-    await tester.tap(find.byTooltip('Show').last);
-    await tester.pumpAndSettle();
-    expect(field('pw1'), findsOneWidget);
-    expect(host.edits, 0);
-    await tester.enterText(field('********'), '********new@x.test');
+    expect(masks, findsNWidgets(2));
+    expect(find.byTooltip('Show'), findsNothing);
+
+    await tester.enterText(masks.first, '********new@x.test');
     await tester.pump();
     expect(host.draft!.smtpUsername, 'new@x.test');
     expect(host.draft!.smtpPassword, '********');
+
+    // A password being typed can be shown.
+    await tester.enterText(masks, '********pw1');
+    await tester.pump();
+    expect(host.draft!.smtpPassword, 'pw1');
+    await tester.tap(find.byTooltip('Show'));
+    await tester.pump();
+    expect(find.byTooltip('Hide'), findsOneWidget);
   });
 }

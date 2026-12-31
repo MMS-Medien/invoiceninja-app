@@ -28,10 +28,10 @@ class CompaniesApi extends BaseEntityApi<CompanyItemApi, CompanyItemApi> {
   CompanyItemApi parseItem(Object json) =>
       CompanyItemApi.fromJson(json as Map<String, dynamic>);
 
-  /// `POST /companies/{id}/reveal_settings` — the company with the values every
+  /// `POST /companies/{id}/reveal_settings` — the company with the settings every
   /// other answer masks ([isMaskedValue]). Behind the password. The decoded
   /// record as it came: it is shown, never stored (docs/withheld-values.md).
-  /// An older server has no such route (`NotFoundException`).
+  /// An older server has no such route (a `ServerException` with a 404).
   Future<Map<String, dynamic>> revealSettings(String companyId) async {
     final raw = await client.postJson(
       '$basePath/$companyId/reveal_settings',

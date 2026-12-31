@@ -109,7 +109,9 @@ class CompanyGatewayActions {
           // what is being cut loose, and a company can hold more than one.
           confirmSubject: accountId.isNotEmpty
               ? accountId
-              : _confirmSubject(gateway),
+              : gateway.label.isNotEmpty
+              ? gateway.label
+              : 'Stripe Connect',
           icon: Icons.link_off_outlined,
           label: context.tr('disconnect'),
           enabled: true,

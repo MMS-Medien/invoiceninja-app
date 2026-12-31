@@ -190,8 +190,9 @@ class CompanyRepository extends BaseEntityRepository<Company, CompanyApi>
       .first;
 
   /// The company's own values behind the server's masks, for a field's Show
-  /// button: `settings` keys and the SMTP login by their API names. Returned
-  /// to the caller only, never written to Drift (docs/withheld-values.md).
+  /// button: `settings` keys by their API names. Returned to the caller only,
+  /// never written to Drift. Not the SMTP login, which stays masked even here
+  /// (docs/withheld-values.md).
   Future<Map<String, String>> revealMaskedValues(String companyId) async {
     final company = await RequestScope(
       companyId,
@@ -201,8 +202,6 @@ class CompanyRepository extends BaseEntityRepository<Company, CompanyApi>
       if (settings is Map)
         for (final e in settings.entries)
           if (e.value is String) '${e.key}': e.value as String,
-      for (final key in const ['smtp_username', 'smtp_password'])
-        if (company[key] is String) key: company[key] as String,
     };
   }
 

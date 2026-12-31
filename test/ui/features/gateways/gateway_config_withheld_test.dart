@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -33,6 +34,10 @@ class _Api implements CompanyGatewaysApi {
       data: CompanyGatewayApi(id: id, config: await answer()),
     );
   }
+
+  @override
+  Future<CompanyGatewayItemApi> get(String id, {Map<String, String>? query}) =>
+      getForEdit(id);
 
   @override
   dynamic noSuchMethod(Invocation invocation) =>
@@ -84,6 +89,29 @@ void main() {
       const CompanyGateway(id: 'gw', gatewayKey: 'k', config: _config),
     );
     expect(body['config'], _config);
+  });
+
+  test('credentials discarded with an edit are not sent by the next', () async {
+    final repo = CompanyGatewayRepository(
+      db: db,
+      api: _Api(() async => _config),
+    );
+    await repo.save(
+      companyId: 'co',
+      gateway: const CompanyGateway(
+        id: 'gw',
+        gatewayKey: 'k',
+        config: '{"apiKey":"discarded"}',
+      ),
+    );
+    // What a discard does to the record: clean again, contents and all.
+    await db.delete(db.outbox).go();
+    await db
+        .update(db.companyGateways)
+        .write(const CompanyGatewaysCompanion(isDirty: Value(false)));
+    await repo.refreshByIds(companyId: 'co', ids: ['gw']);
+    final row = await repo.watchByRealId(companyId: 'co', id: 'gw').first;
+    expect((await sent(row!.copyWith(label: 'New')))['config'], _config);
   });
 
   test('a new gateway is never withheld, and its create sends {}', () {

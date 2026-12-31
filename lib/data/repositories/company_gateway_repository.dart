@@ -141,6 +141,26 @@ class CompanyGatewayRepository
     ),
   );
 
+  /// Re-reads gateways whose stored row can't be trusted: a discarded edit
+  /// leaves its credentials in the row, and the next save would send them.
+  @override
+  Future<void> refreshByIds({
+    required String companyId,
+    required Iterable<String> ids,
+  }) async {
+    await refreshByIdsTemplate(
+      companyId: companyId,
+      ids: ids,
+      fetch: (id) async => (await api.get(id)).data,
+      idOf: (a) => a.id,
+      toCompanion: (a) => _apiToCompanion(a, companyId),
+      upsert: (byId) => db.companyGatewayDao.upsertAllPreservingDirty(
+        companyId: companyId,
+        byId: byId,
+      ),
+    );
+  }
+
   Future<void> refreshAll({required String companyId, bool full = false}) =>
       refreshAllTemplate(
         companyId: companyId,
@@ -204,7 +224,8 @@ class CompanyGatewayRepository
         entityId: gateway.id,
         kind: MutationKind.update,
         // A config the server withheld is left out, which keeps the stored
-        // one on every server version; `'{}'` would blank it.
+        // one; `'{}'` would blank it. One we hold always goes, changed or not:
+        // up to 5.14.1 the server blanks a config that is left out.
         payload: gateway.isConfigWithheld
             ? (gateway.toApiJson(preserveTempId: true)..remove('config'))
             : gateway.toApiJson(preserveTempId: true),
