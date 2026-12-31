@@ -5191,5 +5191,7 @@
   "expenses_already_paid": "จ่ายแล้ว จึงไม่มีอะไรถูกเปลี่ยนแปลง",
   "copy_from_task": "คัดลอกจากงาน",
   "copy_from_task_help": "กรอกช่องที่ยังว่างอยู่ บันทึกเวลา วันที่ และสถานะจะไม่ถูกคัดลอก",
-  "expenses_paid_emails_vendors": "ผู้ขายจะได้รับอีเมลเกี่ยวกับการชำระเงิน"
+  "expenses_paid_emails_vendors": "ผู้ขายจะได้รับอีเมลเกี่ยวกับการชำระเงิน",
+  "lines_without_tax_one": "1 รายการไม่มีภาษี",
+  "lines_without_tax": ":count รายการไม่มีภาษี"
 }

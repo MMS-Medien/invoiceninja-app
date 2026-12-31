@@ -124,7 +124,7 @@ Future<InvoiceLockReason> resolveInvoiceLockReason({
     companyId: companyId,
     clientId: _cascadeClientId(invoice),
   );
-  return _reasonFrom(invoice, resolved);
+  return invoiceLockReasonFrom(invoice, resolved);
 }
 
 /// Synchronous first-frame approximation of [resolveInvoiceLockReason].
@@ -151,20 +151,22 @@ InvoiceLockReason? peekInvoiceLockReason({
     clientId: _cascadeClientId(invoice),
   );
   if (resolved == null) return null;
-  return _reasonFrom(invoice, resolved);
+  return invoiceLockReasonFrom(invoice, resolved);
 }
 
 String? _cascadeClientId(Invoice invoice) =>
     invoice.clientId.isEmpty ? null : invoice.clientId;
 
-/// The two keys the lock policy reads, in one place so the sync and async
-/// paths cannot pick up different ones.
-InvoiceLockReason _reasonFrom(Invoice invoice, Map<String, dynamic> resolved) =>
-    invoiceLockReason(
-      invoice: invoice,
-      lockInvoicesSetting: resolved['lock_invoices'] as String?,
-      veriFactuActive: resolved['e_invoice_type'] == 'VERIFACTU',
-    );
+/// The two keys the lock policy reads out of an already [resolved] cascade, in
+/// one place so no path can pick up different ones.
+InvoiceLockReason invoiceLockReasonFrom(
+  Invoice invoice,
+  Map<String, dynamic> resolved,
+) => invoiceLockReason(
+  invoice: invoice,
+  lockInvoicesSetting: resolved['lock_invoices'] as String?,
+  veriFactuActive: resolved['e_invoice_type'] == 'VERIFACTU',
+);
 
 /// Resolves the cascade and returns whether [invoice] is locked.
 Future<bool> resolveInvoiceLocked({

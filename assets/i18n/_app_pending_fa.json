@@ -5232,5 +5232,7 @@
   "expenses_already_paid": "از قبل پرداخت شده است، پس چیزی تغییر نکرد.",
   "copy_from_task": "کپی از یک وظیفه",
   "copy_from_task_help": "فیلدهایی را که هنوز خالی‌اند پر می‌کند. گزارش زمان، تاریخ‌ها و وضعیت کپی نمی‌شوند.",
-  "expenses_paid_emails_vendors": "فروشندگان ایمیلی درباره پرداخت دریافت می‌کنند."
+  "expenses_paid_emails_vendors": "فروشندگان ایمیلی درباره پرداخت دریافت می‌کنند.",
+  "lines_without_tax_one": "۱ سطر مالیات ندارد",
+  "lines_without_tax": ":count سطر مالیات ندارد"
 }

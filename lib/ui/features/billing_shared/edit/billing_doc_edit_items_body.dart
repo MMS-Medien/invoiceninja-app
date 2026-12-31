@@ -67,6 +67,7 @@ class BillingDocEditItemsBody extends StatelessWidget {
     required this.heroTag,
     required this.onPickItems,
     required this.child,
+    this.footer,
   });
 
   /// Distinct per entity (`'invoice_picker_fab_mobile'`, …) so two edit
@@ -80,6 +81,11 @@ class BillingDocEditItemsBody extends StatelessWidget {
   /// The items section itself: `BillingDocItemsTabs`, or a bare
   /// [LineItemEditor] on purchase orders.
   final Widget child;
+
+  /// Pinned under the scroll host, so it is in sight however long the list
+  /// is: the default-tax offer. Always passed, or never: it may draw nothing,
+  /// but coming and going could wrap and unwrap the body, remounting it.
+  final Widget? footer;
 
   @override
   Widget build(BuildContext context) {
@@ -121,13 +127,14 @@ class BillingDocEditItemsBody extends StatelessWidget {
     );
     return BillingDocEditPickerShortcuts(
       onPickItems: onPickItems,
-      child: find == null
+      child: find == null && footer == null
           ? body
           : Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                LineItemFindBarSlot(controller: find),
+                if (find != null) LineItemFindBarSlot(controller: find),
                 Expanded(child: body),
+                ?footer,
               ],
             ),
     );

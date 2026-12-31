@@ -5205,5 +5205,7 @@
   "expenses_already_paid": "已支付，因此未更改任何内容。",
   "copy_from_task": "从任务复制",
   "copy_from_task_help": "填写仍为空白的字段。时间记录、日期和状态不会被复制。",
-  "expenses_paid_emails_vendors": "供应商将收到有关付款的电子邮件。"
+  "expenses_paid_emails_vendors": "供应商将收到有关付款的电子邮件。",
+  "lines_without_tax_one": "1 行没有税",
+  "lines_without_tax": ":count 行没有税"
 }

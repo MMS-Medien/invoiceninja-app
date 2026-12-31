@@ -34,6 +34,7 @@ import 'package:admin/ui/core/widgets/pane_resize_handle.dart';
 import 'package:admin/ui/core/widgets/in_date_field.dart';
 import 'package:admin/ui/core/widgets/party_money_cell.dart';
 import 'package:admin/ui/core/widgets/shortcut_hint_scope.dart';
+import 'package:admin/ui/features/billing_shared/edit/default_line_tax_offer.dart';
 import 'package:admin/ui/features/billing_shared/line_item_editor/past_prices_dialog.dart';
 import 'package:admin/ui/features/billing_shared/edit/billing_service_dates_field.dart';
 import 'package:admin/ui/features/billing_shared/billing_doc_type.dart';
@@ -751,6 +752,7 @@ class _BillingDocEditLayoutState<T extends BillingDocFields>
             onCreateTask: _createTaskHandler(context),
             allowOptionalLines: _offersOptionalLines,
           ),
+          DefaultLineTaxOffer<T>(type: _type, vm: _vm),
           const SizedBox(height: InSpacing.sm),
           Align(
             alignment: AlignmentDirectional.centerStart,
@@ -2463,6 +2465,7 @@ class _ItemsTab<T extends BillingDocFields> extends StatelessWidget {
     return BillingDocEditItemsBody(
       heroTag: type.mobilePickerFabHeroTag,
       onPickItems: onPickItems,
+      footer: DefaultLineTaxOffer<T>(type: type, vm: vm, pinned: true),
       child: _ItemsEditor<T>(
         type: type,
         vm: vm,

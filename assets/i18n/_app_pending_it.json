@@ -5164,5 +5164,7 @@
   "expenses_already_paid": "Già pagato, quindi non è stato modificato nulla.",
   "copy_from_task": "Copia da un'attività",
   "copy_from_task_help": "Compila i campi ancora vuoti. Il registro del tempo, le date e lo stato non vengono copiati.",
-  "expenses_paid_emails_vendors": "I fornitori riceveranno un'email sul pagamento."
+  "expenses_paid_emails_vendors": "I fornitori riceveranno un'email sul pagamento.",
+  "lines_without_tax_one": "1 riga non ha imposta",
+  "lines_without_tax": ":count righe non hanno imposta"
 }

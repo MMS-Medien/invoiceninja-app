@@ -5076,5 +5076,7 @@
   "expenses_already_paid": "Już zapłacono, więc niczego nie zmieniono.",
   "copy_from_task": "Kopiuj z zadania",
   "copy_from_task_help": "Wypełnia pola, które są jeszcze puste. Dziennik czasu, daty i status nie są kopiowane.",
-  "expenses_paid_emails_vendors": "Dostawcy otrzymają e-mail o płatności."
+  "expenses_paid_emails_vendors": "Dostawcy otrzymają e-mail o płatności.",
+  "lines_without_tax_one": "1 pozycja jest bez podatku",
+  "lines_without_tax": "Pozycje bez podatku: :count"
 }

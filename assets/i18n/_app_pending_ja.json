@@ -5161,5 +5161,7 @@
   "expenses_already_paid": "すでに支払い済みのため、何も変更しませんでした。",
   "copy_from_task": "タスクからコピー",
   "copy_from_task_help": "まだ空の項目を入力します。作業時間の記録、日付、ステータスはコピーされません。",
-  "expenses_paid_emails_vendors": "仕入先に支払いのメールが送信されます。"
+  "expenses_paid_emails_vendors": "仕入先に支払いのメールが送信されます。",
+  "lines_without_tax_one": "1行に税が設定されていません",
+  "lines_without_tax": ":count行に税が設定されていません"
 }

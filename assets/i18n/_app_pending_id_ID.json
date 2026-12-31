@@ -5114,5 +5114,7 @@
   "expenses_already_paid": "Sudah dibayar, jadi tidak ada yang diubah.",
   "copy_from_task": "Salin dari tugas",
   "copy_from_task_help": "Mengisi kolom yang masih kosong. Catatan waktu, tanggal, dan status tidak disalin.",
-  "expenses_paid_emails_vendors": "Pemasok akan menerima email tentang pembayaran ini."
+  "expenses_paid_emails_vendors": "Pemasok akan menerima email tentang pembayaran ini.",
+  "lines_without_tax_one": "1 baris tidak memiliki pajak",
+  "lines_without_tax": ":count baris tidak memiliki pajak"
 }

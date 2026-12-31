@@ -5083,5 +5083,7 @@
   "expenses_already_paid": "כבר שולם, לכן לא השתנה דבר.",
   "copy_from_task": "העתקה ממשימה",
   "copy_from_task_help": "ממלא את השדות שעדיין ריקים. יומן הזמן, התאריכים והסטטוס אינם מועתקים.",
-  "expenses_paid_emails_vendors": "הספקים יקבלו דוא\"ל על התשלום."
+  "expenses_paid_emails_vendors": "הספקים יקבלו דוא\"ל על התשלום.",
+  "lines_without_tax_one": "לשורה אחת אין מס",
+  "lines_without_tax": ":count שורות ללא מס"
 }

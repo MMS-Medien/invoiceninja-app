@@ -11,6 +11,7 @@ import 'package:admin/data/models/value/date.dart';
 import 'package:admin/data/repositories/_repository_helpers.dart';
 import 'package:admin/domain/billing/billing_doc_totals.dart';
 import 'package:admin/domain/billing/totals_calculator.dart';
+import 'package:admin/domain/billing/untaxed_lines.dart';
 import 'package:admin/ui/core/edit/generic_edit_view_model.dart';
 import 'package:admin/utils/amount_expression.dart';
 import 'package:admin/utils/formatting.dart';
@@ -1040,6 +1041,40 @@ abstract class BillingDocEditViewModel<T extends BillingDocFields>
     _createCascade = settings;
     notifyListeners();
   }
+
+  /// The lines the default line tax is offered for ([untaxedLineIndexes]).
+  /// Kept while the lines are the same list, so a rebuild for anything else
+  /// (another field's keystroke, a scroll) scans nothing.
+  List<int> get untaxedLines {
+    final lines = draft.lineItems;
+    if (lines != _untaxedSeen) {
+      _untaxedSeen = lines;
+      _untaxed = untaxedLineIndexes(lines, saved: original?.lineItems);
+    }
+    return _untaxed;
+  }
+
+  List<LineItem>? _untaxedSeen;
+  List<int> _untaxed = const [];
+
+  /// Puts [taxes], by slot, on the [untaxedLines] and on no other line. A cell
+  /// edit still inside its debounce is committed first, as for the picker.
+  void taxUntaxedLines(Map<int, LineTax> taxes) {
+    flushPendingEdits();
+    final at = untaxedLines;
+    if (at.isEmpty || taxes.isEmpty) return;
+    replaceLineItems(withLineTaxes(draft.lineItems, at, taxes));
+  }
+
+  /// The user closed the default-tax offer on this document. Only while the
+  /// form is open, a stay-in-editor Save included ([formUiState]).
+  bool get lineTaxOfferDismissed => formUiState[_kLineTaxOfferKey] == true;
+  void dismissLineTaxOffer() {
+    formUiState[_kLineTaxOfferKey] = true;
+    notifyListeners();
+  }
+
+  static const _kLineTaxOfferKey = 'billing_doc.line_tax_offer_dismissed';
 
   /// The company the document belongs to.
   String get companyId;

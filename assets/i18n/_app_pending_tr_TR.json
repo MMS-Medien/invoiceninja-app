@@ -5199,5 +5199,7 @@
   "expenses_already_paid": "Zaten ödenmiş, bu yüzden hiçbir şey değiştirilmedi.",
   "copy_from_task": "Bir görevden kopyala",
   "copy_from_task_help": "Hâlâ boş olan alanları doldurur. Zaman kaydı, tarihler ve durum kopyalanmaz.",
-  "expenses_paid_emails_vendors": "Tedarikçilere ödemeyle ilgili e-posta gönderilir."
+  "expenses_paid_emails_vendors": "Tedarikçilere ödemeyle ilgili e-posta gönderilir.",
+  "lines_without_tax_one": "1 satırda vergi yok",
+  "lines_without_tax": ":count satırda vergi yok"
 }

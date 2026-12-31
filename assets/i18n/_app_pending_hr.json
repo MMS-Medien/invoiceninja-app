@@ -5082,5 +5082,7 @@
   "expenses_already_paid": "Već je plaćeno, pa ništa nije promijenjeno.",
   "copy_from_task": "Kopiraj iz zadatka",
   "copy_from_task_help": "Popunjava polja koja su još prazna. Zapis vremena, datumi i status ne kopiraju se.",
-  "expenses_paid_emails_vendors": "Dobavljači će dobiti e-poštu o plaćanju."
+  "expenses_paid_emails_vendors": "Dobavljači će dobiti e-poštu o plaćanju.",
+  "lines_without_tax_one": "1 stavka je bez poreza",
+  "lines_without_tax": "Stavke bez poreza: :count"
 }

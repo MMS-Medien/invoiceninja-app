@@ -5208,5 +5208,7 @@
   "expenses_already_paid": "Jau apmaksāts, tāpēc nekas netika mainīts.",
   "copy_from_task": "Kopēt no uzdevuma",
   "copy_from_task_help": "Aizpilda laukus, kas vēl ir tukši. Laika žurnāls, datumi un statuss netiek kopēti.",
-  "expenses_paid_emails_vendors": "Piegādātāji saņems e-pastu par maksājumu."
+  "expenses_paid_emails_vendors": "Piegādātāji saņems e-pastu par maksājumu.",
+  "lines_without_tax_one": "1 rindiņa ir bez nodokļa",
+  "lines_without_tax": "Rindiņas bez nodokļa: :count"
 }

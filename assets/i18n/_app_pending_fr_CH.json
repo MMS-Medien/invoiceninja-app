@@ -5082,5 +5082,7 @@
   "expenses_already_paid": "Déjà payé, rien n'a donc été modifié.",
   "copy_from_task": "Copier d'une tâche",
   "copy_from_task_help": "Remplit les champs encore vides. Le journal de temps, les dates et le statut ne sont pas copiés.",
-  "expenses_paid_emails_vendors": "Les fournisseurs recevront un e-mail au sujet du paiement."
+  "expenses_paid_emails_vendors": "Les fournisseurs recevront un e-mail au sujet du paiement.",
+  "lines_without_tax_one": "1 ligne n'a pas de TVA",
+  "lines_without_tax": ":count lignes n'ont pas de TVA"
 }

@@ -5188,5 +5188,7 @@
   "expenses_already_paid": "Allerede betalt, så ingenting ble endret.",
   "copy_from_task": "Kopier fra en oppgave",
   "copy_from_task_help": "Fyller ut feltene som fortsatt er tomme. Tidslogg, datoer og status kopieres ikke.",
-  "expenses_paid_emails_vendors": "Leverandørene får en e-post om betalingen."
+  "expenses_paid_emails_vendors": "Leverandørene får en e-post om betalingen.",
+  "lines_without_tax_one": "1 linje har ingen mva.",
+  "lines_without_tax": ":count linjer har ingen mva."
 }

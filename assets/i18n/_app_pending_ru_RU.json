@@ -5162,5 +5162,7 @@
   "expenses_already_paid": "Уже оплачено, поэтому ничего не изменено.",
   "copy_from_task": "Скопировать из задачи",
   "copy_from_task_help": "Заполняет поля, которые ещё пусты. Журнал времени, даты и статус не копируются.",
-  "expenses_paid_emails_vendors": "Поставщики получат письмо об оплате."
+  "expenses_paid_emails_vendors": "Поставщики получат письмо об оплате.",
+  "lines_without_tax_one": "1 позиция без налога",
+  "lines_without_tax": "Позиций без налога: :count"
 }
