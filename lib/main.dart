@@ -39,6 +39,7 @@ import 'package:admin/ui/features/terminal/tap_to_pay_icon.dart';
 import 'package:admin/app/home_widgets/home_widgets_host.dart';
 import 'package:admin/app/menu_bar/menu_bar_timer_host.dart';
 import 'package:admin/app/hang_reporting.dart';
+import 'package:admin/app/hang_tracking_observer.dart';
 import 'package:admin/app/app_deep_links.dart';
 import 'package:admin/app/app_share_intake.dart';
 import 'package:admin/app/debug_capture_store.dart';
@@ -718,6 +719,9 @@ Future<void> _bootstrap({bool forDrain = false}) async {
           Logger('main.boot').warning('abandoned-store sweep failed', e);
         }),
   );
+  // Mac and iPhone: the crash reporter's freeze watch follows the app to the
+  // front and back.
+  if (_crashReportingEnabled) HangTrackingObserver().attach();
   // Windows: the freeze watchdog, and sending any hang an earlier run
   // recorded (docs/windows-hang-reports.md). After the first frame (or the
   // same ceiling), never awaited, and it never throws; a no-op elsewhere.

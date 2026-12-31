@@ -50,6 +50,17 @@ Future<void> runWithCrashReporting({
   }, appRunner: appRunner);
 }
 
+/// Watches for a frozen app ([on]) or stops watching: Mac and iPhone only, a
+/// no-op elsewhere and while nothing is reported. Never throws.
+Future<void> setAppHangTracking({required bool on}) async {
+  if (!Sentry.isEnabled) return;
+  try {
+    await (on
+        ? SentryFlutter.resumeAppHangTracking()
+        : SentryFlutter.pauseAppHangTracking());
+  } catch (_) {}
+}
+
 /// Adds a screen change to the crash-report timeline, as Sentry's
 /// `navigation` breadcrumb (rendered as from → to). A no-op until
 /// [runWithCrashReporting] has started the SDK, so a debug or self-hosted

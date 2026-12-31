@@ -52,3 +52,7 @@ A Dart error arrives with its function names on every platform: no build is obfu
 - **The Flutter engine's own symbols** are on Flutter's storage for each engine revision, so they are not kept.
 - **Not covered:** the Windows runner's own C++ (no PDB is built). The web and F-Droid builds send no reports.
 - For an older release, rebuild the tag's Dart code (`flutter assemble … release_macos_bundle_flutter_assets`, the workflow's dart-defines) and pass `--assume-app`: trust the names only where the call chain makes sense.
+
+## A frozen app is reported on a Mac or iPhone only while it is in front
+
+`HangTrackingObserver` (`lib/app/hang_tracking_observer.dart`) pauses the crash reporter's freeze watch whenever the app is not `resumed`. macOS gives an app nobody is looking at very little processor time, so two seconds pass inside ordinary work. Of 376 Mac reports from 12 to 31 December 2026, 355 came with the app in the background (347 of them for over five minutes) and 4 with it in front. Ten from one Mac on 31 December, read with 5.1.49's symbols, were stopped in ten unrelated places (a refresh, a sort, a socket reconnect, garbage collection) nine hours after the app was last in front. A report that arrives now is worth reading.
