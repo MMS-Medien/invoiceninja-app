@@ -112,7 +112,7 @@ class FrameStallTracker {
 /// The Dart half of the Windows freeze watchdog (docs/windows-hang-reports.md).
 ///
 /// Pings the runner every [interval] with whether a report may be written
-/// ([reportable] — the crash-reporting opt-in) and whether a frame is stuck
+/// ([reportable] — `sentryShouldSend`) and whether a frame is stuck
 /// short of the screen ([frames]). The runner answers `true` once a hang it
 /// recorded in this process has ended, and [onReportReady] then sends it.
 class HangWatchdog {

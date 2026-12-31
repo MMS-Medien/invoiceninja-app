@@ -97,8 +97,8 @@ jobs:
           cache: true
 
       # One FOSS build serves hosted and self-hosted: nothing in store_services
-      # runs on web, and self-hosted stays free of store SDKs as admin-portal's
-      # main.foss.dart.js was. --web skips the native-only steps.
+      # runs on web (error reports are the app's own code), and self-hosted stays
+      # free of store SDKs as admin-portal's main.foss.dart.js was. --web skips the native-only steps.
       - name: Use the FOSS dependency graph
         run: tools/prepare_foss.sh --web
 
@@ -107,8 +107,38 @@ jobs:
 
       # --pwa-strategy=none: no service worker at all (the boot page clears the
       # old app's). --no-web-resources-cdn: the engine is served from our folder.
+      # IN_SENTRY_DSN: the web's own error reports
+      # (docs/web-platform-differences.md). An unset secret is an empty define,
+      # which reports nothing. --source-maps: the way back from a report's
+      # positions to a Dart line; the next step takes them out.
       - name: Build web
-        run: flutter build web --wasm --release --no-web-resources-cdn --pwa-strategy=none
+        env:
+          IN_SENTRY_DSN: ${{ secrets.IN_SENTRY_DSN }}
+        run: >-
+          flutter build web --wasm --release --no-web-resources-cdn --pwa-strategy=none
+          --source-maps "--dart-define=IN_SENTRY_DSN=$IN_SENTRY_DSN"
+
+      # Before anything hashes, copies or serves build/web: the app's maps are
+      # neither deployed nor in the tarball. (flutter.js.map, Flutter's own, is
+      # part of every build.)
+      - name: Take the source maps out of the build
+        run: |
+          set -euo pipefail
+          mkdir -p build/symbols
+          find build/web -name 'main.dart*.map' -exec mv {} build/symbols/ ';'
+          ls -l build/symbols
+          if find build/web -name 'main.dart*.map' | grep .; then
+            echo "::error::Source maps still in the build."; exit 1
+          fi
+
+      # Never fails the release (docs/diagnostics.md).
+      - name: Keep the debug symbols
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: symbols-web
+          path: build/symbols
+          retention-days: 90
 
       - name: Cache-bust, build.json, version
         id: prep

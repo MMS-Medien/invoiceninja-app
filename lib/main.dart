@@ -72,6 +72,9 @@ import 'package:admin/app/nav_state_persister.dart';
 import 'package:admin/app/route_breadcrumbs.dart';
 import 'package:admin/app/router.dart';
 import 'package:admin/app/sentry_gate.dart';
+import 'package:admin/app/web_error_reporter.dart';
+import 'package:admin/app/web_error_transport.dart';
+import 'package:admin/app/host_system.dart';
 import 'package:admin/app/services.dart';
 import 'package:admin/app/sign_out_notice.dart';
 import 'package:admin/app/after_saving_controller.dart';
@@ -163,13 +166,11 @@ Future<void> main([List<String> args = const []]) async {
   // unchanged direct path → zero behavior change there). When enabled it
   // *wraps* the existing zoned bootstrap — it doesn't replace it: the
   // diagnostics / debug-capture handler chain still composes on top, so
-  // errors reach our recorders AND Sentry. Per-account opt-in is enforced
-  // in `beforeSend` via `sentryShouldSend`.
-  // Web is excluded for the first milestone: `sentry_flutter` on web needs
-  // its own JS-SDK wiring in `web/index.html`; deferred (see plan). Web
-  // takes the unchanged direct `runZonedGuarded` path → zero web behavior
-  // change. Native behavior is byte-identical (the added `!kIsWeb` is a
-  // const true on every native target).
+  // errors reach our recorders AND Sentry. Whether an event is sent is
+  // decided in `beforeSend` via `sentryShouldSend`.
+  // Web takes the direct `runZonedGuarded` path: its build has no Sentry SDK
+  // (the FOSS graph), and reports through `WebErrorReporter` instead, which
+  // the handlers below call (docs/web-platform-differences.md).
   // The SDK sits behind `package:store_services` so the F-Droid build can
   // leave it out; there `runWithCrashReporting` just runs the app
   // (docs/fdroid.md).
@@ -177,9 +178,7 @@ Future<void> main([List<String> args = const []]) async {
     await runWithCrashReporting(
       dsn: Env.sentryDsn,
       release: AppVersion.kClientVersion,
-      shouldSend: () => sentryShouldSend(
-        reportErrors: _authForSentry?.session.value?.reportErrors ?? false,
-      ),
+      shouldSend: () => sessionSendsErrors(_authForSentry?.session.value),
       redact: redact,
       appRunner: () => runZonedGuarded(bootstrap, _zoneOnError),
     );
@@ -207,12 +206,19 @@ void _zoneOnError(Object error, StackTrace stack) {
   bootLog('Uncaught zone error: $error\n$stack');
   _diagnosticsLogRef?.recordError(error, stack, context: 'runZonedGuarded');
   _debugCaptureStoreRef?.recordError(error, stack, context: 'runZonedGuarded');
+  if (kIsWeb) {
+    _webErrorsRef?.record(error, stack, mechanism: 'runZonedGuarded');
+  }
 }
 
+/// The web build's own reporter to Sentry, set in [_bootstrap]; always null on
+/// native, on the demo, and in a build without a DSN.
+WebErrorReporter? _webErrorsRef;
+
 /// Late-bound auth ref so Sentry's `beforeSend` (a closure created before
-/// the DI graph exists) can read the active account's `report_errors`
-/// opt-in at error time. Mirrors the [_diagnosticsLogRef] pattern; set in
-/// [_bootstrap] once `Services` is built.
+/// the DI graph exists) can read the session, which decides whether an
+/// event is sent, at error time. Mirrors the [_diagnosticsLogRef] pattern; set
+/// in [_bootstrap] once `Services` is built.
 AuthRepository? _authForSentry;
 
 /// Late-bound for the connection hook [installCertificateTrust] installs
@@ -438,6 +444,7 @@ Future<void> _bootstrap({bool forDrain = false}) async {
   unawaited(NativeWindow.instance.listenForNativeEvents());
   _debugCaptureStoreRef = services.debugCaptureStore;
   _authForSentry = services.auth;
+  if (webErrorReportsBuilt) _webErrorsRef = _webErrorReporter();
   _certificateTrustRef = services.certificateTrust;
   _installCaptureHandlers(services.debugCaptureStore);
   // Bounded and guarded: these reads share one database connection, so a
@@ -732,9 +739,7 @@ Future<void> _bootstrap({bool forDrain = false}) async {
     ]).then(
       (_) => startHangReporting(
         sentryActive: _crashReportingEnabled,
-        reportErrors: () => sentryShouldSend(
-          reportErrors: services.auth.session.value?.reportErrors ?? false,
-        ),
+        reportErrors: () => sessionSendsErrors(services.auth.session.value),
       ),
     ),
   );
@@ -826,6 +831,29 @@ Future<DiagnosticsLog?> _initDiagnostics() async {
   }
 }
 
+/// The web build's error reporter, or null for a DSN that is not one. Each
+/// error still asks [sessionSendsErrors] before anything leaves the page.
+WebErrorReporter? _webErrorReporter() {
+  final url = sentryEnvelopeUrl(Env.sentryDsn);
+  if (url == null) return null;
+  deepenWebStackTraces();
+  return WebErrorReporter(
+    url: url,
+    release: AppVersion.kClientVersion,
+    renderer: const bool.fromEnvironment('FLUTTER_WEB_USE_SKWASM')
+        ? 'skwasm'
+        : 'canvaskit',
+    userAgent: hostSystemDescription(),
+    shouldSend: () => sessionSendsErrors(_authForSentry?.session.value),
+    redact: redact,
+    send: postWebErrorReport,
+  );
+}
+
+/// The web's half of the store package's `addNavigationBreadcrumb`.
+void _recordWebNavigation({required String from, required String to}) =>
+    _webErrorsRef?.addNavigationBreadcrumb(from: from, to: to);
+
 /// Install error / log handlers that fan out into the [DebugCaptureStore].
 /// These run in release builds too — they're the only error sink in prod.
 /// Each handler chains to the existing one (which in debug already routes to
@@ -839,6 +867,7 @@ void _installCaptureHandlers(DebugCaptureStore store) {
       details.stack,
       context: details.context?.toString(),
     );
+    if (kIsWeb) _webErrorsRef?.recordFlutterError(details);
     if (priorFlutterOnError != null) {
       priorFlutterOnError(details);
     } else {
@@ -848,6 +877,9 @@ void _installCaptureHandlers(DebugCaptureStore store) {
   final priorPlatformOnError = PlatformDispatcher.instance.onError;
   PlatformDispatcher.instance.onError = (error, stack) {
     store.recordError(error, stack, context: 'PlatformDispatcher');
+    if (kIsWeb) {
+      _webErrorsRef?.record(error, stack, mechanism: 'PlatformDispatcher');
+    }
     return priorPlatformOnError?.call(error, stack) ?? false;
   };
   Logger.root.onRecord.listen((record) {
@@ -972,7 +1004,7 @@ class _InvoiceNinjaAppState extends State<InvoiceNinjaApp> {
   /// Each screen change on the crash-report timeline, as a route pattern.
   late final RouteBreadcrumbs _routeBreadcrumbs = RouteBreadcrumbs.fromRouter(
     router: _router,
-    record: addNavigationBreadcrumb,
+    record: kIsWeb ? _recordWebNavigation : addNavigationBreadcrumb,
   );
 
   late final NavHistoryController _navHistory = NavHistoryController.fromRouter(

@@ -2,7 +2,7 @@
 
 Companion to CLAUDE.md § Diagnostics log. CLAUDE.md carries the one rule; this doc carries why a Windows freeze needs its own reporting, how the runner notices one, what it writes, how Dart sends it, and how to check it on a real Windows machine.
 
-## A Windows freeze reports itself (native watchdog, child-process minidump), sent only under the crash-report opt-in
+## A Windows freeze reports itself (native watchdog, child-process minidump), sent only when crash reports are
 
 **The failure it exists for.** A Windows 11 user on the Microsoft Store build (5.1.37, hosted) reported random freezes: nothing responds, the window can still be minimized, and once restored it is solid black. Sentry got nothing from Windows — no exception, no native crash. A freeze is not a crash: the Win32 message loop can stay alive while the Dart UI isolate is stuck in a loop or the raster thread is stalled in the GPU driver, so neither the Dart SDK nor sentry-native ever sees an event, and `sentry_flutter` has no app-hang detection on Windows (its ANR / app-hang integrations are Android and Apple only).
 
@@ -75,26 +75,26 @@ The sidecar, rewritten every 15 s while the hang lasts (so one the user ended by
 | `gpus` | up to four adapters: name, vendor / device id, video memory, user-mode driver version, `software` |
 | `dump` / `dumpBytes`, or `dump: null` + `dumpError` | the dump's file name and size, or why there is none (`timeout`, `writer_exit_<n>`, `spawn_failed_<err>`, `stopped`) |
 
-**Nothing is written without the opt-in.** Every `ping` carries `report`: crash reporting is running (a release build with a DSN) and the signed-in account has `report_errors` on (`sentryShouldSend`). A hang detected while it is false is not recorded at all — a memory dump is not written to disk for someone who never agreed to send one. `IN_HANG_WATCHDOG=1` forces it on, for reading reports on the machine.
+**Nothing is written that may not be sent.** Every `ping` carries `report`: crash reporting is running (a release build with a DSN) and the session may send reports (`sentryShouldSend`: signed in to hosted, or to a self-hosted server whose account has `report_errors` on). A hang detected while it is false is not recorded at all: no memory dump is written that would not be sent. `IN_HANG_WATCHDOG=1` forces it on, for reading reports on the machine.
 
 ### How a report reaches Sentry
 
 `HangReportUploader.uploadPending` runs **10 s after the first frame** (an earlier run's reports) and **whenever a `ping` answers `true`** (a hang in this run has ended — the runner writes `recovered: true` first). It is unawaited, bounded at 2 minutes, single-flight (a call during a pass makes that pass look again), and catches everything. For each sidecar, oldest first:
 
 1. A sidecar from **this launch** that has not recovered is skipped — the runner is still rewriting it.
-2. While sending is not allowed (no DSN, no opt-in) nothing is read; a report older than **30 days** is deleted.
+2. While sending is not allowed (no DSN, or `sentryShouldSend` says no) nothing is read; a report older than **30 days** is deleted.
 3. The event is `App hang (Windows)`, level `error` (or `fatal` when it never recovered — the user had to close the app), dated `detectedAt`, fingerprinted `['windows-app-hang', kind]` so each kind groups as one issue, tagged `hang_kind`, `hang_recovered`, `hang_dump`, `hang_app_version`, `message_loop_hung`, `window_maximized`, `monitor_count`, `gpu`, with the whole sidecar as the `app_hang` context. It goes through the same `beforeSend` gate and scrubber as every other event.
 4. **The dump is attached only up to 10 MB** (`kMaxHangDumpBytes`): under the Sentry Dart SDK's own 20 MiB `maxAttachmentSize` (it drops a larger attachment silently) and far under a self-hosted Relay's 100 MB defaults. Larger, and the event still goes with `hang_dump: too_large`. It is a plain `event.attachment`, not `event.minidump`, so Sentry keeps the event's own title and grouping instead of reprocessing it as a native crash whose "crashed thread" would be the watchdog's.
 5. `captureAppHang` returns true only for an id the server accepted. Then both files are deleted; otherwise the pass stops (offline, dropped, SDK not running) and everything waits for the next launch.
 
 On self-hosted Sentry an attachment is downloadable by members whose role the organisation's **Attachments Access** setting allows; the event itself shows to everyone.
 
-## A Windows crash reports itself the same way: the runner's crash filter writes a `crash-*` report, sent on the next start under the same opt-in
+## A Windows crash reports itself the same way: the runner's crash filter writes a `crash-*` report, sent on the next start under the same rule
 
-**Why.** The Microsoft Store's health page showed the new app crashing in 4.71% of sessions (December 2026, mostly 5.1.37) against 0.18% for the old app, and Sentry had none of it: a native crash kills the process before Dart can say anything. sentry_flutter's own native SDK (crashpad) is not the answer here. Its handler uploads straight from its own process, so the account's `report_errors` opt-in and the app's scrubber never see the event. Its default database is `.sentry-native` in the working directory too, which for an MSIX install is the read-only package folder.
+**Why.** The Microsoft Store's health page showed the new app crashing in 4.71% of sessions (December 2026, mostly 5.1.37) against 0.18% for the old app, and Sentry had none of it: a native crash kills the process before Dart can say anything. sentry_flutter's own native SDK (crashpad) is not the answer here. Its handler uploads straight from its own process, so `sentryShouldSend` and the app's scrubber never see the event. Its default database is `.sentry-native` in the working directory too, which for an MSIX install is the read-only package folder.
 
 - **The filter.** The `HangWatchdog` constructor installs a process-wide `SetUnhandledExceptionFilter` (once, after the engine and its plugins set theirs, and it chains to the previous one). Everything it needs, the exe path and the command line, is built at install, so a crash with a broken heap allocates nothing on the way.
-- **Only under the opt-in.** The filter writes nothing unless the latest heartbeat said `report: true` (`g_crash_reports`). A crash before the first heartbeat, at boot, is not reported.
+- **Only when reports are sent.** The filter writes nothing unless the latest heartbeat said `report: true` (`g_crash_reports`). A crash before the first heartbeat, at boot, is not reported.
 - **Out of process, as for a hang.** The crashing thread starts `InvoiceNinja.exe --in-crash-dump=<pid> <thread id> <EXCEPTION_POINTERS address>` and waits up to 20 s. The child reads the exception record out of the crashed process, finds the module the faulting address is in, and writes `crash-<utc>-<pid>.dmp` (with the crashing thread's context, `ClientPointers`) and the `.json` sidecar: `exceptionCode`, `module`, `moduleOffset`, `access` and `nearNull` for an access violation, `privateBytes`, `processUptimeMs`, the GPUs. The dump type is the hang dump's, with the same privacy limits.
 - **Windows still gets it.** The filter returns what the previous filter returns, else `EXCEPTION_CONTINUE_SEARCH`, so Windows Error Reporting and the Store's crash numbers see every crash as before.
 - **Fail-fast is not caught.** Heap corruption (`0xC0000374`) and `__fastfail` skip every exception filter; only a WER runtime-exception module could see them. The Store still counts them.
@@ -110,9 +110,9 @@ A Windows debugger (WinDbg: `~*k` for every thread's stack) or, on a Mac, rust-m
 The C++ was written without a Windows compiler. CI's `build-windows` job (`.github/workflows/ci.yaml`, a manual `workflow_dispatch` that can be run on any branch: `gh workflow run ci.yaml --ref <branch>`) is the compile gate; the Microsoft Store workflow is the only other Windows build.
 
 1. Build a release (`flutter build windows --release`) or profile build — the watchdog does not run in debug — or run a debug build with `IN_HANG_WATCHDOG=1`.
-2. Without a DSN or an opted-in account, set `IN_HANG_WATCHDOG=1` so reports are written anyway.
+2. Without a DSN, or an account that sends reports, set `IN_HANG_WATCHDOG=1` so reports are written anyway.
 3. Open the Debug Panel (About → Debug Panel) and press **Simulate a 20-second freeze** (on its Options tab). The UI isolate spins for 20 s; after ~12 s a `.dmp` and `.json` appear in `%LOCALAPPDATA%\InvoiceNinja\hangs\` (inside the MSIX: `%LOCALAPPDATA%\Packages\<package family>\LocalCache\Local\InvoiceNinja\hangs\`), a short-lived second `InvoiceNinja.exe` shows in Task Manager while the dump is written, and after the freeze ends the sidecar reads `"recovered":true`.
-4. With a DSN and the opt-in, the event arrives within a second of recovery and the files are deleted. Killing the app during the freeze instead leaves `"recovered":false`, sent at the next launch as `fatal`.
+4. With a DSN and an account that sends reports, the event arrives within a second of recovery and the files are deleted. Killing the app during the freeze instead leaves `"recovered":false`, sent at the next launch as `fatal`.
 5. Minimize the window during a freeze and it is not counted until restored; lock the screen (Win+L) and it is not counted either.
 
 A raster stall cannot be simulated from Dart; only a real one exercises that path. What is unverified until a Windows build runs: that it compiles under `/W4 /WX`, that the MSIX package can launch its own exe as the writer and open the parent, the dump's real size, and the GPU driver version reading.

@@ -215,9 +215,8 @@ class AuthSession {
   /// lands). Mirrors React's `account.e_invoicing_token`.
   final String eInvoicingToken;
 
-  /// Account opt-in for remote (Sentry) error reporting. False = do not
-  /// transmit (privacy-safe default; mirrors v1's `account.report_errors`
-  /// "drop unless true" gate). Read by `main.dart`'s Sentry `beforeSend`.
+  /// The account's `report_errors`: whether a self-hosted server's errors go to
+  /// Sentry. Hosted does not consult it (`sentryShouldSend`).
   final bool reportErrors;
 
   /// `account.is_premium` — hosted, paid, out of trial, older than a month.

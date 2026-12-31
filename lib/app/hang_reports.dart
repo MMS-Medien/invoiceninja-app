@@ -15,7 +15,7 @@ import 'package:admin/app/hang_watchdog.dart';
 /// `hang_dump: too_large`.
 const kMaxHangDumpBytes = 10 * 1024 * 1024;
 
-/// A report that cannot be sent (no opt-in, no DSN) is deleted after this.
+/// A report that cannot be sent (`sentryShouldSend` says no, no DSN) is deleted after this.
 const kHangReportMaxAge = Duration(days: 30);
 
 /// Where the runner writes hang reports, and the id that marks this
@@ -186,7 +186,7 @@ String? _primaryGpu(Object? gpus) {
 ///
 /// Each `hang-*.json` sidecar becomes one event, with its `.dmp` attached up
 /// to [maxDumpBytes]; both files are deleted once the server has it. Nothing
-/// is read while [canSend] is false (no opt-in or no DSN) — the files wait,
+/// is read while [canSend] is false (`sentryShouldSend` says no, or no DSN) — the files wait,
 /// pruned by the runner to five and here after [maxAge]. A report this
 /// launch's hang is still writing is left alone.
 class HangReportUploader {

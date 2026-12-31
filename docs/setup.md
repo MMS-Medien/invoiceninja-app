@@ -234,7 +234,7 @@ The pre-fill happens in `LoginViewModel`'s constructor and is guarded by `!kRele
 
 ## Release builds with Sentry
 
-Sentry crash/error reporting is already wired in the app — `sentry_flutter` in `packages/store_services/pubspec.yaml` (behind `runWithCrashReporting`, so the F-Droid build can drop it — `docs/fdroid.md`), `Env.sentryDsn` (`String.fromEnvironment('IN_SENTRY_DSN')` in `lib/app/env.dart`), and the init in `lib/main.dart`, which activates Sentry only when `!kIsWeb && !kDebugMode && Env.sentryDsn.isNotEmpty` (sends are further gated by the per-account `report_errors` opt-in via `sentryShouldSend`). The DSN is a **compile-time** value: it must be passed with `--dart-define=IN_SENTRY_DSN=…` at build time and cannot be injected into a prebuilt bundle.
+Sentry crash/error reporting is already wired in the app — `sentry_flutter` in `packages/store_services/pubspec.yaml` (behind `runWithCrashReporting`, so the F-Droid build can drop it — `docs/fdroid.md`), `Env.sentryDsn` (`String.fromEnvironment('IN_SENTRY_DSN')` in `lib/app/env.dart`), and the init in `lib/main.dart`, which activates Sentry only when `!kIsWeb && !kDebugMode && Env.sentryDsn.isNotEmpty` (whether an event is sent is `sentryShouldSend`'s, `docs/diagnostics.md` § When an error report is sent). The web build takes the same DSN for its own reporter (`docs/web-platform-differences.md` § Errors on the web reach our Sentry through our own reporter). The DSN is a **compile-time** value: it must be passed with `--dart-define=IN_SENTRY_DSN=…` at build time and cannot be injected into a prebuilt bundle.
 
 **A local iOS release build must use Xcode 27.1** (which needs macOS 26.6+), the Xcode that CI's `apple-ios` job and `appstore-ios.yml` use: an archive made with Xcode 26 links the iOS 26 SDK and runs letterboxed at phone size on the iPhone Duo's inner display (`docs/foldables.md`). macOS builds stay on Xcode 26.4.1.
 
@@ -254,7 +254,7 @@ tools/build_release.sh ios -- --no-codesign
 IN_SENTRY_DSN=https://…  tools/build_release.sh macos   # env var overrides dev.json
 ```
 
-- Targets: `macos | ios | appbundle | linux | web` (Android is **appbundle only**). `ios` builds the `ipa` (distributable, needs signing); `web` builds with `--wasm` but Sentry is excluded on web by the `!kIsWeb` gate, so the DSN is ignored there; `linux` only compiles on a Linux host (no cross-compile from macOS — CI handles it, below).
+- Targets: `macos | ios | appbundle | linux | web` (Android is **appbundle only**). `ios` builds the `ipa` (distributable, needs signing); `web` builds with `--wasm`, and its DSN goes to the app's own reporter; `linux` only compiles on a Linux host (no cross-compile from macOS — CI handles it, below).
 - DSN resolution: `IN_SENTRY_DSN` env var → else the `IN_SENTRY_DSN` key in `dev.json` → else empty (Sentry stays disabled, with a warning — a safe no-op). The script reads **only** that key, never `IN_DEV_EMAIL`/`IN_DEV_PASSWORD`, so dev credentials never land in the release binary.
 - `--codegen` runs `dart run build_runner build --delete-conflicting-outputs` first (off by default — assumes generated files are current).
 - Adding the key to `dev.json` also means the **"Flutter (profile, dev creds)"** launch config (profile mode → `!kDebugMode`) exercises Sentry locally — a free way to test the wiring. The debug "Flutter (dev creds)" config still won't init Sentry (the `!kDebugMode` gate).

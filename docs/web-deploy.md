@@ -50,7 +50,7 @@ Sizes, measured on 5.1.24: about 92 MB built (canvaskit 36 MB less its symbols, 
 
 ## One FOSS build serves hosted and self-hosted
 
-admin-portal built a separate `main.foss.dart.js` so self-hosted servers shipped no store SDKs. Here nothing in `packages/store_services` runs on web: Sentry, Google and Apple sign-in, in-app purchase, the review prompt and Stripe Terminal are all `!kIsWeb`-gated, and the review prompt and release notes decide on `isWeb` before `isStoreBuild`. So one build on the FOSS graph behaves exactly like the store graph on web and keeps self-hosted free of store SDKs. `prepare_foss.sh --web` runs only the twin swap and the FOSS-lock check; the sqlite3mc source and the ML Kit plugin are native-only (docs/fdroid.md).
+admin-portal built a separate `main.foss.dart.js` so self-hosted servers shipped no store SDKs. Here nothing in `packages/store_services` runs on web: the Sentry SDK, Google and Apple sign-in, in-app purchase, the review prompt and Stripe Terminal are all `!kIsWeb`-gated, and the review prompt and release notes decide on `isWeb` before `isStoreBuild`. So one build on the FOSS graph behaves exactly like the store graph on web and keeps self-hosted free of store SDKs. Error reports are the app's own code, not the SDK's. The self-hosted tarball carries the DSN too, which is public by design, and uses it only while the account's `report_errors` is on (docs/web-platform-differences.md § Errors on the web reach our Sentry through our own reporter). `prepare_foss.sh --web` runs only the twin swap and the FOSS-lock check; the sqlite3mc source and the ML Kit plugin are native-only (docs/fdroid.md).
 
 ## The boot page is one template, and its glue matches web/index.html
 
@@ -135,7 +135,7 @@ None of this is built yet beyond this repo's side; each item needs Hillel's go-a
 
 **Gates before launch:**
 
-- **Error reporting.** Sentry is off on web; at least send a GTM event when the 30-second card shows.
+- **A boot that never paints is still invisible.** Uncaught errors are reported once someone is signed in (docs/web-platform-differences.md); before that nothing is, so at least send a GTM event when the 30-second card shows.
 - **MIME and compression on self-hosted.** `curl -sI` a staging server for `main.dart.mjs`, `main.dart.wasm`, `pdfjs/pdf.worker.min.mjs` and `sqlite3.wasm`. A wrong type on `.mjs` is a blank page.
 - **A deep link survives sign-in** on a fresh `admin.invoicing.co`.
 - **Sign-in consoles and the passkey server change.** Google's entry for `admin.invoicing.co` (§ Web sign-in), then a Google sign-in on the preview alias. For passkeys: the server PR returning `related_origins` deployed with `PASSKEY_RELATED_ORIGINS=https://admin.invoicing.co`, and `https://app.invoicing.co/.well-known/webauthn` serving `{"origins":["https://admin.invoicing.co"]}` as JSON with no redirect. Until both, Chrome shows the passkey button on the credentials step, refuses the first ceremony before the browser sheet, and then hides the button for ten minutes (docs/passkeys.md § Related origins).

@@ -626,7 +626,8 @@ The block designer (`invoice_design/wysiwyg/`) is a picture of what the server p
 Debug-only (not web) capture of uncaught errors and `WARNING`+ `Logger` records to `claude-diagnostics.log` in the app-support dir; for *"read the diagnostics log"*, the path is in Settings → Advanced → System Logs. → `docs/diagnostics.md`
 
 - **A widget that throws in a release build shows its error, not a grey box.** → `docs/diagnostics.md`
-- **A Windows freeze or crash reports itself through the runner (a watchdog, an exception filter), only under the crash-report opt-in, and never in place of Windows' own report.** → `docs/windows-hang-reports.md`
+- **A Windows freeze or crash reports itself through the runner (a watchdog, an exception filter), only when `sentryShouldSend` allows it, and never in place of Windows' own report.** → `docs/windows-hang-reports.md`
+- **An error report is sent only through `sentryShouldSend`: always while signed in to hosted, on self-hosted only with the account's `report_errors`, never signed out.** → `docs/diagnostics.md`
 
 ## Deep links
 
@@ -661,6 +662,7 @@ Web is a supported target; native behavior stays **byte-identical** — every di
 - **Regenerate the vendored `web/sqlite3.wasm` and `web/drift_worker.js` on any `drift` / `sqlite3` bump** — version skew is the #1 web runtime failure.
 - **Re-vendor `web/pdfjs/` on any `printing` bump — the web PDF preview loads pdf.js from our own origin, at exactly the version `printing` pins (`vendored_pdfjs_version_test`).** → `docs/web-platform-differences.md`
 - **The URL strategy stays hash (`/#/clients`)** — locked, so any static host works; never `PathUrlStrategy`.
+- **An uncaught error on the web is reported by our own `WebErrorReporter` (no Sentry SDK in the web's FOSS graph): route patterns only, no user, IP or URL query, ten a page load, never in front of `runApp`.** → `docs/web-platform-differences.md`
 - **`dart:io` compiles on web; guard the call with `kIsWeb`**, and prefer `defaultTargetPlatform` + `kIsWeb` over `Platform.isX`.
 - **Web does not send `Idempotency-Key`** (the CORS allow-list omits it): `ApiClient(sendIdempotencyKey:)` defaults to `!kIsWeb`.
 - The GitHub Pages demo is `tools/build_demo_web.sh` (`--wasm`, a baked demo token); CI builds web with `--wasm`.

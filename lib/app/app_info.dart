@@ -14,6 +14,7 @@ import 'package:store_services/store_services.dart';
 
 import 'package:admin/app/env.dart';
 import 'package:admin/app/host_system.dart';
+import 'package:admin/app/sentry_gate.dart';
 import 'package:admin/app/version.dart';
 import 'package:admin/domain/upgrade/store_build.dart';
 
@@ -104,14 +105,12 @@ class AppInfoInputs {
     demoMode: Env.demoMode,
     demoBuild: Env.isDemoBuild,
     hasSentryDsn: Env.sentryDsn.isNotEmpty,
-    // `main.dart`'s gate (release / profile, never the web, a DSN baked in),
-    // plus the store package: the F-Droid twin's `runWithCrashReporting` only
-    // runs the app.
-    sentryRunning:
-        !kIsWeb &&
-        !kDebugMode &&
-        Env.sentryDsn.isNotEmpty &&
-        StoreReview.isStoreBuild,
+    // `main.dart`'s gate (release / profile, a DSN baked in), plus the store
+    // package: the F-Droid twin's `runWithCrashReporting` only runs the app.
+    // The web reports by itself (`web_error_reporter.dart`).
+    sentryRunning: kIsWeb
+        ? webErrorReportsBuilt
+        : !kDebugMode && Env.sentryDsn.isNotEmpty && StoreReview.isStoreBuild,
     isWeb: kIsWeb,
     platform: defaultTargetPlatform,
     hostSystem: hostSystemDescription(),
@@ -178,7 +177,8 @@ class AppInfoInputs {
   final String serverVersion;
   final String plan;
 
-  /// The account's `report_errors` opt-in, which decides whether Sentry sends.
+  /// The account's `report_errors`, which decides whether Sentry sends on a
+  /// self-hosted server (`sentryShouldSend`).
   final bool reportErrors;
 
   final ui.Size screenSize;

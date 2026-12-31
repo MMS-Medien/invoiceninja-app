@@ -28,7 +28,7 @@ Six workflows publish the app. Every one of them:
 
 **Deploy to all** (`deploy-all.yml`) is the one dispatch for a whole release. It runs `tools/check_release_ready.sh` (the release notes are written and the version bump has run, §5), then `appimage.yml` (its test gate is the run's only test run; the GitHub Release is created), then the five store workflows in parallel, each called with `skip_tests` so its nested `test` shows as skipped. Once the repo variable `FLATHUB_ENABLED` is `true` (once the Flathub submission is accepted), a sixth leg follows the release onto Flathub, which builds it from the new tag in its own repo (`docs/flatpak.md` § Deploy to all follows the release). A failed release skips every store; a failed store leaves the others alone. It includes **Microsoft**, which goes live with no manual gate. Its runs appear only under "Deploy to all" in the Actions sidebar, not in each store workflow's history.
 
-All six additionally read `IN_SENTRY_DSN`, which is optional — 28 secret names in total (four of them the F-Droid signing key, kept in an Environment), plus two optional Google Sign-In client IDs (Android, and iOS + macOS, §2) that only switch "Sign in with Google" on. `ci.yaml` and `_test.yaml` use **no secrets at all**, so nothing in this guide affects them.
+All six, and `web.yml`, additionally read `IN_SENTRY_DSN`, which is optional — 28 secret names in total (four of them the F-Droid signing key, kept in an Environment), plus two optional Google Sign-In client IDs (Android, and iOS + macOS, §2) that only switch "Sign in with Google" on. `ci.yaml` and `_test.yaml` use **no secrets at all**, so nothing in this guide affects them.
 
 ### First: find out what's already set
 
@@ -134,7 +134,7 @@ All 22, plus the two optional Google client IDs, grouped by what they unlock. `I
 
 | Secret | Used by | What it is | How to produce it |
 |---|---|---|---|
-| `IN_SENTRY_DSN` | all 6 | Sentry DSN, baked in at compile time via `--dart-define` | Copy from the Sentry project settings. Safe to leave unset. |
+| `IN_SENTRY_DSN` | all 6, and `web.yml` | Sentry DSN, baked in at compile time via `--dart-define` | Copy from the Sentry project settings. Safe to leave unset. |
 
 ### F-Droid — `appimage.yml`, Environment `fdroid-signing`
 

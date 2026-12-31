@@ -158,7 +158,7 @@ case "$platform" in
     flutter config --enable-linux-desktop >/dev/null
     build_args=(linux --release) ;;
   web)
-    echo "NOTE: Sentry is excluded on web (the !kIsWeb gate in main.dart) — the DSN is ignored there."
+    echo "NOTE: on web the DSN goes to the app's own reporter (web_error_reporter.dart)."
     build_args=(web --wasm --release) ;;
   *)
     echo "ERROR: unknown platform '$platform' (expected: macos | ios | appbundle | linux | web)" >&2

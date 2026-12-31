@@ -6,8 +6,8 @@ import 'package:sentry_flutter/sentry_flutter.dart';
 /// Runs [appRunner] under Sentry.
 ///
 /// [release] is sent as both `release` and `dist`. [shouldSend] is asked for
-/// every event at send time, and a `false` drops it (the per-account
-/// `report_errors` opt-in, `lib/app/sentry_gate.dart`). [redact] — the same
+/// every event at send time, and a `false` drops it (the app's
+/// `sentryShouldSend`, `lib/app/sentry_gate.dart`). [redact] — the same
 /// scrubber the logs use (`lib/app/logging.dart`) — runs over every text an
 /// event or breadcrumb carries before it leaves, and an event it can't
 /// scrub is dropped. The caller decides whether to report at all; this only

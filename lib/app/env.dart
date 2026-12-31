@@ -113,8 +113,8 @@ class Env {
   /// Sentry DSN for remote error reporting. Empty (the default) disables
   /// Sentry entirely — deployments opt in via
   /// `--dart-define=IN_SENTRY_DSN=…` with their own Sentry project (do not
-  /// hardcode another app's DSN). Also gated to release builds and the
-  /// per-account `report_errors` opt-in (see `main.dart` / `sentry_gate`).
+  /// hardcode another app's DSN). Also gated to release builds and by
+  /// the session signed in (see `main.dart` / `sentry_gate`).
   static const String sentryDsn = String.fromEnvironment('IN_SENTRY_DSN');
 
   /// The commit this binary was built from, when the build passes

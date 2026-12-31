@@ -1,6 +1,6 @@
 # Web platform differences
 
-Companion to CLAUDE.md § Web. What changes when the app runs in a browser: persistence, the conditional-import seams, the vendored WASM assets, the URL strategy, what is disabled, the missing `Idempotency-Key`, and the demo build. CLAUDE.md keeps one line per rule.
+Companion to CLAUDE.md § Web. What changes when the app runs in a browser: persistence, the conditional-import seams, the vendored WASM assets, the URL strategy, what is disabled, the web's own error reports, the missing `Idempotency-Key`, and the demo build. CLAUDE.md keeps one line per rule.
 
 ## Web is a supported target
 
@@ -58,6 +58,23 @@ The boot spinner's dots are `#857F73` (the muted ink of both themes until Decemb
 ## Disabled on web
 
 **Disabled on web** (already guarded): native splash/window theming, biometric, in-app purchase (upgrade routes web→Stripe portal via `upgrade_launcher`), Google, Microsoft and Apple sign-in go through the providers' own scripts in a window instead of the native SDKs, offered only where the page names a client ID (docs/web-deploy.md § Web sign-in).
+
+## Errors on the web reach our Sentry through our own reporter
+
+An uncaught error in a browser goes to the same Sentry project as the native apps', from 5.1.51 on. The web build has no Sentry SDK: it ships from the FOSS graph (`docs/web-deploy.md` § One FOSS build serves hosted and self-hosted), and F-Droid tags the package as tracking, so it stays out of the root pubspec and the FOSS twin. `lib/app/web_error_reporter.dart` builds Sentry's envelope itself, and `web_error_transport.dart` (a conditional-import seam, a no-op on native) posts it with one `fetch`.
+
+**When.** The same rule as every platform, asked for every error at the moment it happens (`docs/diagnostics.md` § When an error report is sent): signed in to the hosted service, or to a self-hosted server whose account has `report_errors` on. Never before sign-in, on the demo, in debug, or in a build without `IN_SENTRY_DSN`. Nothing is kept for later: an error that may not be sent is gone.
+
+**What.** The exception's type and text, through the same `redact` as the native reports and with every URL's query and fragment cut; the stack; the version; the browser and system, by name and version; the renderer (`skwasm` or `canvaskit`); and the last 20 screens as route patterns (`RouteBreadcrumbs`), the current one as the event's `transaction`. No user, no page address, no session replay and no tracing.
+
+**No IP address.** Sentry fills in the sender's address by itself for `javascript`, `cocoa` and `objc` events, so the event says `platform: other`, and `sdk.settings.infer_ip: never` for the servers that read it. The empty `user.geo` stops a newer server from working out a city instead (Relay's `client_ip.rs`).
+
+**It can't hurt the page.** It is called from the handlers `main.dart` already installs, beside their recorders. Nothing in it throws, its own failures are never reported, and one page load sends at most 10 events, the same error (type, text without its digits, top five frames) once. It starts with the session, with no request and nothing awaited before `runApp`. It also raises Chromium's stack limit from 10 frames to 50, as Sentry's own SDK does.
+
+- **Not covered:** an error outside Dart (the engine's own WebAssembly, a script the page loads), and a boot that fails before sign-in, which only the console shows.
+- **A class name is `minified:…` in a release build**, and differs in every build, so `webErrorTypeName` names the common ones by type and calls the rest `Exception` or `Error`.
+- **A stack arrives as positions in the built file** (`docs/diagnostics.md` § A web report is read with that build's source maps).
+- Pinned by `test/app/web_error_reporter_test.dart`.
 
 ## Web does not send `Idempotency-Key`
 

@@ -25,9 +25,10 @@ final _log = Logger('HangReporting');
 /// throws and never waits on anything.
 ///
 /// [sentryActive] is whether crash reporting runs at all (a release build
-/// with a DSN); [reportErrors] is the signed-in account's opt-in. Both must
-/// hold for a report to be written or sent — `IN_HANG_WATCHDOG=1` writes one
-/// regardless, so it can be read on the machine.
+/// with a DSN); [reportErrors] is whether the session signed in now sends
+/// reports (`sessionSendsErrors`). Both must hold for a report to be written
+/// or sent — `IN_HANG_WATCHDOG=1` writes one regardless, so it can be read on
+/// the machine.
 void startHangReporting({
   required bool sentryActive,
   required bool Function() reportErrors,

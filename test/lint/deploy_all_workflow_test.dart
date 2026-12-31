@@ -87,6 +87,31 @@ void main() {
     expect(call.value, contains('      mode: production\n'));
   });
 
+  test('the web build reports errors, and its source maps never ship', () {
+    final web = File('$dir/web.yml').readAsStringSync();
+    expect(
+      web,
+      allOf(
+        contains(r'IN_SENTRY_DSN: ${{ secrets.IN_SENTRY_DSN }}'),
+        contains(r'"--dart-define=IN_SENTRY_DSN=$IN_SENTRY_DSN"'),
+      ),
+      reason:
+          'without the define the hosted web app reports nothing '
+          '(docs/web-platform-differences.md).',
+    );
+    // The build id hashes every file of build/web, and both trees are copied
+    // from it, so the maps leave before either.
+    final steps = [
+      '          --source-maps ',
+      "find build/web -name 'main.dart*.map' -exec mv {} build/symbols/",
+      '          name: symbols-web\n',
+      '      - name: Cache-bust, build.json, version\n',
+      '      - name: Assemble the two trees\n',
+    ].map(web.indexOf).toList();
+    expect(steps, everyElement(greaterThan(0)), reason: '$steps');
+    expect(steps, [...steps]..sort(), reason: 'the order of the steps');
+  });
+
   test('the readiness check runs before anything is built', () {
     final ready = jobs['ready'];
     expect(ready, isNotNull);
