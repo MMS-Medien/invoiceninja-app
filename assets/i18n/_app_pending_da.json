@@ -5077,5 +5077,7 @@
   "api_webhooks": "API-webhooks",
   "postmark_webhook_key_help": "Tilføj denne nøgle i Postmark som en brugerdefineret header med navnet X-API-SECURITY.",
   "expenses_paid_left_out": "Allerede betalt, udeladt: :count",
-  "expenses_already_paid": "Allerede betalt, så intet blev ændret."
+  "expenses_already_paid": "Allerede betalt, så intet blev ændret.",
+  "copy_from_task": "Kopiér fra en opgave",
+  "copy_from_task_help": "Udfylder de felter, der stadig er tomme. Tidslog, datoer og status kopieres ikke."
 }

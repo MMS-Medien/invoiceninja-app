@@ -5073,5 +5073,7 @@
   "import_export": "Import | Export údajov",
   "postmark_webhook_key_help": "V Postmarku pridajte tento kľúč ako vlastnú hlavičku s názvom X-API-SECURITY.",
   "expenses_paid_left_out": "Už zaplatené, vynechané: :count",
-  "expenses_already_paid": "Už zaplatené, preto sa nič nezmenilo."
+  "expenses_already_paid": "Už zaplatené, preto sa nič nezmenilo.",
+  "copy_from_task": "Kopírovať z úlohy",
+  "copy_from_task_help": "Vyplní polia, ktoré sú ešte prázdne. Záznam času, dátumy a stav sa nekopírujú."
 }

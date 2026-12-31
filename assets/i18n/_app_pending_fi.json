@@ -5080,5 +5080,7 @@
   "tags": "Tunnisteet",
   "postmark_webhook_key_help": "Lisää tämä avain Postmarkissa mukautettuna otsakkeena nimellä X-API-SECURITY.",
   "expenses_paid_left_out": "Jo maksettu, jätetty pois: :count",
-  "expenses_already_paid": "Jo maksettu, joten mitään ei muutettu."
+  "expenses_already_paid": "Jo maksettu, joten mitään ei muutettu.",
+  "copy_from_task": "Kopioi tehtävästä",
+  "copy_from_task_help": "Täyttää kentät, jotka ovat vielä tyhjiä. Aikalokia, päivämääriä ja tilaa ei kopioida."
 }

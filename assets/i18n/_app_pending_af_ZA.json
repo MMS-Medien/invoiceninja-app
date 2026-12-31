@@ -5128,5 +5128,7 @@
   "workflow_settings": "Werkvloei-instellings",
   "postmark_webhook_key_help": "Voeg dit in Postmark by as ’n pasgemaakte opskrif met die naam X-API-SECURITY.",
   "expenses_paid_left_out": "Reeds betaal, uitgelaat: :count",
-  "expenses_already_paid": "Reeds betaal, so niks is verander nie."
+  "expenses_already_paid": "Reeds betaal, so niks is verander nie.",
+  "copy_from_task": "Kopieer van ’n taak",
+  "copy_from_task_help": "Vul die velde in wat nog leeg is. Die tydlog, datums en status word nie gekopieer nie."
 }

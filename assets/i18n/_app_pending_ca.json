@@ -5118,5 +5118,7 @@
   "workflow_settings": "Configuració del flux de treball",
   "postmark_webhook_key_help": "A Postmark, afegiu aquesta clau com a capçalera personalitzada amb el nom X-API-SECURITY.",
   "expenses_paid_left_out": "Ja pagades, no incloses: :count",
-  "expenses_already_paid": "Ja està pagat, així que no s'ha canviat res."
+  "expenses_already_paid": "Ja està pagat, així que no s'ha canviat res.",
+  "copy_from_task": "Copia d'una tasca",
+  "copy_from_task_help": "Omple els camps que encara estan en blanc. El registre de temps, les dates i l'estat no es copien."
 }

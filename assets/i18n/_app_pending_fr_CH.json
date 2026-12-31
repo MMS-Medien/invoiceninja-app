@@ -5079,5 +5079,7 @@
   "transaction_rules": "Règles de transaction",
   "postmark_webhook_key_help": "Dans Postmark, ajoutez cette clé comme en-tête personnalisé nommé X-API-SECURITY.",
   "expenses_paid_left_out": "Déjà payées, laissées de côté : :count",
-  "expenses_already_paid": "Déjà payé, rien n'a donc été modifié."
+  "expenses_already_paid": "Déjà payé, rien n'a donc été modifié.",
+  "copy_from_task": "Copier d'une tâche",
+  "copy_from_task_help": "Remplit les champs encore vides. Le journal de temps, les dates et le statut ne sont pas copiés."
 }

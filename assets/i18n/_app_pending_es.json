@@ -5167,5 +5167,7 @@
   "payment_settings": "Configuración de pagos",
   "postmark_webhook_key_help": "En Postmark, agregue esta clave como un encabezado personalizado llamado X-API-SECURITY.",
   "expenses_paid_left_out": "Ya pagados, no incluidos: :count",
-  "expenses_already_paid": "Ya está pagado, así que no se cambió nada."
+  "expenses_already_paid": "Ya está pagado, así que no se cambió nada.",
+  "copy_from_task": "Copiar de una tarea",
+  "copy_from_task_help": "Completa los campos que siguen en blanco. El registro de tiempo, las fechas y el estado no se copian."
 }

@@ -5110,5 +5110,7 @@
   "import_export": "Importálás | Exportálás",
   "postmark_webhook_key_help": "A Postmarkban adja hozzá ezt a kulcsot X-API-SECURITY nevű egyéni fejlécként.",
   "expenses_paid_left_out": "Már kifizetve, kihagyva: :count",
-  "expenses_already_paid": "Már ki van fizetve, ezért semmi sem változott."
+  "expenses_already_paid": "Már ki van fizetve, ezért semmi sem változott.",
+  "copy_from_task": "Másolás feladatból",
+  "copy_from_task_help": "Kitölti a még üres mezőket. Az időnapló, a dátumok és az állapot nem másolódik."
 }

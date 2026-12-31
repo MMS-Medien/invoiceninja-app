@@ -5161,5 +5161,7 @@
   "e_invoicing": "Fatturazione elettronica",
   "postmark_webhook_key_help": "In Postmark, aggiungi questa chiave come intestazione personalizzata con il nome X-API-SECURITY.",
   "expenses_paid_left_out": "Già pagate, escluse: :count",
-  "expenses_already_paid": "Già pagato, quindi non è stato modificato nulla."
+  "expenses_already_paid": "Già pagato, quindi non è stato modificato nulla.",
+  "copy_from_task": "Copia da un'attività",
+  "copy_from_task_help": "Compila i campi ancora vuoti. Il registro del tempo, le date e lo stato non vengono copiati."
 }

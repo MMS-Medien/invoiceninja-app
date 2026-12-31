@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:decimal/decimal.dart';
+import 'package:flutter/foundation.dart' show listEquals;
 
 import 'package:admin/data/models/domain/project.dart';
 import 'package:admin/utils/formatting.dart';
@@ -167,10 +168,115 @@ class TaskEditViewModel extends GenericEditViewModel<Task> {
     }
   }
 
+  /// What [fillFrom] last put in the draft, and blank wherever it kept the
+  /// user's own value: a field still holding it is not theirs, so another
+  /// pick may replace it.
+  Task? _filled;
+
+  /// Fill a new task in from an earlier one, [source] (docs/tasks-views.md §
+  /// A new task can be filled in from an earlier one): only the fields that
+  /// are blank, still the default, or still what the last fill put there.
+  /// Never its time log, number, status, dates, estimate, invoice or
+  /// documents.
+  ///
+  /// [withClient] / [withProject]: false for one that is deleted. The client
+  /// and project go together, as a project is one client's: the project is
+  /// taken only under its own client.
+  void fillFrom(
+    Task source, {
+    bool withClient = true,
+    bool withProject = true,
+  }) {
+    if (!isCreate) return;
+    final d = draft;
+    final last = _filled ?? emptyTask();
+    var filled = emptyTask();
+    String text(
+      String mine,
+      String before,
+      String theirs,
+      Task Function(Task filled, String value) note,
+    ) {
+      if (mine.isNotEmpty && mine != before) return mine;
+      filled = note(filled, theirs);
+      return theirs;
+    }
+
+    var clientId = d.clientId;
+    var projectId = d.projectId;
+    final clientFree = clientId.isEmpty || clientId == last.clientId;
+    final projectFree = projectId.isEmpty || projectId == last.projectId;
+    if (clientFree && projectFree) {
+      clientId = withClient ? source.clientId : '';
+      filled = filled.copyWith(clientId: clientId);
+    }
+    if (projectFree) {
+      projectId = withProject && clientId == source.clientId
+          ? source.projectId
+          : '';
+      filled = filled.copyWith(projectId: projectId);
+    }
+    var rate = d.rate;
+    if (rate == Decimal.zero || rate == last.rate) {
+      rate = source.rate;
+      filled = filled.copyWith(rate: rate);
+    }
+    var tagIds = d.tagIds;
+    if (tagIds.isEmpty || listEquals(tagIds, last.tagIds)) {
+      tagIds = source.tagIds;
+      filled = filled.copyWith(tagIds: tagIds);
+    }
+    final next = d.copyWith(
+      description: text(
+        canSeedDescription ? '' : d.description,
+        last.description,
+        source.description,
+        (f, v) => f.copyWith(description: v),
+      ),
+      clientId: clientId,
+      projectId: projectId,
+      rate: rate,
+      assignedUserId: text(
+        d.assignedUserId,
+        last.assignedUserId,
+        source.assignedUserId,
+        (f, v) => f.copyWith(assignedUserId: v),
+      ),
+      tagIds: tagIds,
+      customValue1: text(
+        d.customValue1,
+        last.customValue1,
+        source.customValue1,
+        (f, v) => f.copyWith(customValue1: v),
+      ),
+      customValue2: text(
+        d.customValue2,
+        last.customValue2,
+        source.customValue2,
+        (f, v) => f.copyWith(customValue2: v),
+      ),
+      customValue3: text(
+        d.customValue3,
+        last.customValue3,
+        source.customValue3,
+        (f, v) => f.copyWith(customValue3: v),
+      ),
+      customValue4: text(
+        d.customValue4,
+        last.customValue4,
+        source.customValue4,
+        (f, v) => f.copyWith(customValue4: v),
+      ),
+    );
+    _filled = filled;
+    updateDraft(next);
+  }
+
   @override
   void reset({required Task emptyDraft}) {
     _chosen.clear();
     super.reset(emptyDraft: emptyDraft);
+    _filled = null;
     // What the re-applied company default left in the blank draft.
     _seededDescription = draft.description;
   }

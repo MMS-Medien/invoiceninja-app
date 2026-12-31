@@ -5159,5 +5159,7 @@
   "e_invoicing": "ໃບແຈ້ງໜີ້ເອເລັກໂຕຣນິກ",
   "postmark_webhook_key_help": "ໃນ Postmark, ເພີ່ມກະແຈນີ້ເປັນສ່ວນຫົວກຳນົດເອງຊື່ X-API-SECURITY.",
   "expenses_paid_left_out": "ຈ່າຍແລ້ວ, ບໍ່ລວມ: :count",
-  "expenses_already_paid": "ຈ່າຍແລ້ວ, ສະນັ້ນບໍ່ມີຫຍັງຖືກປ່ຽນ."
+  "expenses_already_paid": "ຈ່າຍແລ້ວ, ສະນັ້ນບໍ່ມີຫຍັງຖືກປ່ຽນ.",
+  "copy_from_task": "ສຳເນົາຈາກວຽກ",
+  "copy_from_task_help": "ຕື່ມຊ່ອງທີ່ຍັງຫວ່າງ. ບັນທຶກເວລາ, ວັນທີ ແລະ ສະຖານະບໍ່ຖືກສຳເນົາ."
 }

@@ -5196,5 +5196,7 @@
   "workflow_settings": "İş Akışı Ayarları",
   "postmark_webhook_key_help": "Postmark’ta bu anahtarı X-API-SECURITY adlı özel bir başlık olarak ekleyin.",
   "expenses_paid_left_out": "Zaten ödenmiş, dışarıda bırakıldı: :count",
-  "expenses_already_paid": "Zaten ödenmiş, bu yüzden hiçbir şey değiştirilmedi."
+  "expenses_already_paid": "Zaten ödenmiş, bu yüzden hiçbir şey değiştirilmedi.",
+  "copy_from_task": "Bir görevden kopyala",
+  "copy_from_task_help": "Hâlâ boş olan alanları doldurur. Zaman kaydı, tarihler ve durum kopyalanmaz."
 }

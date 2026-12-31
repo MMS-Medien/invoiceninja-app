@@ -5229,5 +5229,7 @@
   "activity": "فعالیت",
   "postmark_webhook_key_help": "در Postmark این کلید را به‌عنوان یک سرآیند سفارشی با نام X-API-SECURITY اضافه کنید.",
   "expenses_paid_left_out": "از قبل پرداخت‌شده، کنار گذاشته شد: :count",
-  "expenses_already_paid": "از قبل پرداخت شده است، پس چیزی تغییر نکرد."
+  "expenses_already_paid": "از قبل پرداخت شده است، پس چیزی تغییر نکرد.",
+  "copy_from_task": "کپی از یک وظیفه",
+  "copy_from_task_help": "فیلدهایی را که هنوز خالی‌اند پر می‌کند. گزارش زمان، تاریخ‌ها و وضعیت کپی نمی‌شوند."
 }

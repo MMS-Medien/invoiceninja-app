@@ -5186,5 +5186,7 @@
   "workflow_settings": "Nastavení pracovního postupu",
   "postmark_webhook_key_help": "V Postmarku přidejte tento klíč jako vlastní hlavičku s názvem X-API-SECURITY.",
   "expenses_paid_left_out": "Již zaplacené, vynechané: :count",
-  "expenses_already_paid": "Již zaplaceno, proto se nic nezměnilo."
+  "expenses_already_paid": "Již zaplaceno, proto se nic nezměnilo.",
+  "copy_from_task": "Kopírovat z úkolu",
+  "copy_from_task_help": "Vyplní pole, která jsou ještě prázdná. Záznam času, data a stav se nekopírují."
 }

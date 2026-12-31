@@ -5185,5 +5185,7 @@
   "workflow_settings": "Innstillinger for arbeidsflyt",
   "postmark_webhook_key_help": "Legg til denne nøkkelen i Postmark som en egendefinert header med navnet X-API-SECURITY.",
   "expenses_paid_left_out": "Allerede betalt, utelatt: :count",
-  "expenses_already_paid": "Allerede betalt, så ingenting ble endret."
+  "expenses_already_paid": "Allerede betalt, så ingenting ble endret.",
+  "copy_from_task": "Kopier fra en oppgave",
+  "copy_from_task_help": "Fyller ut feltene som fortsatt er tomme. Tidslogg, datoer og status kopieres ikke."
 }

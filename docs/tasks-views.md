@@ -273,3 +273,15 @@ Finished means archived, or in the last status of the board. The offer is made o
 ## Back from a task returns to the day it was opened from
 
 Opening a task disposes the Daily, Weekly or Calendar view, and each starts on today: a user going through last Friday was thrown back to today after every task. `TaskDayReturn` keeps the day in memory as the view is disposed **for a task** (the router is on `/tasks/…` by then), and the same view takes it once. Leaving for anywhere else keeps nothing, opening Tasks from the side menu drops it (`ListEntrySignal`), and a day kept yesterday, or for another company, is dropped, so nobody logs time on an old day without having gone there. A `?date=` wins.
+
+## A new task can be filled in from an earlier one
+
+**Copy from a task**, on the new-task form's Details card, picks an earlier task and fills in the description, client, project, rate, assigned user, custom fields and tags from it (request 12307: pick a common task from a template). `CopyFromTaskButton` / `CopyFromTaskDialog` (`copy_from_task.dart`), `earlierTasks` (`lib/domain/tasks/earlier_tasks.dart`), `TaskEditViewModel.fillFrom`.
+
+- **It fills only what is not the user's.** A field is filled while it is blank, still the cascade's default description, or still what the last pick put there, so a second pick corrects a first and a typed value is never replaced. The time log, number, status, dates, estimate, invoice and documents never come along: that is Clone, which opens a new form from a whole task.
+- **A client and its project go together.** The project is taken only when the form's client is the source's, and neither replaces one already picked. A deleted client or project is left out.
+- **The list is the device's**: the last 1,000 tasks to change that are neither archived nor deleted, one row per description, client and project, the newest standing for the rest. A task with no description is not offered. Opening it asks the server for one page of the newest tasks, past the sync cursor, never more.
+- **It is not on an edit form and takes no focus**: the caret still starts in the Client (docs/create-form-focus.md). The dialog's own picker opens its list at once, since the user asked for it.
+- **The Rate field follows its value.** Built from `initialValue`, it stayed blank when a picked project filled the rate in, though the rate was saved. It is now controller-backed (`_RateField`), compared by value so a half-typed `12.` is left alone.
+
+Pinned by `test/domain/tasks/earlier_tasks_test.dart` and `test/ui/features/tasks/copy_from_task_test.dart`.

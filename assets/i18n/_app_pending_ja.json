@@ -5158,5 +5158,7 @@
   "gateways_not_offered_here": "提供なし",
   "postmark_webhook_key_help": "Postmark で、このキーを X-API-SECURITY という名前のカスタムヘッダーとして追加してください。",
   "expenses_paid_left_out": "支払い済みのため対象外: :count 件",
-  "expenses_already_paid": "すでに支払い済みのため、何も変更しませんでした。"
+  "expenses_already_paid": "すでに支払い済みのため、何も変更しませんでした。",
+  "copy_from_task": "タスクからコピー",
+  "copy_from_task_help": "まだ空の項目を入力します。作業時間の記録、日付、ステータスはコピーされません。"
 }

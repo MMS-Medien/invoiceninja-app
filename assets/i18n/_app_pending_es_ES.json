@@ -5075,5 +5075,7 @@
   "api_webhooks": "Webhooks de API",
   "postmark_webhook_key_help": "En Postmark, añada esta clave como una cabecera personalizada llamada X-API-SECURITY.",
   "expenses_paid_left_out": "Ya pagados, no incluidos: :count",
-  "expenses_already_paid": "Ya está pagado, así que no se ha cambiado nada."
+  "expenses_already_paid": "Ya está pagado, así que no se ha cambiado nada.",
+  "copy_from_task": "Copiar de una tarea",
+  "copy_from_task_help": "Rellena los campos que siguen en blanco. El registro de tiempo, las fechas y el estado no se copian."
 }

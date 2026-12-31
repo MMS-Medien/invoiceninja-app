@@ -5169,5 +5169,7 @@
   "gateways_not_offered_here": "Not offered",
   "postmark_webhook_key_help": "In Postmark, add this key as a custom header named X-API-SECURITY.",
   "expenses_paid_left_out": "Already paid, left out: :count",
-  "expenses_already_paid": "Already paid, so nothing was changed."
+  "expenses_already_paid": "Already paid, so nothing was changed.",
+  "copy_from_task": "Copy from a task",
+  "copy_from_task_help": "Fills in the fields that are still blank. The time log, dates and status are not copied."
 }

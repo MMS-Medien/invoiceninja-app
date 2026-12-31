@@ -5205,5 +5205,7 @@
   "workflow_settings": "Darbplūsmas iestatījumi",
   "postmark_webhook_key_help": "Postmark sistēmā pievienojiet šo atslēgu kā pielāgotu galveni ar nosaukumu X-API-SECURITY.",
   "expenses_paid_left_out": "Jau apmaksāti, izlaisti: :count",
-  "expenses_already_paid": "Jau apmaksāts, tāpēc nekas netika mainīts."
+  "expenses_already_paid": "Jau apmaksāts, tāpēc nekas netika mainīts.",
+  "copy_from_task": "Kopēt no uzdevuma",
+  "copy_from_task_help": "Aizpilda laukus, kas vēl ir tukši. Laika žurnāls, datumi un statuss netiek kopēti."
 }

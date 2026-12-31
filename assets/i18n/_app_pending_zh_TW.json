@@ -5071,5 +5071,7 @@
   "gateways_not_offered_here": "未提供",
   "postmark_webhook_key_help": "在 Postmark 中，將此金鑰新增為名為 X-API-SECURITY 的自訂標頭。",
   "expenses_paid_left_out": "已付款，未包含：:count",
-  "expenses_already_paid": "已付款，因此沒有變更任何內容。"
+  "expenses_already_paid": "已付款，因此沒有變更任何內容。",
+  "copy_from_task": "從任務複製",
+  "copy_from_task_help": "填寫仍為空白的欄位。時間記錄、日期和狀態不會被複製。"
 }

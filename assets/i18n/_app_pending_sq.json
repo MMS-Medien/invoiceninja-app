@@ -5191,5 +5191,7 @@
   "workflow_settings": "Rregullimet e rrjedhës së punës",
   "postmark_webhook_key_help": "Në Postmark, shtojeni këtë çelës si kokë të personalizuar me emrin X-API-SECURITY.",
   "expenses_paid_left_out": "Tashmë të paguara, të lëna jashtë: :count",
-  "expenses_already_paid": "Tashmë është paguar, prandaj nuk u ndryshua asgjë."
+  "expenses_already_paid": "Tashmë është paguar, prandaj nuk u ndryshua asgjë.",
+  "copy_from_task": "Kopjo nga një detyrë",
+  "copy_from_task_help": "Plotëson fushat që janë ende bosh. Regjistri i kohës, datat dhe statusi nuk kopjohen."
 }

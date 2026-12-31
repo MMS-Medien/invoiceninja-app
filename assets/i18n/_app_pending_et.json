@@ -5071,5 +5071,7 @@
   "gateways_not_offered_here": "Ei pakuta",
   "postmark_webhook_key_help": "Lisage see võti Postmarkis kohandatud päisena nimega X-API-SECURITY.",
   "expenses_paid_left_out": "Juba makstud, välja jäetud: :count",
-  "expenses_already_paid": "Juba makstud, seega midagi ei muudetud."
+  "expenses_already_paid": "Juba makstud, seega midagi ei muudetud.",
+  "copy_from_task": "Kopeeri ülesandest",
+  "copy_from_task_help": "Täidab väljad, mis on veel tühjad. Ajalogi, kuupäevi ja olekut ei kopeerita."
 }

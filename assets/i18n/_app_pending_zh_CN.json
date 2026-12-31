@@ -5202,5 +5202,7 @@
   "workflow_settings": "工作流设置",
   "postmark_webhook_key_help": "在 Postmark 中，将此密钥添加为名为 X-API-SECURITY 的自定义标头。",
   "expenses_paid_left_out": "已支付，未包含：:count",
-  "expenses_already_paid": "已支付，因此未更改任何内容。"
+  "expenses_already_paid": "已支付，因此未更改任何内容。",
+  "copy_from_task": "从任务复制",
+  "copy_from_task_help": "填写仍为空白的字段。时间记录、日期和状态不会被复制。"
 }

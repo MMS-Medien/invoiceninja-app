@@ -5111,5 +5111,7 @@
   "workflow_settings": "Pengaturan Alur Kerja",
   "postmark_webhook_key_help": "Di Postmark, tambahkan kunci ini sebagai header kustom bernama X-API-SECURITY.",
   "expenses_paid_left_out": "Sudah dibayar, tidak disertakan: :count",
-  "expenses_already_paid": "Sudah dibayar, jadi tidak ada yang diubah."
+  "expenses_already_paid": "Sudah dibayar, jadi tidak ada yang diubah.",
+  "copy_from_task": "Salin dari tugas",
+  "copy_from_task_help": "Mengisi kolom yang masih kosong. Catatan waktu, tanggal, dan status tidak disalin."
 }

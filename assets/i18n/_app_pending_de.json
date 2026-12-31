@@ -5162,5 +5162,7 @@
   "api_webhooks": "API-Webhooks",
   "postmark_webhook_key_help": "Fügen Sie diesen Schlüssel in Postmark als benutzerdefinierten Header mit dem Namen X-API-SECURITY hinzu.",
   "expenses_paid_left_out": "Bereits bezahlt, ausgelassen: :count",
-  "expenses_already_paid": "Bereits bezahlt, daher wurde nichts geändert."
+  "expenses_already_paid": "Bereits bezahlt, daher wurde nichts geändert.",
+  "copy_from_task": "Aus Aufgabe übernehmen",
+  "copy_from_task_help": "Füllt die noch leeren Felder aus. Zeiten, Datumsangaben und Status werden nicht übernommen."
 }

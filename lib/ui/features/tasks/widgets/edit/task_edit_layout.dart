@@ -25,6 +25,7 @@ import 'package:admin/ui/features/dashboard/widgets/card_shell.dart';
 import 'package:admin/ui/features/projects/widgets/project_picker_field.dart';
 import 'package:admin/ui/features/tasks/view_models/task_edit_view_model.dart';
 import 'package:admin/ui/features/tasks/widgets/detail/task_rate_context.dart';
+import 'package:admin/ui/features/tasks/widgets/edit/copy_from_task.dart';
 import 'package:admin/ui/features/tasks/widgets/edit/task_edit_timer_card.dart';
 import 'package:admin/ui/features/tasks/widgets/edit/task_edit_times_section.dart';
 import 'package:admin/ui/features/tasks/widgets/task_status_picker_field.dart';
@@ -486,6 +487,71 @@ class _DescriptionFieldState extends State<_DescriptionField> {
   );
 }
 
+/// The task's own rate. Controller-backed for the reason [_DescriptionField]
+/// is: a project picked, or a task copied from, sets the rate after the first
+/// frame. Compared by value, so half-typed text (`12.`) is left alone.
+class _RateField extends StatefulWidget {
+  const _RateField({
+    required this.value,
+    required this.useCommaAsDecimalPlace,
+    required this.enabled,
+    required this.decoration,
+    required this.onChanged,
+    required this.onSubmitted,
+  });
+
+  final Decimal value;
+  final bool useCommaAsDecimalPlace;
+  final bool enabled;
+  final InputDecoration decoration;
+  final ValueChanged<String> onChanged;
+  final ValueChanged<String> onSubmitted;
+
+  @override
+  State<_RateField> createState() => _RateFieldState();
+}
+
+class _RateFieldState extends State<_RateField> {
+  late final TextEditingController _controller = TextEditingController(
+    text: decimalInputText(widget.value),
+  );
+
+  @override
+  void didUpdateWidget(_RateField oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.value == oldWidget.value) return;
+    final shown =
+        parseDecimal(
+          _controller.text,
+          useCommaAsDecimalPlace: widget.useCommaAsDecimalPlace,
+        ) ??
+        Decimal.zero;
+    if (shown == widget.value) return;
+    final text = decimalInputText(widget.value);
+    _controller.value = TextEditingValue(
+      text: text,
+      selection: TextSelection.collapsed(offset: text.length),
+    );
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => TextFormField(
+    controller: _controller,
+    enabled: widget.enabled,
+    textInputAction: TextInputAction.done,
+    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+    decoration: widget.decoration,
+    onChanged: widget.onChanged,
+    onFieldSubmitted: widget.onSubmitted,
+  );
+}
+
 class _LockoutBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
@@ -538,6 +604,7 @@ class _IdentitySection extends StatelessWidget {
     // task's details rather than a loose stack of fields.
     return DashboardCardShell(
       title: context.tr('details'),
+      trailing: vm.isCreate ? CopyFromTaskButton(vm: vm) : null,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
@@ -637,13 +704,10 @@ class _IdentitySection extends StatelessWidget {
               final symbol = f?.currencySymbolFor(currencyId: currencyId) ?? '';
               return LabeledField(
                 label: context.tr('rate'),
-                child: TextFormField(
-                  initialValue: decimalInputText(vm.draft.rate),
+                child: _RateField(
+                  value: vm.draft.rate,
+                  useCommaAsDecimalPlace: vm.useCommaAsDecimalPlace,
                   enabled: !locked,
-                  textInputAction: TextInputAction.done,
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: true,
-                  ),
                   decoration: InputDecoration(
                     labelText: context.tr('rate'),
                     // The client's currency, from the Formatter — never a
@@ -669,7 +733,7 @@ class _IdentitySection extends StatelessWidget {
                         : null,
                   ),
                   onChanged: vm.setRate,
-                  onFieldSubmitted: submit,
+                  onSubmitted: submit,
                 ),
               );
             },

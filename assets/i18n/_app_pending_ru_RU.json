@@ -5159,5 +5159,7 @@
   "gateways_not_offered_here": "Не предлагаются",
   "postmark_webhook_key_help": "В Postmark добавьте этот ключ как пользовательский заголовок с именем X-API-SECURITY.",
   "expenses_paid_left_out": "Уже оплачены, пропущены: :count",
-  "expenses_already_paid": "Уже оплачено, поэтому ничего не изменено."
+  "expenses_already_paid": "Уже оплачено, поэтому ничего не изменено.",
+  "copy_from_task": "Скопировать из задачи",
+  "copy_from_task_help": "Заполняет поля, которые ещё пусты. Журнал времени, даты и статус не копируются."
 }

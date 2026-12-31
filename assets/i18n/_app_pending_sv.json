@@ -5144,5 +5144,7 @@
   "api_webhooks": "API-webhooks",
   "postmark_webhook_key_help": "Lägg till nyckeln i Postmark som en anpassad header med namnet X-API-SECURITY.",
   "expenses_paid_left_out": "Redan betalda, utelämnade: :count",
-  "expenses_already_paid": "Redan betalt, så inget ändrades."
+  "expenses_already_paid": "Redan betalt, så inget ändrades.",
+  "copy_from_task": "Kopiera från en uppgift",
+  "copy_from_task_help": "Fyller i de fält som fortfarande är tomma. Tidslogg, datum och status kopieras inte."
 }

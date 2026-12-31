@@ -5160,5 +5160,7 @@
   "api_webhooks": "API webhooki",
   "postmark_webhook_key_help": "V Postmarku dodajte ta ključ kot glavo po meri z imenom X-API-SECURITY.",
   "expenses_paid_left_out": "Že plačano, izpuščeno: :count",
-  "expenses_already_paid": "Že plačano, zato ni bilo nič spremenjeno."
+  "expenses_already_paid": "Že plačano, zato ni bilo nič spremenjeno.",
+  "copy_from_task": "Kopiraj iz opravila",
+  "copy_from_task_help": "Izpolni polja, ki so še prazna. Dnevnik časa, datumi in stanje se ne kopirajo."
 }
