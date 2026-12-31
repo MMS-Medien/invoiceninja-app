@@ -596,6 +596,12 @@ jobs:
         shell: bash
         run: tools/native_tests_cpp.sh
 
+  # The Windows runner closed with a web view open (docs/windows-web-view.md).
+  windows-web-view:
+    uses: ./.github/workflows/_windows_web_view.yaml
+    with:
+      flutter_version: ${{ inputs.flutter_version }}
+
   # The macOS runners (10x billed) — the iOS and macOS release-build gates, one
   # job each because they need different Xcodes. iOS links the iOS 27.1 SDK,
   # which only the separate `xcode-27` image carries: an iOS-26-SDK build is

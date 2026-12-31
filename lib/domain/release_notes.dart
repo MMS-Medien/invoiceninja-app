@@ -496,6 +496,14 @@ const List<ReleaseNotes> kReleaseNotes = [
         'scrolls it away',
       ),
       ReleaseNoteItem(
+        'Fixed: On Windows, closing the app with an email preview or the '
+        'DocuNinja builder open no longer crashes it',
+        inApp:
+            'Fixed: Closing the app with an email preview or the DocuNinja '
+            'builder open no longer crashes it',
+        onlyOn: {ReleaseNoteSurface.windows},
+      ),
+      ReleaseNoteItem(
         'Fixed: The rate on a new task shows when it is filled in from the '
         'project',
       ),

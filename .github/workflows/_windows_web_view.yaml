@@ -1,0 +1,54 @@
+name: Windows web view (close check)
+
+# The app's Windows runner with a web view open, closed by its window: it has to
+# exit cleanly (tools/webview_smoke, docs/windows-web-view.md). ci.yaml runs it;
+# dispatch it alone before taking another webview_flutter_windows, naming the
+# version to try.
+on:
+  workflow_dispatch:
+    inputs:
+      plugin_version:
+        description: Try a webview_flutter_windows version (blank = the pinned one)
+        type: string
+        default: ''
+  workflow_call:
+    inputs:
+      flutter_version:
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  close:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+
+      # Pinned — keep in lockstep with ci.yaml.
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ inputs.flutter_version || '3.50.2' }}
+          cache: true
+
+      - name: Try another plugin version
+        if: inputs.plugin_version != ''
+        shell: bash
+        env:
+          PLUGIN_VERSION: ${{ inputs.plugin_version }}
+        run: |
+          sed -i "s/^  webview_flutter_windows: .*/  webview_flutter_windows: ${PLUGIN_VERSION}/" pubspec.yaml
+          grep webview_flutter_windows: pubspec.yaml
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Build it with a web view open
+        run: flutter build windows --release -t tools/webview_smoke/main.dart
+
+      - name: Close it
+        shell: pwsh
+        run: tools/webview_smoke/check_windows.ps1
