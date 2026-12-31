@@ -17,7 +17,8 @@ one comes from `GET /company_gateways/{id}/edit`.
   left out there when it really is empty.
 - A discarded edit leaves its credentials in the row, so `refreshByIds` re-reads the gateway: the next
   save would send them.
-- Clearing the last field of a config the user did load sends that field as `''`, not an empty config.
+- Clearing a field of a saved gateway sends it as `''`, as React does, never as a missing key: a server
+  may take a missing one for "unchanged", and an empty config for "not sent to us".
 - A missing key proves nothing while the config is withheld: a Stripe Connect gateway may or may not
   be connected, so Disconnect is offered and the server answers.
 - A clone fetches the config first: its create needs it.

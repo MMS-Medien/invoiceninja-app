@@ -64,6 +64,7 @@ import 'package:admin/app/mobile_app_promo_controller.dart';
 import 'package:admin/app/review_prompt_controller.dart';
 import 'package:admin/app/welcome_controller.dart';
 import 'package:admin/app/whats_new_controller.dart';
+import 'package:admin/app/native_crash_consent.dart';
 import 'package:admin/app/native_splash.dart';
 import 'package:admin/app/native_window.dart';
 import 'package:admin/app/native_window_theme.dart';
@@ -175,7 +176,10 @@ Future<void> main([List<String> args = const []]) async {
   // leave it out; there `runWithCrashReporting` just runs the app
   // (docs/fdroid.md).
   if (_crashReportingEnabled) {
+    // Where the crash reporter's native part may run is read from a file.
+    WidgetsFlutterBinding.ensureInitialized();
     await runWithCrashReporting(
+      native: await _nativeCrashConsent.read(),
       dsn: Env.sentryDsn,
       release: AppVersion.kClientVersion,
       shouldSend: () => sessionSendsErrors(_authForSentry?.session.value),
@@ -191,6 +195,8 @@ Future<void> main([List<String> args = const []]) async {
 /// and by the Windows hang reports, which send through it.
 bool get _crashReportingEnabled =>
     !kIsWeb && !kDebugMode && Env.sentryDsn.isNotEmpty;
+
+final _nativeCrashConsent = NativeCrashConsent();
 
 /// Shared `runZonedGuarded` error sink for both bootstrap branches (Sentry-
 /// wrapped and direct). Routes escaped async errors to the diagnostics log
@@ -474,6 +480,13 @@ Future<void> _bootstrap({bool forDrain = false}) async {
     Logger('main').warning('Session/preference restore failed at boot', e, st);
   }
   mark('restore (auth/theme/locale/sidebar)');
+  // After the restore, so the session it brings back is the first one seen.
+  if (_crashReportingEnabled) {
+    _nativeCrashConsent.follow(
+      services.auth.session,
+      onRefused: () => unawaited(stopCrashReporting()),
+    );
+  }
   if (!refreshInRestore) {
     // Now if the app was opened during the restore, else once it is.
     gate.whenOpen(() => unawaited(services.auth.refreshSessionQuietly()));

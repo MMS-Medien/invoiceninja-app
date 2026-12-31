@@ -150,6 +150,16 @@ void main() {
     expect(jsonDecode(body['config'] as String), {'apiKey': ''});
   });
 
+  test('clearing one of several fields sends it blank, and the rest', () async {
+    const config = '{"apiKey":"k","secret":"s"}';
+    final vm = vmFor(_Api(() async => config));
+    addTearDown(vm.dispose);
+    await vm.loadConfig();
+    vm.updateConfigField('secret', '');
+    final body = await sent(vm.draft);
+    expect(jsonDecode(body['config'] as String), {'apiKey': 'k', 'secret': ''});
+  });
+
   test('a config that really is empty shows the form', () async {
     final vm = vmFor(_Api(() async => '{}'));
     addTearDown(vm.dispose);

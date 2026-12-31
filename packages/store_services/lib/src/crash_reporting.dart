@@ -7,7 +7,9 @@ import 'package:sentry_flutter/sentry_flutter.dart';
 ///
 /// [release] is sent as both `release` and `dist`. [shouldSend] is asked for
 /// every event at send time, and a `false` drops it (the app's
-/// `sentryShouldSend`, `lib/app/sentry_gate.dart`). [redact] — the same
+/// `sentryShouldSend`, `lib/app/sentry_gate.dart`). A native crash never
+/// passes it, so the SDK's native part runs only with [native]; without it
+/// Dart errors go straight over HTTP. [redact] — the same
 /// scrubber the logs use (`lib/app/logging.dart`) — runs over every text an
 /// event or breadcrumb carries before it leaves, and an event it can't
 /// scrub is dropped. The caller decides whether to report at all; this only
@@ -20,6 +22,7 @@ import 'package:sentry_flutter/sentry_flutter.dart';
 Future<void> runWithCrashReporting({
   required String dsn,
   required String release,
+  required bool native,
   required bool Function() shouldSend,
   required String Function(String) redact,
   required FutureOr<void> Function() appRunner,
@@ -28,6 +31,10 @@ Future<void> runWithCrashReporting({
     o.dsn = dsn;
     o.release = release;
     o.dist = release;
+    o.autoInitializeNativeSdk = native;
+    // The Flutter SDK hands every event to its native part to send, which
+    // drops them while that part is off. The default transport is HTTP.
+    if (!native) o.transport = SentryOptions().transport;
     o.recordHttpBreadcrumbs = false;
     o.captureFailedRequests = false;
     o.beforeBreadcrumb = (breadcrumb, hint) {
@@ -48,6 +55,15 @@ Future<void> runWithCrashReporting({
       }
     };
   }, appRunner: appRunner);
+}
+
+/// Stops reporting for the rest of this run, the native part included. Never
+/// throws.
+Future<void> stopCrashReporting() async {
+  if (!Sentry.isEnabled) return;
+  try {
+    await Sentry.close();
+  } catch (_) {}
 }
 
 /// Watches for a frozen app ([on]) or stops watching: Mac and iPhone only, a

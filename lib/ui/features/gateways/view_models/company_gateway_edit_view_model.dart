@@ -104,10 +104,13 @@ class CompanyGatewayEditViewModel extends GenericEditViewModel<CompanyGateway> {
   void updateConfigField(String name, Object? value) {
     final next = Map<String, dynamic>.from(draft.parsedConfig);
     if (value == null || (value is String && value.isEmpty)) {
-      next.remove(name);
-      // The last field cleared on a saved gateway is sent as blank: an empty
-      // config means "not sent to us" and would change nothing.
-      if (next.isEmpty && !isCreate) next[name] = '';
+      // A field of a saved gateway is cleared by sending it blank, as React
+      // does: one left out may be taken for "unchanged".
+      if (isCreate) {
+        next.remove(name);
+      } else {
+        next[name] = '';
+      }
     } else {
       next[name] = value;
     }

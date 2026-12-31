@@ -6,12 +6,16 @@ import 'dart:typed_data';
 Future<void> runWithCrashReporting({
   required String dsn,
   required String release,
+  required bool native,
   required bool Function() shouldSend,
   required String Function(String) redact,
   required FutureOr<void> Function() appRunner,
 }) async {
   await appRunner();
 }
+
+/// FOSS stub: nothing to stop.
+Future<void> stopCrashReporting() async {}
 
 /// FOSS stub: nothing watches for a frozen app.
 Future<void> setAppHangTracking({required bool on}) async {}

@@ -483,6 +483,11 @@ const List<ReleaseNotes> kReleaseNotes = [
         "for the shop's name, and a name that can't be read is left blank",
       ),
       ReleaseNoteItem(
+        'Updated: On the hosted service the app now sends us its errors '
+        'automatically, so we can fix them sooner. On your own server it does '
+        'so only if error reports are turned on there',
+      ),
+      ReleaseNoteItem(
         'Updated: Many menu and settings names that were still in English '
         'are translated, in 36 languages',
       ),
