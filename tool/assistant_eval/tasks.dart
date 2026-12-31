@@ -71,7 +71,8 @@ final kReadTasks = <EvalTask>[
         final total = Decimal.parse('${aging['total']}');
         final current = Decimal.parse('${aging['current_amount'] ?? 0}');
         if (total == Decimal.zero) continue;
-        required['${e.key}'] = {total, total - current};
+        // Nothing overdue may be said in words.
+        required['${e.key}'] = {total, if (total != current) total - current};
         allowed['${e.key}'] = {
           total,
           total - current,
@@ -268,6 +269,21 @@ final kReadTasks = <EvalTask>[
     });
     if (_total(page) > 25) return null;
     final expected = _ids(page);
-    return (AnswerFacts facts) => gradeIdSet(facts, expected);
+    // Who paid and what for may be linked too.
+    final linked = {
+      for (final row in (page['data'] as List? ?? const [])) ...{
+        '${(row as Map)['client_id']}',
+        for (final p in (row['paymentables'] as List? ?? const []))
+          '${(p as Map)['invoice_id']}',
+      },
+    };
+    return (AnswerFacts facts) => gradeIdSet(
+      AnswerFacts(
+        facts.ids.difference(linked.difference(expected)),
+        facts.money,
+        facts.routes,
+      ),
+      expected,
+    );
   }),
 ];

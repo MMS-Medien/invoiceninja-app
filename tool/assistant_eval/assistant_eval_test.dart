@@ -89,6 +89,10 @@ void main() {
       final report = StringBuffer();
       var failed = 0;
       for (final task in kReadTasks) {
+        final only = env['ASSISTANT_EVAL_ONLY'];
+        if (only != null && !RegExp(only).hasMatch(task.name)) continue;
+        final pause = int.tryParse(env['ASSISTANT_EVAL_PAUSE'] ?? '') ?? 0;
+        await Future<void>.delayed(Duration(seconds: pause));
         final grader = await task.expect(mcp);
         if (grader == null) {
           report.writeln('SKIP  ${task.name}: not gradable on this account');
@@ -128,6 +132,10 @@ void main() {
             continue;
           }
           final grade = grader(AnswerFacts.read('${answer.text}', results));
+          if (env['ASSISTANT_EVAL_SHOW'] == '1') {
+            // ignore: avoid_print
+            print('ANSWER [${task.name}]\n${answer.text}\n---');
+          }
           if (grade.passed) {
             passed++;
           } else {
