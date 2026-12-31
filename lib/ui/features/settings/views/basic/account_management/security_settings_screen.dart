@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import 'package:admin/app/design_tokens.dart';
 import 'package:admin/app/env.dart';
 import 'package:admin/app/services.dart';
+import 'package:admin/data/repositories/auth_repository.dart';
 import 'package:admin/data/models/domain/company.dart';
 import 'package:admin/l10n/localization.dart';
 import 'package:admin/ui/core/dialogs/confirm_sign_out_dialog.dart';
@@ -15,6 +16,13 @@ import 'package:admin/ui/features/settings/widgets/form_section.dart';
 import 'package:admin/ui/features/settings/widgets/settings_form_shell.dart';
 import 'package:admin/ui/features/shell/widgets/confirm_pending_outbox.dart';
 import 'package:admin/ui/features/shell/widgets/switch_company_guarded.dart';
+
+/// Not on the public demo account, from any build: it would replace the tokens
+/// every visitor to the demo signs in with.
+bool offersEndAllSessions(
+  AuthSession? session, {
+  bool isDemoBuild = Env.isDemoBuild,
+}) => !isDemoBuild && !(session?.isDemo ?? false);
 
 /// Timeout options in milliseconds. Mirrors admin-portal `account_management.dart`.
 /// Sorted by ascending duration; `0` = never, sentinel.
@@ -305,7 +313,7 @@ class _AccountManagementSecuritySettingsScreenState
             ),
           ],
         ),
-        if (!Env.isDemoBuild)
+        if (offersEndAllSessions(services.auth.session.value))
           FormSection(
             title: context.tr('end_all_sessions'),
             children: [

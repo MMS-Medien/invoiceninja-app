@@ -52,6 +52,7 @@ import 'package:admin/app/diagnostics_log.dart';
 import 'package:admin/app/downloads_folder_controller.dart';
 import 'package:admin/app/after_emailing_controller.dart';
 import 'package:admin/app/after_emailing_runner.dart';
+import 'package:admin/app/demo_sign_in.dart';
 import 'package:admin/app/env.dart';
 import 'package:admin/app/activity_recorder.dart';
 import 'package:admin/app/idle_timeout_controller.dart';
@@ -526,13 +527,7 @@ Future<void> _bootstrap({bool forDrain = false}) async {
     try {
       // Time-bounded so a stalled network call can't trap boot on the loader;
       // a throw or timeout just leaves the user unauthenticated → /login.
-      await services.auth
-          .loginWithToken(
-            baseUrl: Env.demoApiUrl,
-            isHosted: false,
-            token: Env.demoApiToken,
-          )
-          .timeout(const Duration(seconds: 15));
+      await signInToDemo(services.auth).timeout(const Duration(seconds: 15));
     } catch (e, st) {
       Logger('main').warning('Demo token bootstrap failed', e, st);
     }

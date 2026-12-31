@@ -72,6 +72,11 @@ class Env {
     defaultValue: 'https://demo.invoiceninja.com',
   );
 
+  /// The demo account's public sign-in, for when its token has been replaced
+  /// (`signInToDemo`). The demo server's own seeder sets both.
+  static const String demoEmail = 'demo@invoiceninja.com';
+  static const String demoPassword = 'Password0';
+
   /// True in the pre-authenticated demo build. A sign-out there strands the
   /// visitor on `/login` with no credentials (only a page reload re-runs the
   /// token bootstrap), and End All Sessions would rotate the shared token for
