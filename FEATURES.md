@@ -535,6 +535,7 @@ the honest default.
 | Task — edit | ✅ | ✅ | ✅ | ✅ | |
 | Task — create | ✅ | ✅ | ✅ | ✅ | 🟡 |
 | Task — clone | ✅ | ✅ | ✅ | ✅ | |
+| Task — fill in a new task from an earlier one (Copy from a task) | — | — | ✅ | | Request 12307; blank fields only (docs/tasks-views.md) |
 | Task — timer start | ✅ | ✅ | ✅ | ✅ | |
 | Task — timer stop | ✅ | ✅ | ✅ | ✅ | |
 | Task — timer resume from time log | ✅ | ✅ | ✅ | ✅ | |
@@ -742,6 +743,7 @@ the honest default.
 | Expense — archive / restore / delete / purge | ✅ | ✅ | ✅ | ✅ | |
 | Expense — bulk actions | ✅ | ✅ | ✅ | ✅ | |
 | Expense — bulk update (mass-edit taxes, custom fields, notes, invoiceable, inclusive taxes, client, project) | ✅ | ❌ | ✅ | | Fields are the server's own whitelist (`statics.bulk_updates`) |
+| Expense — bulk Mark Paid (one payment date, type and reference; already paid ones left out) | — | — | ✅ | | Request 13265; one ordinary update per expense, works offline (docs/bulk-actions.md) |
 | Expense — import (CSV) | ✅ | 🟡 | ✅ | ✅ | |
 | Expense — import suppliers' e-invoices (XML, or a PDF with one inside; admins, Import & Export) | ✅ | ❌ | ✅ | | React takes XML only. The server imports in the background; a self-billed invoice becomes an invoice |
 | Expense — tags (attach via picker, list `tag_ids` filter + column, detail chips) | ✅ | — | ✅ | | |
