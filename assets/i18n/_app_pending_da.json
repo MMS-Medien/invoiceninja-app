@@ -5073,5 +5073,6 @@
   "mcp_other_apps": "Andre apps: Tilføj denne adresse, og send tokenet i en header med navnet X-API-TOKEN",
   "mcp_no_header": "Apps, hvor du kun kan logge ind, og hvor der ikke er plads til en header, kan ikke forbindes.",
   "ai_show_in_menu_help": "Administratorer ser et link til denne side dér, indtil assistenten er sat op.",
-  "gateways_not_offered_here": "Tilbydes ikke"
+  "gateways_not_offered_here": "Tilbydes ikke",
+  "api_webhooks": "API-webhooks"
 }

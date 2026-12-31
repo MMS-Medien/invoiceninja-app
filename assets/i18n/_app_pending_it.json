@@ -5157,5 +5157,6 @@
   "mcp_other_apps": "Altre app: aggiungi questo indirizzo e invia il token in un'intestazione chiamata X-API-TOKEN",
   "mcp_no_header": "Le app che permettono solo di accedere, senza spazio per un'intestazione, non possono collegarsi.",
   "ai_show_in_menu_help": "Gli amministratori vedono lì un link a questa pagina finché l'assistente non è configurato.",
-  "gateways_not_offered_here": "Non offerti"
+  "gateways_not_offered_here": "Non offerti",
+  "e_invoicing": "Fatturazione elettronica"
 }

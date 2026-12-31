@@ -5158,5 +5158,6 @@
   "mcp_other_apps": "Outros apps: adicione este endereço e envie o token em um cabeçalho chamado X-API-TOKEN",
   "mcp_no_header": "Apps que só permitem fazer login, sem lugar para um cabeçalho, não podem se conectar.",
   "ai_show_in_menu_help": "Os administradores veem ali um link para esta página até que o assistente seja configurado.",
-  "gateways_not_offered_here": "Não oferecidos"
+  "gateways_not_offered_here": "Não oferecidos",
+  "api_webhooks": "Webhooks da API"
 }

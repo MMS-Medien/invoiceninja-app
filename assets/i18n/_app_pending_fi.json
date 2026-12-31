@@ -5073,5 +5073,9 @@
   "mcp_no_header": "Sovelluksia, joihin voi vain kirjautua eikä otsaketta voi lisätä, ei voi yhdistää.",
   "ai_show_in_menu_help": "Ylläpitäjät näkevät siellä linkin tälle sivulle, kunnes avustaja on määritetty.",
   "gateways_not_offered_here": "Ei tarjota",
-  "remove": "Poista"
+  "remove": "Poista",
+  "api_webhooks": "API-webhookit",
+  "generated_numbers": "Luodut numerot",
+  "keyboard_shortcuts": "Pikanäppäimet",
+  "tags": "Tunnisteet"
 }

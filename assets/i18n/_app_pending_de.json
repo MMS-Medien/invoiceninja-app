@@ -5158,5 +5158,6 @@
   "mcp_other_apps": "Andere Apps: Fügen Sie diese Adresse hinzu und senden Sie den Token in einem Header namens X-API-TOKEN",
   "mcp_no_header": "Apps, bei denen Sie sich nur anmelden und keinen Header angeben können, lassen sich nicht verbinden.",
   "ai_show_in_menu_help": "Administratoren sehen dort einen Link zu dieser Seite, bis der Assistent eingerichtet ist.",
-  "gateways_not_offered_here": "Nicht angeboten"
+  "gateways_not_offered_here": "Nicht angeboten",
+  "api_webhooks": "API-Webhooks"
 }

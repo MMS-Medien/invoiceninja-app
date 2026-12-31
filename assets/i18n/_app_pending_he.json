@@ -5071,5 +5071,11 @@
   "mcp_other_apps": "אפליקציות אחרות: הוסף את הכתובת הזו, ושלח את הטוקן בכותרת בשם X-API-TOKEN",
   "mcp_no_header": "אפליקציות שמאפשרות רק התחברות, בלי מקום לכותרת, לא יכולות להתחבר.",
   "ai_show_in_menu_help": "מנהלים רואים שם קישור לדף הזה עד שהעוזר מוגדר.",
-  "gateways_not_offered_here": "לא מוצעים"
+  "gateways_not_offered_here": "לא מוצעים",
+  "api_webhooks": "Webhooks של API",
+  "company_gateways": "שערי תשלום",
+  "freq_daily": "יומי",
+  "generated_numbers": "מספור אוטומטי",
+  "payment_settings": "הגדרות תשלום",
+  "workflow_settings": "הגדרות תהליך עבודה"
 }

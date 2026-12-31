@@ -5110,5 +5110,14 @@
   "mcp_other_apps": "Kitos programos: pridėkite šį adresą ir siųskite prieigos raktą antraštėje, pavadintoje X-API-TOKEN",
   "mcp_no_header": "Programos, kurios leidžia tik prisijungti ir neturi vietos antraštei, prijungti negalima.",
   "ai_show_in_menu_help": "Administratoriai ten mato nuorodą į šį puslapį, kol asistentas nustatomas.",
-  "gateways_not_offered_here": "Nesiūlomi"
+  "gateways_not_offered_here": "Nesiūlomi",
+  "account_management": "Paskyros valdymas",
+  "api_tokens": "API prieigos raktai",
+  "client_portal": "Klientų portalas",
+  "invoice_design": "Sąskaitos dizainas",
+  "product_settings": "Prekių nustatymai",
+  "tax_settings": "Mokesčių nustatymai",
+  "templates_and_reminders": "Šablonai ir priminimai",
+  "user_details": "Naudotojo duomenys",
+  "user_management": "Naudotojų valdymas"
 }

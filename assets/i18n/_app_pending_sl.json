@@ -5156,5 +5156,6 @@
   "mcp_other_apps": "Druge aplikacije: dodajte ta naslov in pošljite žeton v glavi z imenom X-API-TOKEN",
   "mcp_no_header": "Aplikacij, ki omogočajo samo prijavo in nimajo mesta za glavo, ni mogoče povezati.",
   "ai_show_in_menu_help": "Skrbniki tam vidijo povezavo do te strani, dokler pomočnik ni nastavljen.",
-  "gateways_not_offered_here": "Niso ponujeni"
+  "gateways_not_offered_here": "Niso ponujeni",
+  "api_webhooks": "API webhooki"
 }

@@ -5156,5 +5156,6 @@
   "mcp_other_apps": "Autres applications : ajoutez cette adresse et envoyez le jeton dans un en-tête nommé X-API-TOKEN",
   "mcp_no_header": "Les applications qui permettent seulement de se connecter à un compte, sans possibilité d'ajouter un en-tête, ne sont pas compatibles.",
   "ai_show_in_menu_help": "Les administrateurs y voient un lien vers cette page jusqu'à ce que l'assistant soit configuré.",
-  "gateways_not_offered_here": "Non proposées"
+  "gateways_not_offered_here": "Non proposées",
+  "api_webhooks": "Webhooks API"
 }

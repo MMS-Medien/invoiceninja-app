@@ -5156,5 +5156,6 @@
   "mcp_other_apps": "Andere apps: voeg dit adres toe en stuur het token mee in een header met de naam X-API-TOKEN",
   "mcp_no_header": "Apps waarin u alleen kunt inloggen, zonder plek voor een header, kunnen geen verbinding maken.",
   "ai_show_in_menu_help": "Beheerders zien daar een link naar deze pagina totdat de assistent is ingesteld.",
-  "gateways_not_offered_here": "Niet aangeboden"
+  "gateways_not_offered_here": "Niet aangeboden",
+  "api_tokens": "API-tokens"
 }

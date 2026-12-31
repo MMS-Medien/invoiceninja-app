@@ -5070,5 +5070,8 @@
   "mcp_other_apps": "Outras aplicações: adicione este endereço e envie o token num cabeçalho com o nome X-API-TOKEN",
   "mcp_no_header": "As aplicações que só permitem iniciar sessão, sem lugar para um cabeçalho, não podem ser ligadas.",
   "ai_show_in_menu_help": "Os administradores veem aí uma ligação para esta página até o assistente estar configurado.",
-  "gateways_not_offered_here": "Não oferecidos"
+  "gateways_not_offered_here": "Não oferecidos",
+  "api_tokens": "Tokens da API",
+  "api_webhooks": "Webhooks da API",
+  "tags": "Etiquetas"
 }

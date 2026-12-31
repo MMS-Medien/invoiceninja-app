@@ -5068,5 +5068,7 @@
   "mcp_other_apps": "Iné aplikácie: pridajte túto adresu a posielajte token v hlavičke s názvom X-API-TOKEN",
   "mcp_no_header": "Aplikácie, ktoré umožňujú iba prihlásenie a nemajú miesto na hlavičku, sa nedajú pripojiť.",
   "ai_show_in_menu_help": "Administrátori tam vidia odkaz na túto stránku, kým asistent nie je nastavený.",
-  "gateways_not_offered_here": "Neponúkajú sa"
+  "gateways_not_offered_here": "Neponúkajú sa",
+  "api_webhooks": "API webhooky",
+  "import_export": "Import | Export údajov"
 }

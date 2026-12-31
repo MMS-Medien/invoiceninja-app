@@ -5139,5 +5139,7 @@
   "mcp_other_apps": "Andra appar: lägg till den här adressen och skicka token i en header med namnet X-API-TOKEN",
   "mcp_no_header": "Appar där du bara kan logga in, utan plats för en header, kan inte anslutas.",
   "ai_show_in_menu_help": "Administratörer ser en länk till den här sidan där tills assistenten är konfigurerad.",
-  "gateways_not_offered_here": "Erbjuds inte"
+  "gateways_not_offered_here": "Erbjuds inte",
+  "api_tokens": "API-tokens",
+  "api_webhooks": "API-webhooks"
 }

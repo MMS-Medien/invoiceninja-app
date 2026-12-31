@@ -5071,5 +5071,10 @@
   "mcp_no_header": "Aplikacije koje omogućuju samo prijavu, bez mjesta za zaglavlje, ne mogu se povezati.",
   "ai_show_in_menu_help": "Administratori ondje vide poveznicu na ovu stranicu dok se asistent ne postavi.",
   "gateways_not_offered_here": "Ne nude se",
-  "remove": "Ukloni"
+  "remove": "Ukloni",
+  "api_webhooks": "API webhookovi",
+  "freq_daily": "Dnevno",
+  "keyboard_shortcuts": "Tipkovni prečaci",
+  "payment_settings": "Postavke plaćanja",
+  "workflow_settings": "Postavke tijeka rada"
 }

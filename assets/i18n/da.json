@@ -1730,7 +1730,7 @@
   "details": "Detaljer",
   "details_of_recurring_invoice": "Her er nogle detaljer om Gentagen Faktura",
   "details_update_info": "Vi opdaterer din detaljer med de angivne oplysninger.",
-  "device_settings": "Indstillinger",
+  "device_settings": "Enhedsindstillinger",
   "digital_products": "Digitale produkter",
   "direct_debit": "Direkte debitering",
   "direct_debit_stripe_help": "Stripe Bankoverførsler ved hjælp af Stripes virtuelle bankkonti, tilgængelige i Japan, Storbritannien, USA, Europa og Mexico. Sørg for, at dette er aktiveret i Stripe!",

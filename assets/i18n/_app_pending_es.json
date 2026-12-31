@@ -5159,5 +5159,10 @@
   "mcp_no_header": "Las aplicaciones que solo permiten iniciar sesión, sin lugar para un encabezado, no pueden conectarse.",
   "ai_show_in_menu_help": "Los administradores ven ahí un enlace a esta página hasta que se configure el asistente.",
   "gateways_not_offered_here": "No se ofrecen",
-  "remove": "Quitar"
+  "remove": "Quitar",
+  "account_management": "Gestión de la cuenta",
+  "api_tokens": "Tokens de API",
+  "documents": "Documentos",
+  "expense_categories": "Categorías de gasto",
+  "payment_settings": "Configuración de pagos"
 }

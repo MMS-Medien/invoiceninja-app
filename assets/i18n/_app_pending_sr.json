@@ -5067,5 +5067,7 @@
   "mcp_other_apps": "Druge aplikacije: dodajte ovu adresu i pošaljite token u zaglavlju pod nazivom X-API-TOKEN",
   "mcp_no_header": "Aplikacije koje omogućavaju samo prijavu, bez mesta za zaglavlje, ne mogu da se povežu.",
   "ai_show_in_menu_help": "Administratori tamo vide link ka ovoj stranici dok se asistent ne podesi.",
-  "gateways_not_offered_here": "Ne nude se"
+  "gateways_not_offered_here": "Ne nude se",
+  "api_webhooks": "API webhookovi",
+  "backup_restore": "Rezervna kopija | Vraćanje"
 }

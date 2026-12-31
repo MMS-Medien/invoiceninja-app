@@ -5030,5 +5030,7 @@
   "mcp_other_apps": "Ứng dụng khác: thêm địa chỉ này, và gửi mã thông báo trong header có tên X-API-TOKEN",
   "mcp_no_header": "Những ứng dụng chỉ cho phép đăng nhập, không có chỗ nhập header, sẽ không kết nối được.",
   "ai_show_in_menu_help": "Quản trị viên thấy liên kết tới trang này ở đó cho đến khi trợ lý được thiết lập.",
-  "gateways_not_offered_here": "Không được cung cấp"
+  "gateways_not_offered_here": "Không được cung cấp",
+  "credits": "Tín dụng",
+  "tags": "Thẻ"
 }

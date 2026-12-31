@@ -5141,5 +5141,7 @@
   "mcp_other_apps": "Alte aplicații: adăugați această adresă și trimiteți tokenul într-un antet numit X-API-TOKEN",
   "mcp_no_header": "Aplicațiile care permit doar autentificarea, fără loc pentru un antet, nu se pot conecta.",
   "ai_show_in_menu_help": "Administratorii văd acolo un link către această pagină până când asistentul este configurat.",
-  "gateways_not_offered_here": "Neoferiți"
+  "gateways_not_offered_here": "Neoferiți",
+  "api_webhooks": "Webhook-uri API",
+  "import_export": "Importă | Exportă"
 }
