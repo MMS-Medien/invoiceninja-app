@@ -485,7 +485,9 @@ class ClientRepository extends BaseEntityRepository<Client, ClientApi>
         companyId: companyId,
         entityId: tmpId,
         kind: MutationKind.create,
-        payload: stored.toApiJson(), // server allocates real id
+        payload: withoutMaskedSettings(
+          stored.toApiJson(),
+        ), // server allocates real id
       );
     });
     return SaveResult(entity: stored, outboxRowId: rowId);

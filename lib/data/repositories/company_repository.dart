@@ -10,6 +10,7 @@ import 'package:admin/data/models/api/company_api_model.dart';
 import 'package:admin/data/models/api/company_settings_api_model.dart';
 import 'package:admin/data/models/api/tax_config_api_model.dart';
 import 'package:admin/data/models/domain/company.dart';
+import 'package:admin/data/models/value/parsing.dart';
 import 'package:admin/data/repositories/_repository_helpers.dart';
 import 'package:admin/data/repositories/auth/auth_helpers.dart';
 import 'package:admin/data/repositories/base_entity_repository.dart';
@@ -17,6 +18,7 @@ import 'package:admin/data/repositories/embedded_documents_owner.dart';
 import 'package:admin/data/repositories/reminder_reschedule.dart';
 import 'package:admin/data/services/api_exception.dart';
 import 'package:admin/data/services/companies_api.dart';
+import 'package:admin/data/services/request_scope.dart';
 import 'package:admin/domain/entity_type.dart';
 import 'package:admin/data/services/upload_source.dart';
 import 'package:admin/domain/sync/mutation.dart';
@@ -186,6 +188,23 @@ class CompanyRepository extends BaseEntityRepository<Company, CompanyApi>
         entityId: companyId,
       )
       .first;
+
+  /// The company's own values behind the server's masks, for a field's Show
+  /// button: `settings` keys and the SMTP login by their API names. Returned
+  /// to the caller only, never written to Drift (docs/withheld-values.md).
+  Future<Map<String, String>> revealMaskedValues(String companyId) async {
+    final company = await RequestScope(
+      companyId,
+    ).run(() => api.revealSettings(companyId));
+    final settings = company['settings'];
+    return {
+      if (settings is Map)
+        for (final e in settings.entries)
+          if (e.value is String) '${e.key}': e.value as String,
+      for (final key in const ['smtp_username', 'smtp_password'])
+        if (company[key] is String) key: company[key] as String,
+    };
+  }
 
   /// Persist a settings change. Writes the new settings JSON to Drift
   /// (optimistic) and enqueues a `PUT /companies/{id}` outbox row — and,
@@ -1202,4 +1221,4 @@ Map<String, String> decodeCustomFieldsColumn(String raw) {
 /// today; dropping the keys here means we never rely on that, and never risk
 /// writing the literal mask as someone's password.
 bool _isMaskedSmtpCredential(String key, Object? value) =>
-    (key == 'smtp_username' || key == 'smtp_password') && value == '********';
+    (key == 'smtp_username' || key == 'smtp_password') && isMaskedValue(value);

@@ -84,7 +84,9 @@ class CompanyGatewayActions {
     final canRestore =
         isAdmin && (gateway.archivedAt != 0 || gateway.isDeleted);
     final accountId = gateway.stripeAccountId;
-    final isConnected = accountId.isNotEmpty;
+    // Unknown while the server withholds the config: offered then, and the
+    // server says so if there is nothing connected.
+    final isConnected = accountId.isNotEmpty || gateway.isConfigWithheld;
     final canDisconnect =
         isStripeConnect &&
         isAdmin &&
@@ -105,7 +107,9 @@ class CompanyGatewayActions {
           isDestructive: true,
           // Name the Stripe account, not the gateway label — the account is
           // what is being cut loose, and a company can hold more than one.
-          confirmSubject: accountId,
+          confirmSubject: accountId.isNotEmpty
+              ? accountId
+              : _confirmSubject(gateway),
           icon: Icons.link_off_outlined,
           label: context.tr('disconnect'),
           enabled: true,
@@ -216,8 +220,22 @@ class CompanyGatewayActions {
           // Strip server-owned fields; navigate to the new row's edit screen for
           // review. (React clones server-side via `POST .../clone`; we clone
           // offline through the outbox instead — same outcome, different path.)
+          var config = gateway.config;
+          if (gateway.isConfigWithheld) {
+            final fetched = await _withPasswordRetry(
+              context,
+              services,
+              () => services.companyGateways.fetchConfig(
+                companyId: companyId,
+                id: gateway.id,
+              ),
+            );
+            if (fetched == null) return;
+            config = fetched;
+          }
           final cleaned = gateway.copyWith(
             id: '',
+            config: config,
             label: gateway.label.isEmpty ? '' : '${gateway.label} (copy)',
             createdAt: 0,
             updatedAt: 0,

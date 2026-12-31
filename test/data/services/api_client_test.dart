@@ -235,6 +235,43 @@ void main() {
     });
 
     test(
+      'getOne offers the credential there is, and never asks for one',
+      () async {
+        Future<Map<String, String>> sent(
+          PasswordCache cache, {
+          bool offer = true,
+        }) async {
+          late Map<String, String> headers;
+          final client = ApiClient(
+            credentials: _creds(),
+            passwordCache: cache,
+            onUnauthorized: () async {},
+            httpClient: MockClient((req) async {
+              headers = req.headers;
+              return http.Response('{"data":{}}', 200);
+            }),
+          );
+          await client.getOne('/api/v1/x/1/edit', offerPassword: offer);
+          return headers;
+        }
+
+        const header = 'X-API-PASSWORD-BASE64';
+        expect(
+          (await sent(PasswordCache()..set('pw')))[header],
+          base64Encode(utf8.encode('pw')),
+        );
+        expect((await sent(PasswordCache())).containsKey(header), isFalse);
+        expect(
+          (await sent(
+            PasswordCache()..set('pw'),
+            offer: false,
+          )).containsKey(header),
+          isFalse,
+        );
+      },
+    );
+
+    test(
       'a non-exempt user with nothing cached still throws before sending',
       () async {
         var sent = false;

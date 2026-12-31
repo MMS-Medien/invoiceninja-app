@@ -145,6 +145,18 @@ abstract class CompanyGateway with _$CompanyGateway {
     return json;
   }
 
+  /// Whether the server kept [config] to itself: `'{}'` (or nothing) for a
+  /// gateway it already holds. It says nothing about what is stored, so it is
+  /// never sent back — an update carrying `'{}'` is saved as every field blank
+  /// — and nothing may be concluded from a key missing in [parsedConfig].
+  /// `CompanyGatewayRepository.fetchConfig` asks for the real one
+  /// (docs/withheld-values.md).
+  bool get isConfigWithheld {
+    if (id.isEmpty || id.startsWith('tmp_')) return false;
+    final trimmed = config.trim();
+    return trimmed.isEmpty || trimmed == '{}' || trimmed == '[]';
+  }
+
   /// Decoded credentials blob. Empty when [config] is blank or malformed —
   /// callers should never throw on missing fields. Re-evaluated per call;
   /// if profiling shows this is hot enough to cache, promote behind a
@@ -162,7 +174,9 @@ abstract class CompanyGateway with _$CompanyGateway {
   /// The connected Stripe account (`acct_…`) a Stripe Connect gateway was
   /// authorized against, or `''` when it was never connected / has been
   /// disconnected — the server's `disconnect` blanks this field and keeps the
-  /// row, so it is the only "is this connected" signal there is.
+  /// row, so it is the only "is this connected" signal there is. Also `''`
+  /// while the server withholds the config ([isConfigWithheld]): unknown then,
+  /// not "not connected".
   String get stripeAccountId {
     final raw = parsedConfig['account_id'];
     return raw is String ? raw.trim() : '';

@@ -415,6 +415,18 @@ abstract class GenericEditViewModel<T> extends ChangeNotifier {
     _draft = binding.withDocuments(_draft, docs);
   }
 
+  /// Fills in part of an existing record that the server sends only when asked
+  /// (a gateway's credentials), in the draft AND the record the form opened
+  /// on, so the form stays exactly as dirty as it was. No-op on a new record.
+  @protected
+  void adoptServerPart(T Function(T) fill) {
+    final orig = _original;
+    if (orig == null || _disposed) return;
+    _original = fill(orig);
+    _draft = fill(_draft);
+    notifyListeners();
+  }
+
   /// Whether the form can take more files: [offersDocuments], and a create
   /// that isn't waiting on the user (unconfirmed — the card is locked) and
   /// hasn't already been made (every later Save is refused, so a file added

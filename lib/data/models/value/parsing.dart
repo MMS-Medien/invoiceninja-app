@@ -29,6 +29,31 @@ Decimal numToDecimal(num n) => Decimal.parse(n.toString());
 /// serialized on the way out (`toApiJson`).
 const String kMaskedPassword = '**********';
 
+/// Whether [value] is the server's stand-in for a stored value it does not
+/// send: asterisks alone (ten for a setting, eight for the SMTP login).
+///
+/// In a settings blob an untouched one goes back exactly as it came: the
+/// server rebuilds company settings from their defaults on every save, so a
+/// key left out would be blanked (docs/withheld-values.md).
+bool isMaskedValue(Object? value) =>
+    value is String && value.length >= 8 && value.replaceAll('*', '').isEmpty;
+
+/// [settings] less every masked value — for a record that does not exist
+/// yet, where there is no stored value for the mask to stand for (a clone, or
+/// an override switched on over a masked company value).
+Map<String, dynamic> withoutMaskedValues(Map<String, dynamic> settings) => {
+  for (final e in settings.entries)
+    if (!isMaskedValue(e.value)) e.key: e.value,
+};
+
+/// A create body whose `settings` carry no masked value ([withoutMaskedValues]).
+Map<String, dynamic> withoutMaskedSettings(Map<String, dynamic> body) {
+  final settings = body['settings'];
+  return settings is Map<String, dynamic>
+      ? {...body, 'settings': withoutMaskedValues(settings)}
+      : body;
+}
+
 /// Matches the junk address alone; [isPortalPlaceholderEmail] is the API. The
 /// uppercase lookahead is the whole false-positive story — see the doc there.
 final RegExp _kPortalPlaceholderEmail = RegExp(

@@ -437,6 +437,7 @@ Every surface calls `guardedOnTap(context, item)`, never `item.onTap`; surfaces 
 - **Anything that must fetch once a Sync pass is over listens to `ResyncController.lastCompletion` — the idle falling edge also fires for a cancelled pass.** → `docs/sync.md`
 - **A pushed server event never writes an entity — it only schedules the `/refresh` delta (`RefreshScheduler.requestSoon`), bar a download notice or assistant turn, which refresh nothing; and only `main.dart` opens the socket (`Services.build(realtimeUpdates:)` defaults off).** → `docs/realtime-updates.md`
 - **A payment's receipt is sent by the bulk `email` action; `email_receipt` only rides a create.** → `docs/entering-a-payment.md`
+- **A gateway `config` of `'{}'` and a setting of only asterisks are values the server kept back: the first is left out of an update, the second goes back untouched, and the real one is fetched on demand, never written to Drift.** → `docs/withheld-values.md`
 - **An edit of a record whose create failed saves as a create — `performSave` branches on `savesAsCreate`, never `isCreate`.** → `docs/sync.md`
 - **The local `is_dirty` flag is layered onto the domain model in `<Repository>._decode`, which reads its row and nothing else.** → `docs/sync.md`
 

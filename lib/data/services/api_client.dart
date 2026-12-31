@@ -245,8 +245,21 @@ class ApiClient {
   }
 
   /// GET a single resource.
-  Future<dynamic> getOne(String path) async {
-    final body = await _send(method: 'GET', path: path);
+  ///
+  /// [offerPassword] sends the password (or sign-in token) the user confirmed
+  /// in the last few minutes along, when there is one. Unlike
+  /// `requiresPassword` it never asks by itself: whether the route needs one
+  /// is the server's answer (a 412, [PasswordRequiredException]).
+  Future<dynamic> getOne(String path, {bool offerPassword = false}) async {
+    final password = offerPassword ? _passwordCache.read() : null;
+    final body = await _send(
+      method: 'GET',
+      path: path,
+      password: password,
+      oauthToken: offerPassword && password == null
+          ? _passwordCache.readOAuthToken()
+          : null,
+    );
     return _decodeBody(body);
   }
 

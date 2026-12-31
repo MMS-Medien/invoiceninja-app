@@ -4,11 +4,13 @@ import 'package:provider/provider.dart';
 
 import 'package:admin/app/design_tokens.dart';
 import 'package:admin/app/services.dart';
+import 'package:admin/data/models/value/parsing.dart';
 import 'package:admin/data/models/domain/company.dart';
 import 'package:admin/l10n/localization.dart';
 import 'package:admin/ui/core/widgets/field_label.dart';
 import 'package:admin/ui/core/widgets/notify.dart';
 import 'package:admin/ui/features/settings/view_models/settings_draft_view_model.dart';
+import 'package:admin/ui/features/settings/widgets/masked_value.dart';
 import 'package:admin/ui/features/settings/widgets/form_section.dart';
 
 /// SMTP transport card on Settings → Email Settings. Renders when the
@@ -144,6 +146,8 @@ class _SmtpMailDriverCardState extends State<SmtpMailDriverCard> {
     return _SmtpTextField(
       label: context.tr('username'),
       initial: company.smtpUsername,
+      companyId: company.id,
+      revealKey: 'smtp_username',
       autocorrect: false,
       onChanged: (v) => host.updateCompany((c) => c.copyWith(smtpUsername: v)),
     );
@@ -157,6 +161,8 @@ class _SmtpMailDriverCardState extends State<SmtpMailDriverCard> {
     return _SmtpTextField(
       label: context.tr('password'),
       initial: company.smtpPassword,
+      companyId: company.id,
+      revealKey: 'smtp_password',
       obscureToggle: true,
       keyboardType: TextInputType.visiblePassword,
       autocorrect: false,
@@ -234,6 +240,8 @@ class _SmtpTextField extends StatefulWidget {
     this.inputFormatters,
     this.obscureToggle = false,
     this.autocorrect = true,
+    this.companyId = '',
+    this.revealKey = '',
   });
 
   final String label;
@@ -248,6 +256,11 @@ class _SmtpTextField extends StatefulWidget {
   /// prose, and iOS will happily "correct" a mail server name.
   final bool autocorrect;
 
+  /// Set on the login rows, which arrive masked: whose value to show, and
+  /// which.
+  final String companyId;
+  final String revealKey;
+
   @override
   State<_SmtpTextField> createState() => _SmtpTextFieldState();
 }
@@ -255,6 +268,11 @@ class _SmtpTextField extends StatefulWidget {
 class _SmtpTextFieldState extends State<_SmtpTextField> {
   late final TextEditingController _controller;
   late bool _obscured;
+
+  /// The controller shows the stored value behind the mask, which the draft
+  /// still holds: looking edits nothing.
+  bool _revealed = false;
+  bool _revealing = false;
 
   @override
   void initState() {
@@ -266,12 +284,56 @@ class _SmtpTextFieldState extends State<_SmtpTextField> {
   @override
   void didUpdateWidget(covariant _SmtpTextField old) {
     super.didUpdateWidget(old);
+    if (widget.companyId != old.companyId) {
+      _obscured = widget.obscureToggle;
+      _showMask();
+    }
+    if (!isMaskedValue(widget.initial)) _revealed = false;
     if (widget.initial != _controller.text && widget.initial != old.initial) {
       _controller.value = TextEditingValue(
         text: widget.initial,
         selection: TextSelection.collapsed(offset: widget.initial.length),
       );
     }
+  }
+
+  void _showMask() {
+    _revealed = false;
+    _controller.text = widget.initial;
+  }
+
+  Future<void> _toggle({required bool masked}) async {
+    if (!masked) {
+      setState(() => _obscured = !_obscured);
+      return;
+    }
+    if (_revealed) {
+      setState(() {
+        _obscured = widget.obscureToggle;
+        _showMask();
+      });
+      return;
+    }
+    if (_revealing) return;
+    _revealing = true;
+    final companyId = widget.companyId;
+    final value = await revealMaskedValue(
+      context,
+      companyId: companyId,
+      apiKey: widget.revealKey,
+    );
+    _revealing = false;
+    if (!mounted ||
+        value == null ||
+        companyId != widget.companyId ||
+        !isMaskedValue(widget.initial)) {
+      return;
+    }
+    setState(() {
+      _revealed = true;
+      _obscured = false;
+      _controller.text = value;
+    });
   }
 
   @override
@@ -282,6 +344,11 @@ class _SmtpTextFieldState extends State<_SmtpTextField> {
 
   @override
   Widget build(BuildContext context) {
+    final masked = isMaskedValue(widget.initial);
+    final showsToggle = masked
+        ? canRevealMaskedValues(context)
+        : widget.obscureToggle;
+    final hidden = masked ? !_revealed : _obscured;
     return LabeledField(
       label: widget.label,
       child: TextField(
@@ -292,18 +359,21 @@ class _SmtpTextFieldState extends State<_SmtpTextField> {
         // `overridable_text_field.dart`.
         autocorrect: widget.autocorrect && !widget.obscureToggle,
         enableSuggestions: widget.autocorrect && !widget.obscureToggle,
-        inputFormatters: widget.inputFormatters,
+        inputFormatters: masked && !_revealed
+            ? const [MaskedValueFormatter()]
+            : widget.inputFormatters,
         decoration: InputDecoration(
           labelText: widget.label,
           helperText: widget.helper,
-          suffixIcon: widget.obscureToggle
+          suffixIcon: showsToggle
               ? IconButton(
                   icon: Icon(
-                    _obscured
+                    hidden
                         ? Icons.visibility_outlined
                         : Icons.visibility_off_outlined,
                   ),
-                  onPressed: () => setState(() => _obscured = !_obscured),
+                  tooltip: context.tr(hidden ? 'show' : 'hide'),
+                  onPressed: () => _toggle(masked: masked),
                 )
               : null,
         ),

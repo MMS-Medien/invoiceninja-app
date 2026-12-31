@@ -223,7 +223,7 @@ class GroupSettingRepository
         companyId: companyId,
         entityId: tmpId,
         kind: MutationKind.create,
-        payload: stored.toApiJson(),
+        payload: withoutMaskedSettings(stored.toApiJson()),
       );
     });
     return SaveResult(entity: stored, outboxRowId: rowId);

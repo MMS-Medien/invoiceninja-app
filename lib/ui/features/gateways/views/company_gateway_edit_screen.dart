@@ -19,6 +19,7 @@ import 'package:admin/ui/core/widgets/primary_dialog_action.dart';
 import 'package:admin/ui/features/gateways/view_models/company_gateway_edit_view_model.dart';
 import 'package:admin/ui/features/gateways/widgets/company_gateway_actions.dart';
 import 'package:admin/ui/features/gateways/widgets/edit/gateway_config_form.dart';
+import 'package:admin/ui/features/gateways/widgets/edit/gateway_config_loader.dart';
 import 'package:admin/ui/features/gateways/widgets/edit/gateway_limits_fees_tab.dart';
 import 'package:admin/ui/features/gateways/widgets/edit/gateway_required_fields_tab.dart';
 import 'package:admin/ui/features/gateways/widgets/edit/gateway_settings_tab.dart';
@@ -357,6 +358,7 @@ class _TabbedBody extends StatelessWidget {
     if (vm.draft.usesWebSetup(isHosted: _isHosted(context))) {
       return OAuthStubCard(gateway: gateway);
     }
+    if (vm.configWithheld) return GatewayConfigLoader(vm: vm);
     return GatewayConfigForm(vm: vm, gateway: gateway);
   }
 

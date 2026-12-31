@@ -203,11 +203,23 @@ class CompanyGatewayRepository
         companyId: companyId,
         entityId: gateway.id,
         kind: MutationKind.update,
-        payload: gateway.toApiJson(preserveTempId: true),
+        // A config the server withheld is left out, which keeps the stored
+        // one on every server version; `'{}'` would blank it.
+        payload: gateway.isConfigWithheld
+            ? (gateway.toApiJson(preserveTempId: true)..remove('config'))
+            : gateway.toApiJson(preserveTempId: true),
       );
     });
     return SaveResult(entity: gateway, outboxRowId: rowId);
   }
+
+  /// The gateway's `config` as the server stores it, for the Credentials tab
+  /// and a clone. Handed to the caller only, never written to Drift. Throws
+  /// `PasswordRequiredException` when the server wants the password first.
+  Future<String> fetchConfig({required String companyId, required String id}) =>
+      RequestScope(
+        companyId,
+      ).run(() async => (await api.getForEdit(id)).data.config);
 
   /// Phase 2: ping the gateway with its currently-saved credentials. Used
   /// by the "Test credentials" button on the Credentials tab.
@@ -239,7 +251,7 @@ class CompanyGatewayRepository
     try {
       final fresh = await RequestScope(
         companyId,
-      ).run(() async => (await api.get(id)).data);
+      ).run(() async => (await api.getForEdit(id)).data);
       // One server record: through the echo guard, like any other.
       await applyUpdateResponse(companyId: companyId, serverResponse: fresh);
     } catch (e) {

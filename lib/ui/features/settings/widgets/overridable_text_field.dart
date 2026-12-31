@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import 'package:admin/data/models/value/parsing.dart';
 import 'package:admin/domain/email_template_variables.dart';
 import 'package:admin/l10n/localization.dart';
 import 'package:admin/ui/core/utils/field_text_direction.dart';
@@ -10,6 +11,7 @@ import 'package:admin/ui/core/widgets/field_action_button.dart';
 import 'package:admin/ui/core/widgets/template_variables/template_variable_field_shell.dart';
 import 'package:admin/ui/core/widgets/template_variables/template_variable_text_controller.dart';
 import 'package:admin/ui/features/settings/view_models/settings_draft_view_model.dart';
+import 'package:admin/ui/features/settings/widgets/masked_value.dart';
 import 'package:admin/ui/features/settings/widgets/overridable_field.dart';
 import 'package:admin/ui/features/settings/widgets/settings_field_bindings.dart';
 
@@ -121,6 +123,12 @@ class _OverridableTextFieldState extends State<OverridableTextField> {
   late final SettingsWrite _write;
   late bool _obscured;
 
+  /// The stored value behind the server's mask, once the user asked to see it,
+  /// and whose it is: this state can outlive a company switch. Shown only, so
+  /// the form is not edited by looking (docs/withheld-values.md).
+  ({String companyId, String value})? _revealed;
+  bool _revealing = false;
+
   /// Template fields only: the shell swaps the field in and out, so it needs
   /// a node it can focus when edit mode begins.
   FocusNode? _focusNode;
@@ -169,6 +177,33 @@ class _OverridableTextFieldState extends State<OverridableTextField> {
     return (value ?? '').isEmpty ? null : value;
   }
 
+  Future<void> _toggleObscured(
+    SettingsDraftHost host, {
+    required bool masked,
+  }) async {
+    final companyId = host.companyContext?.id ?? '';
+    if (!masked || companyId.isEmpty || _revealed != null) {
+      setState(() {
+        _obscured = !_obscured || _revealed != null;
+        _revealed = null;
+      });
+      return;
+    }
+    if (_revealing) return;
+    _revealing = true;
+    final value = await revealMaskedValue(
+      context,
+      companyId: companyId,
+      apiKey: widget.apiKey,
+    );
+    _revealing = false;
+    if (!mounted || value == null) return;
+    setState(() {
+      _revealed = (companyId: companyId, value: value);
+      _obscured = false;
+    });
+  }
+
   void _commit(SettingsDraftHost host, String text) {
     // Text equal to the default template is the default: keep the value empty,
     // so the server goes on sending its own per-language default.
@@ -195,6 +230,19 @@ class _OverridableTextFieldState extends State<OverridableTextField> {
     // the host was updated by something else (override toggle), this pulls
     // the new value in and parks the cursor at the end.
     final hostValue = _read(host.settings) ?? '';
+    final masked = isMaskedValue(hostValue);
+    final revealed = _revealed;
+    if (revealed != null &&
+        (!masked || revealed.companyId != host.companyContext?.id)) {
+      _revealed = null;
+    }
+    // A masked value can be shown for the company itself only: the server has
+    // no such route for a group or a client.
+    final canReveal =
+        masked && !host.isCascadeScope && canRevealMaskedValues(context);
+    final showsToggle = masked ? canReveal : widget.obscureToggle;
+    final hidden = _obscured && (widget.obscureToggle || masked);
+    final shownValue = _revealed?.value ?? hostValue;
     final companyDefault = _companyDefault(host);
     // A template field editing its default works on a seeded copy while the
     // stored value stays empty — that is in sync, not a stale controller.
@@ -202,10 +250,10 @@ class _OverridableTextFieldState extends State<OverridableTextField> {
         hostValue.isEmpty &&
         companyDefault != null &&
         _controller.text == companyDefault;
-    if (_controller.text != hostValue && !editingDefault) {
+    if (_controller.text != shownValue && !editingDefault) {
       _controller.value = TextEditingValue(
-        text: hostValue,
-        selection: TextSelection.collapsed(offset: hostValue.length),
+        text: shownValue,
+        selection: TextSelection.collapsed(offset: shownValue.length),
       );
     }
 
@@ -233,15 +281,17 @@ class _OverridableTextFieldState extends State<OverridableTextField> {
       // validation message can run past one line.
       helperMaxLines: 3,
       errorMaxLines: 3,
-      suffixIcon: widget.obscureToggle
+      suffixIcon: showsToggle
           ? IconButton(
               icon: Icon(
-                _obscured
+                hidden || (masked && _revealed == null)
                     ? Icons.visibility_outlined
                     : Icons.visibility_off_outlined,
               ),
-              onPressed: () => setState(() => _obscured = !_obscured),
-              tooltip: context.tr(_obscured ? 'show' : 'hide'),
+              onPressed: () => _toggleObscured(host, masked: masked),
+              tooltip: context.tr(
+                hidden || (masked && _revealed == null) ? 'show' : 'hide',
+              ),
             )
           : canResetToDefault
           ? IconButton(
@@ -267,8 +317,11 @@ class _OverridableTextFieldState extends State<OverridableTextField> {
       textAlign: ltrValueAlign(context, ltr: ltrValue),
       onTapOutside: onTapOutside,
       enabled: widget.enabled,
-      maxLines: _obscured ? 1 : widget.maxLines,
-      obscureText: _obscured,
+      maxLines: hidden ? 1 : widget.maxLines,
+      obscureText: hidden,
+      inputFormatters: masked && _revealed == null
+          ? const [MaskedValueFormatter()]
+          : null,
       keyboardType: widget.keyboardType,
       textCapitalization: widget.textCapitalization,
       autofillHints: widget.autofillHints,
@@ -343,7 +396,9 @@ class _OverridableTextFieldState extends State<OverridableTextField> {
     return OverridableField.bind(
       apiKey: widget.apiKey,
       label: widget.label,
-      cascadedValueOnEnable: () => _read(host.settings) ?? '',
+      // The company's mask stands for the company's value, not for one of this
+      // group or client: an override starts empty over it.
+      cascadedValueOnEnable: () => masked ? '' : hostValue,
       child: withActions,
     );
   }

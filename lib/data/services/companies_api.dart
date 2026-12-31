@@ -28,6 +28,20 @@ class CompaniesApi extends BaseEntityApi<CompanyItemApi, CompanyItemApi> {
   CompanyItemApi parseItem(Object json) =>
       CompanyItemApi.fromJson(json as Map<String, dynamic>);
 
+  /// `POST /companies/{id}/reveal_settings` — the company with the values every
+  /// other answer masks ([isMaskedValue]). Behind the password. The decoded
+  /// record as it came: it is shown, never stored (docs/withheld-values.md).
+  /// An older server has no such route (`NotFoundException`).
+  Future<Map<String, dynamic>> revealSettings(String companyId) async {
+    final raw = await client.postJson(
+      '$basePath/$companyId/reveal_settings',
+      body: const {},
+      requiresPassword: true,
+    );
+    final data = raw is Map<String, dynamic> ? raw['data'] ?? raw : null;
+    return data is Map<String, dynamic> ? data : const {};
+  }
+
   /// Upload a new company logo. Server replaces the existing one; the response
   /// is a refreshed company envelope whose `settings.company_logo` carries
   /// the new URL.

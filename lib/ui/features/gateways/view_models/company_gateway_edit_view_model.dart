@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:admin/data/models/domain/company_gateway.dart';
 import 'package:admin/data/repositories/_repository_helpers.dart';
 import 'package:admin/data/repositories/company_gateway_repository.dart';
+import 'package:admin/data/services/api_exception.dart';
 import 'package:admin/domain/gateway_constants.dart';
 import 'package:admin/ui/core/edit/generic_edit_view_model.dart';
 
@@ -50,12 +51,63 @@ class CompanyGatewayEditViewModel extends GenericEditViewModel<CompanyGateway> {
     updateDraft(edit(draft));
   }
 
+  bool _configFetched = false;
+  bool _configLoading = false;
+  bool _configLocked = false;
+  bool _configPasswordRefused = false;
+  Object? _configError;
+
+  /// True while the server has kept this gateway's credentials back and they
+  /// have not been fetched: the Credentials tab then has nothing to show yet.
+  bool get configWithheld => !_configFetched && draft.isConfigWithheld;
+
+  bool get configLoading => _configLoading;
+
+  /// The server wants the password confirmed before it sends them.
+  bool get configLocked => _configLocked;
+
+  /// The password it was sent was wrong.
+  bool get configPasswordRefused => _configPasswordRefused;
+
+  /// Why the last fetch failed, when it was not the password.
+  Object? get configError => _configError;
+
+  /// Fetches the credentials the server withheld into the form, which stays
+  /// as dirty as it was. Never throws: see [configLocked], [configError].
+  Future<void> loadConfig() async {
+    if (_configLoading || !configWithheld) return;
+    _configLoading = true;
+    _configLocked = false;
+    _configError = null;
+    notifyListeners();
+    try {
+      final config = await repo.fetchConfig(companyId: companyId, id: draft.id);
+      if (isDisposed) return;
+      _configFetched = true;
+      // Only where it is missing: a draft restored meanwhile may hold its own.
+      adoptServerPart(
+        (g) => g.isConfigWithheld ? g.copyWith(config: config) : g,
+      );
+    } on PasswordRequiredException catch (e) {
+      _configLocked = true;
+      _configPasswordRefused = e.wrongPassword;
+    } catch (e) {
+      _configError = e;
+    } finally {
+      _configLoading = false;
+      notifyListeners();
+    }
+  }
+
   /// Update a single key in the credentials JSON blob without callers having
   /// to decode/encode it themselves.
   void updateConfigField(String name, Object? value) {
     final next = Map<String, dynamic>.from(draft.parsedConfig);
     if (value == null || (value is String && value.isEmpty)) {
       next.remove(name);
+      // The last field cleared on a saved gateway is sent as blank: an empty
+      // config means "not sent to us" and would change nothing.
+      if (next.isEmpty && !isCreate) next[name] = '';
     } else {
       next[name] = value;
     }

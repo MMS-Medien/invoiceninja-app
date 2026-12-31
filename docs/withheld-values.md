@@ -1,0 +1,48 @@
+# Values the server sends only when asked
+
+Companion to CLAUDE.md § Sync — non-obvious rules. How the app reads, saves and shows a payment gateway's
+credentials and the company's service keys when a list or a refresh does not carry them.
+
+## A gateway config of {} was withheld, and is left out of an update
+
+A newer server answers `config: '{}'` for every gateway in a list, a bundle or an include. The real
+one comes from `GET /company_gateways/{id}/edit`.
+
+- `CompanyGateway.isConfigWithheld` is true for a saved gateway whose config is blank or `{}`.
+- `CompanyGatewayRepository.save` then drops the `config` key. `UpdateCompanyGatewayRequest` lays the
+  config it is sent over the provider's blank default fields and stores the result, so sending `'{}'`
+  saves every field blank. A body with no `config` leaves the stored one alone. Both were measured on
+  5.14.1 (2026-12-31), so leaving it out is right on every server version.
+- Clearing the last field of a config the user did load sends that field as `''`, not an empty config.
+- A missing key proves nothing while the config is withheld: a Stripe Connect gateway may or may not
+  be connected, so Disconnect is offered and the server answers.
+- A clone fetches the config first: its create needs it.
+- The answer to a create or an update carries the whole config, so that row holds it until the next
+  refresh brings `{}` back. A fetched one (`fetchConfig`) is never written to Drift.
+
+`GatewayConfigLoader` is the Credentials tab until the config is there. It asks on opening, with the
+password confirmed in the last few minutes if there is one. If the server wants a password (412) the
+tab says so beside **Show**, rather than opening a prompt nobody asked for.
+`GenericEditViewModel.adoptServerPart` puts the answer into the draft and the record it opened on, so
+the form stays as clean or dirty as it was.
+
+## A setting of only asterisks goes back exactly as it came
+
+`isMaskedValue` (`lib/data/models/value/parsing.dart`): eight or more asterisks and nothing else.
+
+- The server rebuilds `company.settings` from `CompanySettings::defaults()` on every save
+  (`CompanySettingsSaver::saveSettings`), so a key left out is blanked. The untouched mask is sent
+  back, and the server puts the stored value in its place.
+- The SMTP login is the exception: those are columns, an absent key is left alone, and the app drops
+  the mask (`_isMaskedSmtpCredential`).
+- A new record has no stored value for a mask to stand for: a create drops masked settings
+  (`withoutMaskedSettings`), and an override switched on over a masked company value starts empty.
+- Typing in a masked field replaces the whole mask (`MaskedValueFormatter`).
+
+## Showing a value edits nothing and stores nothing
+
+A masked field's Show button posts to `/companies/{id}/reveal_settings`, behind the password, and
+keeps the answer in the field's own state. The draft still holds the mask, so the form is not dirty
+and a save sends the mask. The button is there for admins and owners on the company's own settings
+only: the route answers for the company, not for a group or a client. An older server has no route
+(404) and the field stays as it is.

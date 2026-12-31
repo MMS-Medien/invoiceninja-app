@@ -231,7 +231,7 @@ class FakeApi implements ApiClient {
   Completer<void>? getGate;
 
   @override
-  Future<dynamic> getOne(String path) async {
+  Future<dynamic> getOne(String path, {bool offerPassword = false}) async {
     gets.add(path);
     final answer = iapConfig;
     await getGate?.future;

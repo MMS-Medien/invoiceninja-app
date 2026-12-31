@@ -24,6 +24,15 @@ class CompanyGatewaysApi
   CompanyGatewayItemApi parseItem(Object json) =>
       CompanyGatewayItemApi.fromJson(json as Map<String, dynamic>);
 
+  /// `GET /api/v1/company_gateways/{id}/edit` — the gateway with its `config`,
+  /// which a newer server leaves out (`'{}'`) everywhere else
+  /// (docs/withheld-values.md). Throws `PasswordRequiredException` when the
+  /// server wants the password confirmed first.
+  Future<CompanyGatewayItemApi> getForEdit(String id) async {
+    final raw = await client.getOne('$basePath/$id/edit', offerPassword: true);
+    return parseItem(raw as Object);
+  }
+
   /// `POST /api/v1/company_gateways/{id}/test` — pings the gateway's
   /// credentials. Server returns `{message: 'true'}` on success or
   /// `{message: '<error>'}` on failure; we surface that as a bool to the

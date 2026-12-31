@@ -21,6 +21,13 @@ final _bodyRedactPattern = RegExp(
   caseSensitive: false,
 );
 
+/// The company's own service keys, by their setting names, and a gateway's
+/// `config` (JSON inside a JSON string, so its quotes are escaped).
+final _serviceKeyPattern = RegExp(
+  r'("(?:[a-z0-9]+_(?:secret|secret_key|access_key|webhook_signing_key)|smtp_username|smtp_password|config)")\s*:\s*"(?:[^"\\]|\\.)*"',
+  caseSensitive: false,
+);
+
 /// Stripe secrets wherever they appear — quoted, bare or percent-encoded
 /// (`%3Dpi_…`, so no word boundary): a PaymentIntent's client secret, and a
 /// Terminal connection token (docs/in-person-payments.md). Both shapes are
@@ -98,6 +105,7 @@ void initLogging() {
 String redact(String input) {
   return input
       .replaceAllMapped(_bodyRedactPattern, (m) => '${m[1]}:"<redacted>"')
+      .replaceAllMapped(_serviceKeyPattern, (m) => '${m[1]}:"<redacted>"')
       .replaceAll(_stripeSecretPattern, '<redacted>')
       .replaceAllMapped(_portalPathPattern, (m) => '${m[1]}<redacted>')
       .replaceAllMapped(_portalQueryPattern, (m) => '${m[1]}<redacted>')
