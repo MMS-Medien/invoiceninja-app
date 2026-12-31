@@ -1594,7 +1594,7 @@ class ExpenseEditViewModel extends GenericEditViewModel<Expense> {
       );
     }
     if (company.markExpensesPaid && !draft.isPaid) {
-      final typeId = _usablePaymentTypeId(
+      final typeId = usablePaymentTypeId(
         company.settings.defaultExpensePaymentTypeId,
       );
       final applied = seedCreateDefault((d) => _markedPaid(d, typeId));
@@ -1673,7 +1673,7 @@ class ExpenseEditViewModel extends GenericEditViewModel<Expense> {
   /// payment date, changing the expense date moves it too ([setDate]).
   void markPaid({String? defaultPaymentTypeId}) {
     if (draft.paymentDate == null) _paymentDateFollowsDate = true;
-    updateDraft(_markedPaid(draft, _usablePaymentTypeId(defaultPaymentTypeId)));
+    updateDraft(_markedPaid(draft, usablePaymentTypeId(defaultPaymentTypeId)));
   }
 
   /// Untick "Mark paid": clears the whole payment-metadata triple.
@@ -1698,7 +1698,7 @@ class ExpenseEditViewModel extends GenericEditViewModel<Expense> {
 
   /// The server's "no default" is `'0'` (`CompanySettings::
   /// $default_expense_payment_type_id`), not an empty string.
-  static String _usablePaymentTypeId(String? id) =>
+  static String usablePaymentTypeId(String? id) =>
       (id == null || id.isEmpty || id == '0') ? '' : id;
 
   static bool _hasTaxEntered(Expense d) => [

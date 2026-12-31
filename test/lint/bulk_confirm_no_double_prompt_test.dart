@@ -119,6 +119,14 @@ void main() {
       'send_now',
     };
 
+    // A verb by one of those names that does not fire at once: its own dialog
+    // stops for input first, so a confirm would be a second modal. Each entry
+    // names the list screen that must hand it that dialog.
+    const askedByItsDialog = {
+      'expense_list_view_model.dart: mark_paid':
+          'lib/ui/features/expenses/views/expense_list_screen.dart',
+    };
+
     Iterable<File> filesEndingIn(String dir, String suffix) => Directory(dir)
         .listSync(recursive: true)
         .whereType<File>()
@@ -141,8 +149,10 @@ void main() {
         '_list_view_model.dart',
       )) {
         for (final a in bulkActionsIn(f.readAsStringSync())) {
+          final entry = '${f.uri.pathSegments.last}: ${a.id}';
+          if (askedByItsDialog.containsKey(entry)) continue;
           if (mustConfirm.contains(a.id) && !_setsConfirmTrue(a.block)) {
-            missing.add('${f.uri.pathSegments.last}: ${a.id}');
+            missing.add(entry);
           }
         }
       }
@@ -153,6 +163,25 @@ void main() {
             'these fire immediately over a whole selection and are '
             'outward-facing or hard to reverse — tag them `confirm: true`',
       );
+    });
+
+    test('a verb left to its own dialog really has one, and no confirm', () {
+      for (final MapEntry(key: entry, value: screen)
+          in askedByItsDialog.entries) {
+        final [file, id] = entry.split(': ');
+        final action = filesEndingIn('lib/ui/features', file)
+            .expand((f) => bulkActionsIn(f.readAsStringSync()))
+            .singleWhere((a) => a.id == id);
+        // `applyArg` throws without what the dialog returned.
+        expect(action.block, contains('applyArg:'), reason: entry);
+        expect(_setsConfirmTrue(action.block), isFalse, reason: entry);
+        final src = File(screen).readAsStringSync();
+        final wired = [
+          for (final m in RegExp(r'EntityListBulkAction\(').allMatches(src))
+            ?_argumentList(src, m.end - 1),
+        ].singleWhere((block) => block.contains("actionId: '$id'"));
+        expect(wired, contains('prepare:'), reason: entry);
+      }
     });
 
     test('no confirm-tagged verb is also an onSelection action', () {

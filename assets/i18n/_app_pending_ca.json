@@ -5116,5 +5116,7 @@
   "user_details": "Dades de l'usuari",
   "user_management": "Gestió d'usuaris",
   "workflow_settings": "Configuració del flux de treball",
-  "postmark_webhook_key_help": "A Postmark, afegiu aquesta clau com a capçalera personalitzada amb el nom X-API-SECURITY."
+  "postmark_webhook_key_help": "A Postmark, afegiu aquesta clau com a capçalera personalitzada amb el nom X-API-SECURITY.",
+  "expenses_paid_left_out": "Ja pagades, no incloses: :count",
+  "expenses_already_paid": "Ja està pagat, així que no s'ha canviat res."
 }

@@ -5120,5 +5120,7 @@
   "templates_and_reminders": "Šablonai ir priminimai",
   "user_details": "Naudotojo duomenys",
   "user_management": "Naudotojų valdymas",
-  "postmark_webhook_key_help": "„Postmark“ sistemoje pridėkite šį raktą kaip pasirinktinę antraštę pavadinimu X-API-SECURITY."
+  "postmark_webhook_key_help": "„Postmark“ sistemoje pridėkite šį raktą kaip pasirinktinę antraštę pavadinimu X-API-SECURITY.",
+  "expenses_paid_left_out": "Jau apmokėta, praleista: :count",
+  "expenses_already_paid": "Jau apmokėta, todėl nieko nepakeista."
 }

@@ -1200,6 +1200,59 @@ class ExpenseRepository extends BaseEntityRepository<Expense, ExpenseApi>
     });
   }
 
+  /// Mark one expense paid: the list's Mark Paid bulk action, fired once per
+  /// selected expense. The server's `bulk_update` takes none of the payment
+  /// fields, so each goes as an ordinary [save] of the record **as the device
+  /// holds it now**, read in the same transaction: an edit still waiting to
+  /// be sent stays in it, and nothing but the three payment fields changes.
+  ///
+  /// False, with nothing written, for an expense that is gone, deleted or
+  /// already carries payment details (`hasPaymentDetails`, what the Paid
+  /// badge reads): a payment on record is never written over, one that landed
+  /// while the dialog was open included.
+  Future<bool> markPaid({
+    required String companyId,
+    required String id,
+    required Date paymentDate,
+    String paymentTypeId = '',
+    String transactionReference = '',
+  }) => db.transaction(() async {
+    final resolvedId = await resolveId(id);
+    final row = (await db.expenseDao.getByIds(
+      companyId: companyId,
+      ids: [resolvedId],
+    )).firstOrNull;
+    if (row == null) return false;
+    final stored = _fromRow(row);
+    if (stored.isDeleted || stored.hasPaymentDetails) return false;
+    final paid = stored.copyWith(
+      paymentDate: paymentDate,
+      paymentTypeId: paymentTypeId,
+      transactionReference: transactionReference,
+    );
+    // An expense whose own create failed: an update would wait for ever
+    // behind it, so the create is sent again, as an edit form's save does
+    // (docs/sync.md § An edit of a record whose create failed saves as a
+    // create).
+    if (resolvedId.startsWith('tmp_')) {
+      final newest = await db.outboxDao.findNewestCreateForEntity(
+        companyId: companyId,
+        entityType: entityTypeName,
+        entityId: resolvedId,
+      );
+      if (newest?.state == 'dead') {
+        await create(
+          companyId: companyId,
+          draft: paid,
+          existingTempId: resolvedId,
+        );
+        return true;
+      }
+    }
+    await save(companyId: companyId, expense: paid, original: stored);
+    return true;
+  });
+
   /// Queue a document upload. Mirrors `ProjectRepository.uploadDocument` —
   /// the dispatcher's `MutationKind.documentUpload` handler streams the
   /// local file via multipart upload.

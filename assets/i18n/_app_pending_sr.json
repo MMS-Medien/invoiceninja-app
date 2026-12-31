@@ -5070,5 +5070,7 @@
   "gateways_not_offered_here": "Ne nude se",
   "api_webhooks": "API webhookovi",
   "backup_restore": "Rezervna kopija | Vraćanje",
-  "postmark_webhook_key_help": "U Postmarku dodajte ovaj ključ kao prilagođeno zaglavlje pod nazivom X-API-SECURITY."
+  "postmark_webhook_key_help": "U Postmarku dodajte ovaj ključ kao prilagođeno zaglavlje pod nazivom X-API-SECURITY.",
+  "expenses_paid_left_out": "Već plaćeno, izostavljeno: :count",
+  "expenses_already_paid": "Već je plaćeno, pa ništa nije promenjeno."
 }

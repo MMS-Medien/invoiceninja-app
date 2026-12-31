@@ -5144,5 +5144,7 @@
   "gateways_not_offered_here": "Neoferiți",
   "api_webhooks": "Webhook-uri API",
   "import_export": "Importă | Exportă",
-  "postmark_webhook_key_help": "În Postmark, adăugați această cheie ca antet personalizat cu numele X-API-SECURITY."
+  "postmark_webhook_key_help": "În Postmark, adăugați această cheie ca antet personalizat cu numele X-API-SECURITY.",
+  "expenses_paid_left_out": "Deja plătite, lăsate deoparte: :count",
+  "expenses_already_paid": "Este deja plătit, așa că nu s-a schimbat nimic."
 }

@@ -5071,5 +5071,7 @@
   "ai_show_in_menu_help": "Οι διαχειριστές βλέπουν εκεί έναν σύνδεσμο προς αυτή τη σελίδα μέχρι να ρυθμιστεί ο βοηθός.",
   "gateways_not_offered_here": "Δεν προσφέρονται",
   "projects": "Έργα",
-  "postmark_webhook_key_help": "Στο Postmark, προσθέστε αυτό το κλειδί ως προσαρμοσμένη κεφαλίδα με όνομα X-API-SECURITY."
+  "postmark_webhook_key_help": "Στο Postmark, προσθέστε αυτό το κλειδί ως προσαρμοσμένη κεφαλίδα με όνομα X-API-SECURITY.",
+  "expenses_paid_left_out": "Ήδη πληρωμένες, παραλείφθηκαν: :count",
+  "expenses_already_paid": "Έχει ήδη πληρωθεί, οπότε δεν άλλαξε τίποτα."
 }

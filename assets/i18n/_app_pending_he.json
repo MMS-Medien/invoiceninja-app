@@ -5078,5 +5078,7 @@
   "generated_numbers": "מספור אוטומטי",
   "payment_settings": "הגדרות תשלום",
   "workflow_settings": "הגדרות תהליך עבודה",
-  "postmark_webhook_key_help": "ב-Postmark, הוסיפו את המפתח הזה ככותרת מותאמת אישית בשם X-API-SECURITY."
+  "postmark_webhook_key_help": "ב-Postmark, הוסיפו את המפתח הזה ככותרת מותאמת אישית בשם X-API-SECURITY.",
+  "expenses_paid_left_out": "כבר שולמו, לא נכללו: :count",
+  "expenses_already_paid": "כבר שולם, לכן לא השתנה דבר."
 }

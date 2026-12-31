@@ -5183,5 +5183,7 @@
   "transaction_rules": "Правила за трансакции",
   "transactions": "Трансакции",
   "vendors": "Продавачи",
-  "postmark_webhook_key_help": "Во Postmark додајте го овој клуч како прилагодено заглавие со име X-API-SECURITY."
+  "postmark_webhook_key_help": "Во Postmark додајте го овој клуч како прилагодено заглавие со име X-API-SECURITY.",
+  "expenses_paid_left_out": "Веќе платени, изоставени: :count",
+  "expenses_already_paid": "Веќе е платено, па ништо не е променето."
 }

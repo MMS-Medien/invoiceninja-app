@@ -5183,5 +5183,7 @@
   "transactions": "Transaksjoner",
   "vendors": "Leverandører",
   "workflow_settings": "Innstillinger for arbeidsflyt",
-  "postmark_webhook_key_help": "Legg til denne nøkkelen i Postmark som en egendefinert header med navnet X-API-SECURITY."
+  "postmark_webhook_key_help": "Legg til denne nøkkelen i Postmark som en egendefinert header med navnet X-API-SECURITY.",
+  "expenses_paid_left_out": "Allerede betalt, utelatt: :count",
+  "expenses_already_paid": "Allerede betalt, så ingenting ble endret."
 }

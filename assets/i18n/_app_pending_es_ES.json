@@ -5073,5 +5073,7 @@
   "gateways_not_offered_here": "No se ofrecen",
   "api_tokens": "Tokens de API",
   "api_webhooks": "Webhooks de API",
-  "postmark_webhook_key_help": "En Postmark, añada esta clave como una cabecera personalizada llamada X-API-SECURITY."
+  "postmark_webhook_key_help": "En Postmark, añada esta clave como una cabecera personalizada llamada X-API-SECURITY.",
+  "expenses_paid_left_out": "Ya pagados, no incluidos: :count",
+  "expenses_already_paid": "Ya está pagado, así que no se ha cambiado nada."
 }

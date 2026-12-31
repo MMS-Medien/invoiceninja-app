@@ -5158,5 +5158,7 @@
   "ai_show_in_menu_help": "Beheerders zien daar een link naar deze pagina totdat de assistent is ingesteld.",
   "gateways_not_offered_here": "Niet aangeboden",
   "api_tokens": "API-tokens",
-  "postmark_webhook_key_help": "Voeg deze sleutel in Postmark toe als aangepaste header met de naam X-API-SECURITY."
+  "postmark_webhook_key_help": "Voeg deze sleutel in Postmark toe als aangepaste header met de naam X-API-SECURITY.",
+  "expenses_paid_left_out": "Al betaald, weggelaten: :count",
+  "expenses_already_paid": "Al betaald, dus er is niets gewijzigd."
 }

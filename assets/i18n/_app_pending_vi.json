@@ -5033,5 +5033,7 @@
   "gateways_not_offered_here": "Không được cung cấp",
   "credits": "Tín dụng",
   "tags": "Thẻ",
-  "postmark_webhook_key_help": "Trong Postmark, hãy thêm khóa này làm tiêu đề tùy chỉnh có tên X-API-SECURITY."
+  "postmark_webhook_key_help": "Trong Postmark, hãy thêm khóa này làm tiêu đề tùy chỉnh có tên X-API-SECURITY.",
+  "expenses_paid_left_out": "Đã thanh toán, được bỏ qua: :count",
+  "expenses_already_paid": "Đã thanh toán, nên không có gì thay đổi."
 }

@@ -5186,5 +5186,7 @@
   "transactions": "ธุรกรรม",
   "vendors": "ผู้ขาย",
   "workflow_settings": "การตั้งค่าเวิร์กโฟลว์",
-  "postmark_webhook_key_help": "ใน Postmark ให้เพิ่มคีย์นี้เป็นส่วนหัวที่กำหนดเองชื่อ X-API-SECURITY"
+  "postmark_webhook_key_help": "ใน Postmark ให้เพิ่มคีย์นี้เป็นส่วนหัวที่กำหนดเองชื่อ X-API-SECURITY",
+  "expenses_paid_left_out": "จ่ายแล้ว ไม่รวม: :count",
+  "expenses_already_paid": "จ่ายแล้ว จึงไม่มีอะไรถูกเปลี่ยนแปลง"
 }

@@ -21,6 +21,7 @@ import 'package:admin/ui/features/expenses/widgets/expense_actions.dart';
 import 'package:admin/ui/features/expenses/widgets/expense_list_empty_state.dart';
 import 'package:admin/ui/features/expenses/widgets/expense_list_tile.dart';
 import 'package:admin/ui/features/expenses/widgets/expense_token_search_field.dart';
+import 'package:admin/ui/features/expenses/widgets/mark_expenses_paid_dialog.dart';
 import 'package:admin/ui/features/expenses/widgets/review_inbox_button.dart';
 
 /// Expenses list screen — pure config + per-entity widgets. Mirrors
@@ -62,6 +63,8 @@ class ExpenseListScreen extends StatelessWidget {
     final cid = clientId;
     final vid = vendorId;
     final pid = projectId;
+    // One for the two steps of the Mark Paid bulk action below.
+    final markPaid = MarkExpensesPaid();
     return EntityListScreenScaffold<Expense, ExpenseListViewModel>(
       titleKey: 'expenses',
       newRoute: '/expenses/new',
@@ -208,6 +211,16 @@ class ExpenseListScreen extends StatelessWidget {
           pluralSuccessKey: 'updated_expenses',
           nothingKey: 'nothing_to_update',
           prepare: showChangeCategoryDialog,
+        ),
+        EntityListBulkAction(
+          actionId: 'mark_paid',
+          icon: Icons.price_check_outlined,
+          tooltipKey: 'mark_paid',
+          singleSuccessKey: 'updated_expense',
+          pluralSuccessKey: 'updated_expenses',
+          nothingKey: 'nothing_to_update',
+          preflight: markPaid.preflight,
+          prepare: markPaid.prepare,
         ),
         // One invoice from the whole selection (React #3382).
         EntityListBulkAction(

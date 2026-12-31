@@ -5184,5 +5184,7 @@
   "task_statuses": "Stavy úloh",
   "transaction_rules": "Pravidla transakcí",
   "workflow_settings": "Nastavení pracovního postupu",
-  "postmark_webhook_key_help": "V Postmarku přidejte tento klíč jako vlastní hlavičku s názvem X-API-SECURITY."
+  "postmark_webhook_key_help": "V Postmarku přidejte tento klíč jako vlastní hlavičku s názvem X-API-SECURITY.",
+  "expenses_paid_left_out": "Již zaplacené, vynechané: :count",
+  "expenses_already_paid": "Již zaplaceno, proto se nic nezměnilo."
 }

@@ -5071,5 +5071,7 @@
   "mcp_no_header": "Aplikacji, które pozwalają tylko się zalogować i nie mają miejsca na nagłówek, nie można połączyć.",
   "ai_show_in_menu_help": "Administratorzy widzą tam link do tej strony, dopóki asystent nie zostanie skonfigurowany.",
   "gateways_not_offered_here": "Nieoferowane",
-  "postmark_webhook_key_help": "W Postmark dodaj ten klucz jako niestandardowy nagłówek o nazwie X-API-SECURITY."
+  "postmark_webhook_key_help": "W Postmark dodaj ten klucz jako niestandardowy nagłówek o nazwie X-API-SECURITY.",
+  "expenses_paid_left_out": "Już zapłacone, pominięte: :count",
+  "expenses_already_paid": "Już zapłacono, więc niczego nie zmieniono."
 }

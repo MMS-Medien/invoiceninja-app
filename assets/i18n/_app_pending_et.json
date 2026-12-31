@@ -5069,5 +5069,7 @@
   "mcp_no_header": "Rakendusi, mis lubavad ainult sisse logida ja kus päist lisada ei saa, ei saa ühendada.",
   "ai_show_in_menu_help": "Administraatorid näevad seal linki sellele lehele, kuni assistent on seadistatud.",
   "gateways_not_offered_here": "Ei pakuta",
-  "postmark_webhook_key_help": "Lisage see võti Postmarkis kohandatud päisena nimega X-API-SECURITY."
+  "postmark_webhook_key_help": "Lisage see võti Postmarkis kohandatud päisena nimega X-API-SECURITY.",
+  "expenses_paid_left_out": "Juba makstud, välja jäetud: :count",
+  "expenses_already_paid": "Juba makstud, seega midagi ei muudetud."
 }

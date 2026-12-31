@@ -5074,5 +5074,7 @@
   "api_tokens": "Tokens da API",
   "api_webhooks": "Webhooks da API",
   "tags": "Etiquetas",
-  "postmark_webhook_key_help": "No Postmark, adicione esta chave como um cabeçalho personalizado com o nome X-API-SECURITY."
+  "postmark_webhook_key_help": "No Postmark, adicione esta chave como um cabeçalho personalizado com o nome X-API-SECURITY.",
+  "expenses_paid_left_out": "Já pagas, deixadas de fora: :count",
+  "expenses_already_paid": "Já está pago, por isso nada foi alterado."
 }

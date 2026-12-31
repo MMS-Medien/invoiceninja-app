@@ -13,6 +13,7 @@ import 'package:admin/domain/expenses/duplicate_expenses.dart';
 import 'package:admin/ui/core/list/generic_list_view_model.dart';
 import 'package:admin/ui/core/list/standard_crud_bulk_actions.dart';
 import 'package:admin/ui/features/bulk_update/bulk_update_dialog.dart';
+import 'package:admin/ui/features/expenses/widgets/mark_expenses_paid_dialog.dart';
 
 /// List ViewModel for the Expenses screen. Mirrors `ProjectListViewModel` —
 /// pagination/search/sort/multiselect/columns all live on the generic base.
@@ -298,6 +299,27 @@ class ExpenseListViewModel extends GenericListViewModel<Expense> {
           expense: expense,
           categoryId: arg as String,
         );
+      },
+    ),
+    // Mark Paid: the prep dialog supplies the payment, and each expense goes
+    // as its own ordinary save (`ExpenseRepository.markPaid`). Wide on
+    // purpose: the list screen's `preflight` drops the paid ones and says how
+    // many, where a narrow predicate would skip them without a word.
+    BulkAction<Expense>(
+      id: 'mark_paid',
+      labelKey: 'mark_paid',
+      eligible: (e) => !isDeleted(e),
+      applyArg: (id, arg) async {
+        final payment = arg as ExpensePayment;
+        final marked = await repo.markPaid(
+          companyId: companyId,
+          id: id,
+          paymentDate: payment.date,
+          paymentTypeId: payment.typeId,
+          transactionReference: payment.reference,
+        );
+        // Paid or deleted since the dialog opened: counted, not claimed.
+        if (!marked) throw StateError('Expense $id is paid or gone');
       },
     ),
     // Selection-level (React #3382): the list screen's `onSelection` builds

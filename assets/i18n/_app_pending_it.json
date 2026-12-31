@@ -5159,5 +5159,7 @@
   "ai_show_in_menu_help": "Gli amministratori vedono lì un link a questa pagina finché l'assistente non è configurato.",
   "gateways_not_offered_here": "Non offerti",
   "e_invoicing": "Fatturazione elettronica",
-  "postmark_webhook_key_help": "In Postmark, aggiungi questa chiave come intestazione personalizzata con il nome X-API-SECURITY."
+  "postmark_webhook_key_help": "In Postmark, aggiungi questa chiave come intestazione personalizzata con il nome X-API-SECURITY.",
+  "expenses_paid_left_out": "Già pagate, escluse: :count",
+  "expenses_already_paid": "Già pagato, quindi non è stato modificato nulla."
 }

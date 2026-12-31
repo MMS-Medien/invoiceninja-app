@@ -41,6 +41,31 @@ When the row drains, `bulkActionHandler` (`lib/app/services_entity_wiring.dart`)
 
 These kinds are `DeliverySafety.idempotent` because each one sets an absolute value.
 
+## Mark Paid on expenses is an ordinary save per expense, because the server's bulk_update takes none of the payment fields
+
+`Expense::$bulk_update_columns` has no `payment_date`, `payment_type_id` or `transaction_reference`,
+and there is no `mark_paid` action for expenses. So the list's **Mark Paid** (request
+13265) opens one dialog, `MarkExpensesPaidDialog`: payment date (today), payment type (the
+company's default expense payment type, as one expense's own switch uses) and transaction reference.
+`ExpenseRepository.markPaid` then runs once per expense and queues what a normal edit of it queues, a
+`MutationKind.update` through `save`.
+
+- **The body is built from the row the device holds at that moment**, read in the same transaction,
+  not from the list's copy. An edit still waiting to be sent stays in it, and one save stands for both.
+- **A payment on record is never written over.** Paid means `Expense.hasPaymentDetails`, what the Paid
+  badge and React's `ExpenseStatus` read: a payment type on its own counts, though the Unpaid *filter*
+  (the server's) still lists such an expense. The paid ones are left out before the dialog opens; the
+  dialog says how many, and the toast counts them as skipped. When all are paid, nothing opens. One
+  paid while the dialog was open is refused by the repository and counted as failed.
+- **An expense whose own create failed is sent again as a create** (docs/sync.md § An edit of a record
+  whose create failed saves as a create).
+- The dialog is the confirmation, so the action is not `confirm: true`. Its button never has the
+  focus by default: Enter there would write to every selected expense.
+- With the company's `notify_vendor_when_paid` on, the server emails each expense's vendor, as it does
+  for a single expense marked paid.
+
+Pinned by `expense_mark_paid_test` and `mark_expenses_paid_dialog_test`.
+
 ## A status verb is written locally first too, by the same method the record screen calls
 
 Bulk Mark Sent, Mark Paid and Cancel (invoices), Mark Sent / Approve / Cancel (quotes), Mark Sent
@@ -71,7 +96,7 @@ hard to reverse, so they set `BulkAction.confirm`:
 - credit Mark Paid
 - payment Send Email
 
-Change Category, Assign Group and Set Tax Category stop for input already, so they do not
+Change Category, Assign Group, Set Tax Category and expense Mark Paid stop for input already, so they do not
 (`bulk_confirm_no_double_prompt_test`).
 
 Each one's `eligible` mirrors its single-record twin's gate, tmpGate included. A record still being
@@ -134,6 +159,7 @@ The sources for each column are:
 | expense | archive / restore / delete | Y | Y | Y | Y → Y |
 | expense | `bulk_update` | Y | Y | | Y → Y |
 | expense | `bulk_categorize` | Y | Y | | — → **Y** |
+| expense | mark paid (one ordinary update per expense) | | | | — → **Y** (5.1.51) |
 | expense | `template` | Y | Y | | — → — (skipped) |
 | expense | invoice / add to invoice (client-side) | — | Y | Y | Y → Y |
 | recurring expense | archive / restore / delete, start, stop | Y | Y | Y | Y → Y |

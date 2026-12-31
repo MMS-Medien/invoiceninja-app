@@ -5167,5 +5167,7 @@
   "mcp_no_header": "Apps that only let you sign in, with no place for a header, can't connect.",
   "ai_show_in_menu_help": "Admins see a link to this page there until the assistant is set up.",
   "gateways_not_offered_here": "Not offered",
-  "postmark_webhook_key_help": "In Postmark, add this key as a custom header named X-API-SECURITY."
+  "postmark_webhook_key_help": "In Postmark, add this key as a custom header named X-API-SECURITY.",
+  "expenses_paid_left_out": "Already paid, left out: :count",
+  "expenses_already_paid": "Already paid, so nothing was changed."
 }

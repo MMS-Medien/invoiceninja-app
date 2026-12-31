@@ -5165,5 +5165,7 @@
   "documents": "Documentos",
   "expense_categories": "Categorías de gasto",
   "payment_settings": "Configuración de pagos",
-  "postmark_webhook_key_help": "En Postmark, agregue esta clave como un encabezado personalizado llamado X-API-SECURITY."
+  "postmark_webhook_key_help": "En Postmark, agregue esta clave como un encabezado personalizado llamado X-API-SECURITY.",
+  "expenses_paid_left_out": "Ya pagados, no incluidos: :count",
+  "expenses_already_paid": "Ya está pagado, así que no se cambió nada."
 }

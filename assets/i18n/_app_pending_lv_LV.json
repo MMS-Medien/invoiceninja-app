@@ -5203,5 +5203,7 @@
   "user_management": "Lietotāju pārvaldība",
   "vendors": "Piegādātāji",
   "workflow_settings": "Darbplūsmas iestatījumi",
-  "postmark_webhook_key_help": "Postmark sistēmā pievienojiet šo atslēgu kā pielāgotu galveni ar nosaukumu X-API-SECURITY."
+  "postmark_webhook_key_help": "Postmark sistēmā pievienojiet šo atslēgu kā pielāgotu galveni ar nosaukumu X-API-SECURITY.",
+  "expenses_paid_left_out": "Jau apmaksāti, izlaisti: :count",
+  "expenses_already_paid": "Jau apmaksāts, tāpēc nekas netika mainīts."
 }

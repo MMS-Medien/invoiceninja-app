@@ -5158,5 +5158,7 @@
   "ai_show_in_menu_help": "Skrbniki tam vidijo povezavo do te strani, dokler pomočnik ni nastavljen.",
   "gateways_not_offered_here": "Niso ponujeni",
   "api_webhooks": "API webhooki",
-  "postmark_webhook_key_help": "V Postmarku dodajte ta ključ kot glavo po meri z imenom X-API-SECURITY."
+  "postmark_webhook_key_help": "V Postmarku dodajte ta ključ kot glavo po meri z imenom X-API-SECURITY.",
+  "expenses_paid_left_out": "Že plačano, izpuščeno: :count",
+  "expenses_already_paid": "Že plačano, zato ni bilo nič spremenjeno."
 }

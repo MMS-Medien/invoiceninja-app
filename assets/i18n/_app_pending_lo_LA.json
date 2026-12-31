@@ -5157,5 +5157,7 @@
   "ai_show_in_menu_help": "ຜູ້ດູແລລະບົບຈະເຫັນລິ້ງໄປໜ້ານີ້ຢູ່ບ່ອນນັ້ນ ຈົນກວ່າຜູ້ຊ່ວຍຈະຖືກຕັ້ງຄ່າ.",
   "gateways_not_offered_here": "ບໍ່ມີໃຫ້",
   "e_invoicing": "ໃບແຈ້ງໜີ້ເອເລັກໂຕຣນິກ",
-  "postmark_webhook_key_help": "ໃນ Postmark, ເພີ່ມກະແຈນີ້ເປັນສ່ວນຫົວກຳນົດເອງຊື່ X-API-SECURITY."
+  "postmark_webhook_key_help": "ໃນ Postmark, ເພີ່ມກະແຈນີ້ເປັນສ່ວນຫົວກຳນົດເອງຊື່ X-API-SECURITY.",
+  "expenses_paid_left_out": "ຈ່າຍແລ້ວ, ບໍ່ລວມ: :count",
+  "expenses_already_paid": "ຈ່າຍແລ້ວ, ສະນັ້ນບໍ່ມີຫຍັງຖືກປ່ຽນ."
 }

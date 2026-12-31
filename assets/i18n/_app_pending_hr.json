@@ -5077,5 +5077,7 @@
   "keyboard_shortcuts": "Tipkovni prečaci",
   "payment_settings": "Postavke plaćanja",
   "workflow_settings": "Postavke tijeka rada",
-  "postmark_webhook_key_help": "U Postmarku dodajte ovaj ključ kao prilagođeno zaglavlje s nazivom X-API-SECURITY."
+  "postmark_webhook_key_help": "U Postmarku dodajte ovaj ključ kao prilagođeno zaglavlje s nazivom X-API-SECURITY.",
+  "expenses_paid_left_out": "Već plaćeno, izostavljeno: :count",
+  "expenses_already_paid": "Već je plaćeno, pa ništa nije promijenjeno."
 }

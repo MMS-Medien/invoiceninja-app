@@ -5069,5 +5069,7 @@
   "mcp_no_header": "只能登入、無法設定標頭的應用程式無法連接。",
   "ai_show_in_menu_help": "在助理設定完成之前，管理員會在主選單中看到前往此頁面的連結。",
   "gateways_not_offered_here": "未提供",
-  "postmark_webhook_key_help": "在 Postmark 中，將此金鑰新增為名為 X-API-SECURITY 的自訂標頭。"
+  "postmark_webhook_key_help": "在 Postmark 中，將此金鑰新增為名為 X-API-SECURITY 的自訂標頭。",
+  "expenses_paid_left_out": "已付款，未包含：:count",
+  "expenses_already_paid": "已付款，因此沒有變更任何內容。"
 }

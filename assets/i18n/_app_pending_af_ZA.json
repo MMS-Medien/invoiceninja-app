@@ -5126,5 +5126,7 @@
   "user_management": "Gebruikerbestuur",
   "vendors": "Verskaffers",
   "workflow_settings": "Werkvloei-instellings",
-  "postmark_webhook_key_help": "Voeg dit in Postmark by as ’n pasgemaakte opskrif met die naam X-API-SECURITY."
+  "postmark_webhook_key_help": "Voeg dit in Postmark by as ’n pasgemaakte opskrif met die naam X-API-SECURITY.",
+  "expenses_paid_left_out": "Reeds betaal, uitgelaat: :count",
+  "expenses_already_paid": "Reeds betaal, so niks is verander nie."
 }

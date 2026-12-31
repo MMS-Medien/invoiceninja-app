@@ -5069,5 +5069,7 @@
   "mcp_no_header": "التطبيقات التي لا تتيح سوى تسجيل الدخول، دون مكان لإضافة ترويسة، لا يمكنها الاتصال.",
   "ai_show_in_menu_help": "يرى المسؤولون هناك رابطًا إلى هذه الصفحة حتى يتم إعداد المساعد.",
   "gateways_not_offered_here": "غير معروضة",
-  "postmark_webhook_key_help": "في Postmark، أضف هذا المفتاح كترويسة مخصصة باسم X-API-SECURITY."
+  "postmark_webhook_key_help": "في Postmark، أضف هذا المفتاح كترويسة مخصصة باسم X-API-SECURITY.",
+  "expenses_paid_left_out": "مدفوعة بالفعل، تم استبعادها: :count",
+  "expenses_already_paid": "مدفوعة بالفعل، لذا لم يتغير شيء."
 }

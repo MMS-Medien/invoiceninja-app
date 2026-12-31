@@ -5227,5 +5227,7 @@
   "vendors": "فروشندگان",
   "workflow_settings": "تنظیمات گردش کار",
   "activity": "فعالیت",
-  "postmark_webhook_key_help": "در Postmark این کلید را به‌عنوان یک سرآیند سفارشی با نام X-API-SECURITY اضافه کنید."
+  "postmark_webhook_key_help": "در Postmark این کلید را به‌عنوان یک سرآیند سفارشی با نام X-API-SECURITY اضافه کنید.",
+  "expenses_paid_left_out": "از قبل پرداخت‌شده، کنار گذاشته شد: :count",
+  "expenses_already_paid": "از قبل پرداخت شده است، پس چیزی تغییر نکرد."
 }

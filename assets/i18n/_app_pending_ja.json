@@ -5156,5 +5156,7 @@
   "mcp_no_header": "サインインしかできず、ヘッダーを設定できないアプリは接続できません。",
   "ai_show_in_menu_help": "アシスタントの設定が終わるまで、管理者のメインメニューにこのページへのリンクが表示されます。",
   "gateways_not_offered_here": "提供なし",
-  "postmark_webhook_key_help": "Postmark で、このキーを X-API-SECURITY という名前のカスタムヘッダーとして追加してください。"
+  "postmark_webhook_key_help": "Postmark で、このキーを X-API-SECURITY という名前のカスタムヘッダーとして追加してください。",
+  "expenses_paid_left_out": "支払い済みのため対象外: :count 件",
+  "expenses_already_paid": "すでに支払い済みのため、何も変更しませんでした。"
 }

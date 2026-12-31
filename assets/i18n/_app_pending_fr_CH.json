@@ -5077,5 +5077,7 @@
   "api_webhooks": "Webhooks API",
   "schedules": "Planifications",
   "transaction_rules": "Règles de transaction",
-  "postmark_webhook_key_help": "Dans Postmark, ajoutez cette clé comme en-tête personnalisé nommé X-API-SECURITY."
+  "postmark_webhook_key_help": "Dans Postmark, ajoutez cette clé comme en-tête personnalisé nommé X-API-SECURITY.",
+  "expenses_paid_left_out": "Déjà payées, laissées de côté : :count",
+  "expenses_already_paid": "Déjà payé, rien n'a donc été modifié."
 }

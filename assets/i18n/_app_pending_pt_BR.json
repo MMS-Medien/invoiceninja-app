@@ -5160,5 +5160,7 @@
   "ai_show_in_menu_help": "Os administradores veem ali um link para esta página até que o assistente seja configurado.",
   "gateways_not_offered_here": "Não oferecidos",
   "api_webhooks": "Webhooks da API",
-  "postmark_webhook_key_help": "No Postmark, adicione esta chave como um cabeçalho personalizado chamado X-API-SECURITY."
+  "postmark_webhook_key_help": "No Postmark, adicione esta chave como um cabeçalho personalizado chamado X-API-SECURITY.",
+  "expenses_paid_left_out": "Já pagas, deixadas de fora: :count",
+  "expenses_already_paid": "Já está pago, então nada foi alterado."
 }

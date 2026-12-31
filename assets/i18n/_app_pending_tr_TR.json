@@ -5194,5 +5194,7 @@
   "transactions": "İşlemler",
   "vendors": "Tedarikçiler",
   "workflow_settings": "İş Akışı Ayarları",
-  "postmark_webhook_key_help": "Postmark’ta bu anahtarı X-API-SECURITY adlı özel bir başlık olarak ekleyin."
+  "postmark_webhook_key_help": "Postmark’ta bu anahtarı X-API-SECURITY adlı özel bir başlık olarak ekleyin.",
+  "expenses_paid_left_out": "Zaten ödenmiş, dışarıda bırakıldı: :count",
+  "expenses_already_paid": "Zaten ödenmiş, bu yüzden hiçbir şey değiştirilmedi."
 }

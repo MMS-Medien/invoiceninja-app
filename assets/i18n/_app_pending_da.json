@@ -5075,5 +5075,7 @@
   "ai_show_in_menu_help": "Administratorer ser et link til denne side dér, indtil assistenten er sat op.",
   "gateways_not_offered_here": "Tilbydes ikke",
   "api_webhooks": "API-webhooks",
-  "postmark_webhook_key_help": "Tilføj denne nøgle i Postmark som en brugerdefineret header med navnet X-API-SECURITY."
+  "postmark_webhook_key_help": "Tilføj denne nøgle i Postmark som en brugerdefineret header med navnet X-API-SECURITY.",
+  "expenses_paid_left_out": "Allerede betalt, udeladt: :count",
+  "expenses_already_paid": "Allerede betalt, så intet blev ændret."
 }
