@@ -5164,5 +5164,6 @@
   "copy_from_task_help": "ຕື່ມຊ່ອງທີ່ຍັງຫວ່າງ. ບັນທຶກເວລາ, ວັນທີ ແລະ ສະຖານະບໍ່ຖືກສຳເນົາ.",
   "expenses_paid_emails_vendors": "ຜູ້ຂາຍຈະໄດ້ຮັບອີເມວກ່ຽວກັບການຊຳລະເງິນ.",
   "lines_without_tax_one": "1 ແຖວບໍ່ມີພາສີ",
-  "lines_without_tax": ":count ແຖວບໍ່ມີພາສີ"
+  "lines_without_tax": ":count ແຖວບໍ່ມີພາສີ",
+  "date_not_read": "ບໍ່ສາມາດອ່ານວັນທີນີ້ໄດ້. ກະລຸນາກວດສອບ."
 }

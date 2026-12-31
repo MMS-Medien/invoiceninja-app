@@ -5116,5 +5116,6 @@
   "copy_from_task_help": "Mengisi kolom yang masih kosong. Catatan waktu, tanggal, dan status tidak disalin.",
   "expenses_paid_emails_vendors": "Pemasok akan menerima email tentang pembayaran ini.",
   "lines_without_tax_one": "1 baris tidak memiliki pajak",
-  "lines_without_tax": ":count baris tidak memiliki pajak"
+  "lines_without_tax": ":count baris tidak memiliki pajak",
+  "date_not_read": "Tanggal itu tidak dapat dibaca. Harap periksa kembali."
 }

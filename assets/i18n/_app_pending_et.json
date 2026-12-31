@@ -5076,5 +5076,6 @@
   "copy_from_task_help": "Täidab väljad, mis on veel tühjad. Ajalogi, kuupäevi ja olekut ei kopeerita.",
   "expenses_paid_emails_vendors": "Tarnijad saavad makse kohta e-kirja.",
   "lines_without_tax_one": "1 rida on maksuta",
-  "lines_without_tax": ":count rida on maksuta"
+  "lines_without_tax": ":count rida on maksuta",
+  "date_not_read": "Seda kuupäeva ei õnnestunud lugeda. Palun kontrollige seda."
 }

@@ -5165,5 +5165,6 @@
   "copy_from_task_help": "Izpolni polja, ki so še prazna. Dnevnik časa, datumi in stanje se ne kopirajo.",
   "expenses_paid_emails_vendors": "Dobavitelji bodo o plačilu prejeli e-pošto.",
   "lines_without_tax_one": "1 vrstica je brez davka",
-  "lines_without_tax": "Vrstice brez davka: :count"
+  "lines_without_tax": "Vrstice brez davka: :count",
+  "date_not_read": "Tega datuma ni bilo mogoče prebrati. Preverite ga."
 }

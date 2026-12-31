@@ -5174,5 +5174,6 @@
   "copy_from_task_help": "Fills in the fields that are still blank. The time log, dates and status are not copied.",
   "expenses_paid_emails_vendors": "Vendors will get an email about the payment.",
   "lines_without_tax_one": "1 line has no tax",
-  "lines_without_tax": ":count lines have no tax"
+  "lines_without_tax": ":count lines have no tax",
+  "date_not_read": "That date couldn't be read. Please check it."
 }

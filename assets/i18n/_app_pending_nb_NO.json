@@ -5190,5 +5190,6 @@
   "copy_from_task_help": "Fyller ut feltene som fortsatt er tomme. Tidslogg, datoer og status kopieres ikke.",
   "expenses_paid_emails_vendors": "Leverandørene får en e-post om betalingen.",
   "lines_without_tax_one": "1 linje har ingen mva.",
-  "lines_without_tax": ":count linjer har ingen mva."
+  "lines_without_tax": ":count linjer har ingen mva.",
+  "date_not_read": "Datoen kunne ikke leses. Kontroller den."
 }

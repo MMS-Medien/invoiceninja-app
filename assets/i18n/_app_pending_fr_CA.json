@@ -5044,5 +5044,6 @@
   "copy_from_task_help": "Remplit les champs encore vides. Le journal de temps, les dates et le statut ne sont pas copiés.",
   "expenses_paid_emails_vendors": "Les fournisseurs recevront un courriel au sujet du paiement.",
   "lines_without_tax_one": "1 ligne n'a pas de taxe",
-  "lines_without_tax": ":count lignes n'ont pas de taxe"
+  "lines_without_tax": ":count lignes n'ont pas de taxe",
+  "date_not_read": "Cette date n'a pas pu être lue. Veuillez la vérifier."
 }

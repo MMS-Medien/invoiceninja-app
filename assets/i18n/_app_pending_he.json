@@ -5085,5 +5085,6 @@
   "copy_from_task_help": "ממלא את השדות שעדיין ריקים. יומן הזמן, התאריכים והסטטוס אינם מועתקים.",
   "expenses_paid_emails_vendors": "הספקים יקבלו דוא\"ל על התשלום.",
   "lines_without_tax_one": "לשורה אחת אין מס",
-  "lines_without_tax": ":count שורות ללא מס"
+  "lines_without_tax": ":count שורות ללא מס",
+  "date_not_read": "לא ניתן היה לקרוא את התאריך. נא לבדוק אותו."
 }

@@ -5165,5 +5165,6 @@
   "copy_from_task_help": "Vult de velden in die nog leeg zijn. Het tijdlogboek, de datums en de status worden niet gekopieerd.",
   "expenses_paid_emails_vendors": "Leveranciers krijgen een e-mail over de betaling.",
   "lines_without_tax_one": "1 regel heeft geen btw",
-  "lines_without_tax": ":count regels hebben geen btw"
+  "lines_without_tax": ":count regels hebben geen btw",
+  "date_not_read": "Deze datum kon niet worden gelezen. Controleer de datum."
 }

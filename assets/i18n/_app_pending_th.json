@@ -5193,5 +5193,6 @@
   "copy_from_task_help": "กรอกช่องที่ยังว่างอยู่ บันทึกเวลา วันที่ และสถานะจะไม่ถูกคัดลอก",
   "expenses_paid_emails_vendors": "ผู้ขายจะได้รับอีเมลเกี่ยวกับการชำระเงิน",
   "lines_without_tax_one": "1 รายการไม่มีภาษี",
-  "lines_without_tax": ":count รายการไม่มีภาษี"
+  "lines_without_tax": ":count รายการไม่มีภาษี",
+  "date_not_read": "อ่านวันที่นี้ไม่ได้ โปรดตรวจสอบ"
 }

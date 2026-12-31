@@ -5085,5 +5085,6 @@
   "copy_from_task_help": "Täyttää kentät, jotka ovat vielä tyhjiä. Aikalokia, päivämääriä ja tilaa ei kopioida.",
   "expenses_paid_emails_vendors": "Toimittajat saavat maksusta sähköpostin.",
   "lines_without_tax_one": "1 rivi on ilman veroa",
-  "lines_without_tax": ":count riviä on ilman veroa"
+  "lines_without_tax": ":count riviä on ilman veroa",
+  "date_not_read": "Päivämäärää ei voitu lukea. Tarkista se."
 }

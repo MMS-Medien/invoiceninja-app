@@ -107,13 +107,17 @@ class MarkExpensesPaid {
         id: await services.vendors.watch(companyId: companyId, id: id).first,
     };
     final today = Date.today();
-    return _unpaid.any(
-      (e) => emailsPaidVendor(
+    return _unpaid.any((e) {
+      if (e.vendorId.isEmpty) return false;
+      final vendor = byId[e.vendorId];
+      // Not on the device: the server knows the vendor and may well email it.
+      if (vendor == null) return true;
+      return emailsPaidVendor(
         notifies: notifies,
         expense: e.copyWith(paymentDate: today),
-        vendor: byId[e.vendorId],
-      ),
-    );
+        vendor: vendor,
+      );
+    });
   }
 }
 
@@ -155,6 +159,13 @@ class _MarkExpensesPaidDialogState extends State<MarkExpensesPaidDialog> {
   String _reference = '';
   bool _submitting = false;
 
+  /// What was typed for the date was no date, so the field went back to the
+  /// last one. The next press says so and stays, rather than date every
+  /// expense with a day nobody entered: on a desktop the press itself is what
+  /// takes the focus, and the field has gone back before [_submit] runs.
+  bool _dateRejected = false;
+  bool _showDateError = false;
+
   Future<void> _submit() async {
     if (_submitting) return;
     _submitting = true;
@@ -163,6 +174,10 @@ class _MarkExpensesPaidDialogState extends State<MarkExpensesPaidDialog> {
     FocusManager.instance.primaryFocus?.unfocus();
     await Future<void>.delayed(Duration.zero);
     if (!mounted) return;
+    if (_dateRejected) {
+      _dateRejected = _submitting = false;
+      return;
+    }
     Navigator.of(context).pop(
       ExpensePayment(
         date: _date,
@@ -212,8 +227,16 @@ class _MarkExpensesPaidDialogState extends State<MarkExpensesPaidDialog> {
                   value: _date.toDateTime(),
                   onChanged: (d) {
                     if (d == null) return;
-                    setState(() => _date = Date(d.year, d.month, d.day));
+                    setState(() {
+                      _date = Date(d.year, d.month, d.day);
+                      _dateRejected = _showDateError = false;
+                    });
                   },
+                  onRejected: () =>
+                      setState(() => _dateRejected = _showDateError = true),
+                  errorText: _showDateError
+                      ? context.tr('date_not_read')
+                      : null,
                   formatter: widget.formatter,
                   labelText: context.tr('payment_date'),
                   firstDate: DateTime(DateTime.now().year - 5),

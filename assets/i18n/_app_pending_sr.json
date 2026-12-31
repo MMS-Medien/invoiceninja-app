@@ -5077,5 +5077,6 @@
   "copy_from_task_help": "Popunjava polja koja su još prazna. Evidencija vremena, datumi i status se ne kopiraju.",
   "expenses_paid_emails_vendors": "Dobavljači će dobiti e-poruku o plaćanju.",
   "lines_without_tax_one": "1 stavka je bez poreza",
-  "lines_without_tax": "Stavke bez poreza: :count"
+  "lines_without_tax": "Stavke bez poreza: :count",
+  "date_not_read": "Taj datum nije mogao da se pročita. Proverite ga."
 }

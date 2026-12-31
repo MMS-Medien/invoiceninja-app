@@ -30,6 +30,7 @@ class InDateField extends StatefulWidget {
     super.key,
     required this.value,
     required this.onChanged,
+    this.onRejected,
     this.formatter,
     this.labelText,
     this.hintText,
@@ -54,6 +55,11 @@ class InDateField extends StatefulWidget {
   /// Fires with the committed calendar date. Pass `null` when the user
   /// clears the field (only reachable when [clearable] is true).
   final ValueChanged<DateTime?> onChanged;
+
+  /// Fires when typed text is no date and the field goes back to its [value].
+  /// A form shows that by itself; a dialog whose button closes it as the field
+  /// loses focus must not go on with a date the user did not enter.
+  final VoidCallback? onRejected;
 
   /// Active company `Formatter`. When provided, both the displayed value and
   /// the placeholder example are rendered by `formatter.date(...)`, so they
@@ -274,6 +280,7 @@ class _InDateFieldState extends State<InDateField> {
       // Silent revert: restore the last valid render. The picker icon is
       // the fallback for users who don't want to type.
       _controller.text = _externalText;
+      widget.onRejected?.call();
       return;
     }
     _externalText = _format(parsed);

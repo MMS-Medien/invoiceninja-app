@@ -5082,5 +5082,6 @@
   "copy_from_task_help": "Udfylder de felter, der stadig er tomme. Tidslog, datoer og status kopieres ikke.",
   "expenses_paid_emails_vendors": "Leverandørerne får en e-mail om betalingen.",
   "lines_without_tax_one": "1 linje har ingen moms",
-  "lines_without_tax": ":count linjer har ingen moms"
+  "lines_without_tax": ":count linjer har ingen moms",
+  "date_not_read": "Datoen kunne ikke læses. Kontrollér den."
 }

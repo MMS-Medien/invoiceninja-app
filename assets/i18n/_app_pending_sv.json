@@ -5149,5 +5149,6 @@
   "copy_from_task_help": "Fyller i de fält som fortfarande är tomma. Tidslogg, datum och status kopieras inte.",
   "expenses_paid_emails_vendors": "Leverantörerna får ett mejl om betalningen.",
   "lines_without_tax_one": "1 rad har ingen moms",
-  "lines_without_tax": ":count rader har ingen moms"
+  "lines_without_tax": ":count rader har ingen moms",
+  "date_not_read": "Datumet kunde inte läsas. Kontrollera det."
 }

@@ -5078,5 +5078,6 @@
   "copy_from_task_help": "Wypełnia pola, które są jeszcze puste. Dziennik czasu, daty i status nie są kopiowane.",
   "expenses_paid_emails_vendors": "Dostawcy otrzymają e-mail o płatności.",
   "lines_without_tax_one": "1 pozycja jest bez podatku",
-  "lines_without_tax": "Pozycje bez podatku: :count"
+  "lines_without_tax": "Pozycje bez podatku: :count",
+  "date_not_read": "Nie udało się odczytać tej daty. Sprawdź ją."
 }

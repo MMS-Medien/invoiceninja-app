@@ -5151,5 +5151,6 @@
   "copy_from_task_help": "Completează câmpurile care sunt încă goale. Jurnalul de timp, datele și starea nu se copiază.",
   "expenses_paid_emails_vendors": "Furnizorii vor primi un e-mail despre plată.",
   "lines_without_tax_one": "1 rând nu are taxă",
-  "lines_without_tax": ":count rânduri nu au taxă"
+  "lines_without_tax": ":count rânduri nu au taxă",
+  "date_not_read": "Data nu a putut fi citită. Verificați-o."
 }

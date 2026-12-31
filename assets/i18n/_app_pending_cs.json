@@ -5191,5 +5191,6 @@
   "copy_from_task_help": "Vyplní pole, která jsou ještě prázdná. Záznam času, data a stav se nekopírují.",
   "expenses_paid_emails_vendors": "Dodavatelé dostanou o platbě e-mail.",
   "lines_without_tax_one": "1 řádek je bez daně",
-  "lines_without_tax": "Řádky bez daně: :count"
+  "lines_without_tax": "Řádky bez daně: :count",
+  "date_not_read": "Toto datum se nepodařilo přečíst. Zkontrolujte ho."
 }

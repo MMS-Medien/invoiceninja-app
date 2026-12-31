@@ -5115,5 +5115,6 @@
   "copy_from_task_help": "Kitölti a még üres mezőket. Az időnapló, a dátumok és az állapot nem másolódik.",
   "expenses_paid_emails_vendors": "A szállítók e-mailt kapnak a fizetésről.",
   "lines_without_tax_one": "1 tételen nincs adó",
-  "lines_without_tax": ":count tételen nincs adó"
+  "lines_without_tax": ":count tételen nincs adó",
+  "date_not_read": "Ezt a dátumot nem sikerült értelmezni. Kérjük, ellenőrizze."
 }

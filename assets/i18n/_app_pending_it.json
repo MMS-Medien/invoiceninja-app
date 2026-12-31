@@ -5166,5 +5166,6 @@
   "copy_from_task_help": "Compila i campi ancora vuoti. Il registro del tempo, le date e lo stato non vengono copiati.",
   "expenses_paid_emails_vendors": "I fornitori riceveranno un'email sul pagamento.",
   "lines_without_tax_one": "1 riga non ha imposta",
-  "lines_without_tax": ":count righe non hanno imposta"
+  "lines_without_tax": ":count righe non hanno imposta",
+  "date_not_read": "Impossibile leggere questa data. Controllarla."
 }

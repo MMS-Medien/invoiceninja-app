@@ -50,10 +50,15 @@ class CopyFromTaskButton extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) => TextButton.icon(
-    onPressed: vm.isSaving ? null : () => _pick(context),
-    icon: const Icon(Icons.copy_all_outlined, size: 18),
-    label: Text(context.tr('copy_from_task')),
+  Widget build(BuildContext context) => ConstrainedBox(
+    // The card's header gives it all the width it asks for, so a long label
+    // or large text wraps here instead of running past a phone's card.
+    constraints: const BoxConstraints(maxWidth: 220),
+    child: TextButton.icon(
+      onPressed: vm.isSaving ? null : () => _pick(context),
+      icon: const Icon(Icons.copy_all_outlined, size: 18),
+      label: Text(context.tr('copy_from_task')),
+    ),
   );
 }
 

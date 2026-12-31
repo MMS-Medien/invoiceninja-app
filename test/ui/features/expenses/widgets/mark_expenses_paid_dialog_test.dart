@@ -74,18 +74,20 @@ class _Vendors implements VendorRepository {
   @override
   Stream<Vendor?> watch({required String companyId, required String id}) =>
       Stream.value(
-        Vendor.fromApi(
-          VendorApi(
-            id: id,
-            contacts: [
-              VendorContactApi(
-                id: 'k',
-                email: id == 'mail' ? 'ann@example.test' : '',
-                sendEmail: true,
+        id == 'unknown'
+            ? null
+            : Vendor.fromApi(
+                VendorApi(
+                  id: id,
+                  contacts: [
+                    VendorContactApi(
+                      id: 'k',
+                      email: id == 'mail' ? 'ann@example.test' : '',
+                      sendEmail: true,
+                    ),
+                  ],
+                ),
               ),
-            ],
-          ),
-        ),
       );
   @override
   dynamic noSuchMethod(Invocation i) =>
@@ -227,6 +229,25 @@ void main() {
     expect((await result)!.date, const Date(2026, 3, 9));
   });
 
+  testWidgets('a date that is no date is said, and records nothing', (
+    tester,
+  ) async {
+    await open(tester, [_expense('a')]);
+    final field = find.descendant(
+      of: find.byType(InDateField),
+      matching: find.byType(TextField),
+    );
+    for (final typed in ['31/2', '']) {
+      await tester.enterText(field, typed);
+      await submit(tester);
+      expect(find.byType(AlertDialog), findsOneWidget, reason: typed);
+      expect(find.textContaining("couldn't be read"), findsOneWidget);
+    }
+    await tester.enterText(field, '2026-03-09');
+    await submit(tester);
+    expect((await result)!.date, const Date(2026, 3, 9));
+  });
+
   testWidgets('paid expenses are left out and counted, one with only a '
       'payment type included', (tester) async {
     await open(tester, [
@@ -249,6 +270,7 @@ void main() {
       (true, 'mail', true),
       (false, 'mail', false),
       (true, 'none', false),
+      (true, 'unknown', true),
       (true, '', false),
     ]) {
       await open(tester, [_expense('a', vendorId: vendor)], notifies: notifies);

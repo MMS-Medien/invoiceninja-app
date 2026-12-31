@@ -5196,5 +5196,6 @@
   "copy_from_task_help": "Plotëson fushat që janë ende bosh. Regjistri i kohës, datat dhe statusi nuk kopjohen.",
   "expenses_paid_emails_vendors": "Kompanitë do të marrin një email për pagesën.",
   "lines_without_tax_one": "1 rresht nuk ka taksë",
-  "lines_without_tax": ":count rreshta nuk kanë taksë"
+  "lines_without_tax": ":count rreshta nuk kanë taksë",
+  "date_not_read": "Kjo datë nuk mund të lexohej. Ju lutemi kontrollojeni."
 }

@@ -5080,5 +5080,6 @@
   "copy_from_task_help": "Rellena los campos que siguen en blanco. El registro de tiempo, las fechas y el estado no se copian.",
   "expenses_paid_emails_vendors": "Los proveedores recibirán un correo sobre el pago.",
   "lines_without_tax_one": "1 línea no tiene impuesto",
-  "lines_without_tax": ":count líneas no tienen impuesto"
+  "lines_without_tax": ":count líneas no tienen impuesto",
+  "date_not_read": "No se ha podido leer esa fecha. Revísela."
 }

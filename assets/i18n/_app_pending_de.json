@@ -5167,5 +5167,6 @@
   "copy_from_task_help": "Füllt die noch leeren Felder aus. Zeiten, Datumsangaben und Status werden nicht übernommen.",
   "expenses_paid_emails_vendors": "Die Lieferanten werden per E-Mail über die Zahlung informiert.",
   "lines_without_tax_one": "1 Position hat keine Steuer",
-  "lines_without_tax": ":count Positionen haben keine Steuer"
+  "lines_without_tax": ":count Positionen haben keine Steuer",
+  "date_not_read": "Dieses Datum konnte nicht gelesen werden. Bitte prüfen Sie es."
 }

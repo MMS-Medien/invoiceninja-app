@@ -5040,5 +5040,6 @@
   "copy_from_task_help": "Điền vào các trường còn trống. Nhật ký thời gian, ngày tháng và trạng thái không được sao chép.",
   "expenses_paid_emails_vendors": "Nhà cung cấp sẽ nhận được email về khoản thanh toán.",
   "lines_without_tax_one": "1 dòng chưa có thuế",
-  "lines_without_tax": ":count dòng chưa có thuế"
+  "lines_without_tax": ":count dòng chưa có thuế",
+  "date_not_read": "Không đọc được ngày này. Vui lòng kiểm tra lại."
 }
