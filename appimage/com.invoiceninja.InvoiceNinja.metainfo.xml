@@ -89,6 +89,21 @@
     <control>touch</control>
   </supports>
   <releases>
+    <release version="5.1.51" date="2026-12-31">
+      <description>
+        <ul>
+          <li>One tap adds your default tax rate to lines typed without a tax</li>
+          <li>Mark several expenses as paid at once</li>
+          <li>Start a new task from an earlier one with Copy from a task</li>
+          <li>Remove a payment gateway for one client or group</li>
+          <li>Sign in to a self-hosted server that doesn't answer the first check</li>
+          <li>Make the Terms and notes card taller</li>
+          <li>Fewer wrong shop names read from receipts</li>
+          <li>More menus translated, in 36 languages</li>
+          <li>Selecting text in Terms and notes with the mouse works</li>
+        </ul>
+      </description>
+    </release>
     <release version="5.1.50" date="2026-12-30">
       <description>
         <ul>
