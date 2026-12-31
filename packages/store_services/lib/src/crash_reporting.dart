@@ -2,6 +2,8 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:sentry_flutter/sentry_flutter.dart';
+// ignore: implementation_imports
+import 'package:sentry_flutter/src/integrations/load_contexts_integration.dart';
 
 /// Runs [appRunner] under Sentry.
 ///
@@ -33,8 +35,15 @@ Future<void> runWithCrashReporting({
     o.dist = release;
     o.autoInitializeNativeSdk = native;
     // The Flutter SDK hands every event to its native part to send, which
-    // drops them while that part is off. The default transport is HTTP.
-    if (!native) o.transport = SentryOptions().transport;
+    // drops them while that part is off. The default transport is HTTP. On a
+    // Mac or iPhone each event also waits for that part to describe the
+    // device, which it never answers while off.
+    if (!native) {
+      o.transport = SentryOptions().transport;
+      o.integrations.whereType<LoadContextsIntegration>().toList().forEach(
+        o.removeIntegration,
+      );
+    }
     o.recordHttpBreadcrumbs = false;
     o.captureFailedRequests = false;
     o.beforeBreadcrumb = (breadcrumb, hint) {

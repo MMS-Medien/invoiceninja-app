@@ -46,9 +46,9 @@ Outside debug, `main.dart` sets `ErrorWidget.builder = releaseErrorWidgetBuilder
 - **Signed in to a self-hosted server:** only while the account's `report_errors` is on.
 - **Signed out, a debug build, the web demo, F-Droid, or a build with no `IN_SENTRY_DSN`:** never.
 
-**A native crash can't ask.** The crash reporter's native part sends it by itself on the next launch, before anybody is signed in. So `NativeCrashConsent` (`lib/app/native_crash_consent.dart`) keeps the last answer in a file and the native part is started only on a yes: from the launch after the first allowed sign-in, never before one. Signing in to an account that may not send stops the reporter for the rest of that run. While the native part is off, Dart errors still go, over HTTP: the Flutter SDK's own transport hands them to the native part, which would drop them. A file and not a device preference, because it is read before the local store opens.
+**A native crash can't ask.** The crash reporter's native part sends it by itself on the next launch, before anybody is signed in. So `NativeCrashConsent` (`lib/app/native_crash_consent.dart`) keeps the last answer in a file and the native part is started only on a yes: from the launch after the first allowed sign-in, never before one. Signing out, or signing in to an account that may not send, stops the reporter for the rest of that run if the native part was started. While the native part is off, Dart errors still go, over HTTP: the Flutter SDK's own transport hands them to the native part, which would drop them. A file and not a device preference, because it is read before the local store opens.
 
-It covers the native SDK's events, the Windows hang and crash reports, and the web's own reporter. Every report passes `redact`.
+It covers the native SDK's events, the Windows hang and crash reports, and the web's own reporter. Every Dart report passes `errorReportText` (`lib/app/error_report_text.dart`): `redact`, plus a database error without its statement and a parse error without the text it was reading. A native crash holds no such text.
 
 ## A native crash or hang report is read with that release's symbols
 

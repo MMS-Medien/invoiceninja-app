@@ -55,6 +55,7 @@ import 'package:admin/app/after_emailing_controller.dart';
 import 'package:admin/app/after_emailing_runner.dart';
 import 'package:admin/app/demo_sign_in.dart';
 import 'package:admin/app/env.dart';
+import 'package:admin/app/error_report_text.dart';
 import 'package:admin/app/activity_recorder.dart';
 import 'package:admin/app/idle_timeout_controller.dart';
 import 'package:admin/app/lock_after_inactivity_controller.dart';
@@ -183,7 +184,7 @@ Future<void> main([List<String> args = const []]) async {
       dsn: Env.sentryDsn,
       release: AppVersion.kClientVersion,
       shouldSend: () => sessionSendsErrors(_authForSentry?.session.value),
-      redact: redact,
+      redact: errorReportText,
       appRunner: () => runZonedGuarded(bootstrap, _zoneOnError),
     );
   } else {
@@ -858,7 +859,7 @@ WebErrorReporter? _webErrorReporter() {
         : 'canvaskit',
     userAgent: hostSystemDescription(),
     shouldSend: () => sessionSendsErrors(_authForSentry?.session.value),
-    redact: redact,
+    redact: errorReportText,
     send: postWebErrorReport,
   );
 }

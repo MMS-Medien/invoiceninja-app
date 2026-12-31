@@ -58,13 +58,29 @@ void main() {
   test('a self-hosted account: on only with its setting on', () async {
     expect(await nextLaunchAfter([_selfHostedOn]), isTrue);
     expect(refused, 0);
+    session.value = null;
+    refused = 0;
     expect(await nextLaunchAfter([_selfHostedOff]), isFalse);
-    expect(refused, greaterThan(0));
   });
 
-  test('signing out turns it off, without a refusal', () async {
-    expect(await nextLaunchAfter([_hosted, null]), isFalse);
+  test('never started: nothing to stop', () async {
+    expect(await nextLaunchAfter([_selfHostedOff, null]), isFalse);
     expect(refused, 0);
+  });
+
+  test('started, then an account that may not send: stopped once', () async {
+    session.value = _hosted;
+    expect(await nextLaunchAfter([]), isTrue);
+    expect(await nextLaunchAfter([_selfHostedOff, null]), isFalse);
+    expect(refused, 1);
+  });
+
+  test('signing out stops it, and turns it off', () async {
+    session.value = _hosted;
+    expect(await nextLaunchAfter([]), isTrue);
+    expect(refused, 0);
+    expect(await nextLaunchAfter([null]), isFalse);
+    expect(refused, 1);
   });
 
   test('quick changes end on the last one', () async {

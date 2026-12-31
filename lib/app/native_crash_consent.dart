@@ -13,7 +13,7 @@ import 'package:admin/data/repositories/auth/auth_session.dart';
 /// A Dart error asks [sentryShouldSend] as it is sent. A native crash can't:
 /// the native part reports it by itself on the next launch, before anybody is
 /// signed in. So it is started only where the last account may send, and
-/// stopped when one that may not signs in. A file, not a device preference:
+/// stopped when that account signs out or one that may not signs in. A file, not a device preference:
 /// it is read before the local store opens.
 class NativeCrashConsent {
   NativeCrashConsent({Future<Directory> Function()? directory})
@@ -30,22 +30,26 @@ class NativeCrashConsent {
   VoidCallback? _onRefused;
   bool? _remembered;
 
+  /// What [read] answered: whether the native part was started this run.
+  bool _started = false;
+
   Future<File> _file() async =>
       File(p.join((await _directory()).path, fileName));
 
   /// Never known, or not readable: no.
   Future<bool> read() async {
     try {
-      return _remembered = await _file()
+      final allowed = await _file()
           .then((file) => file.exists())
           .timeout(_readTimeout);
+      return _remembered = _started = allowed;
     } catch (_) {
       return false;
     }
   }
 
-  /// Keeps the answer in step with [session]. [onRefused] runs when an
-  /// account that may not send is signed in.
+  /// Keeps the answer in step with [session]. [onRefused] runs once, when the
+  /// native part was started and nobody who may send is signed in any more.
   void follow(
     ValueListenable<AuthSession?> session, {
     required VoidCallback onRefused,
@@ -57,9 +61,11 @@ class NativeCrashConsent {
   }
 
   void _changed() {
-    final session = _session?.value;
-    final allowed = sessionSendsErrors(session);
-    if (session != null && !allowed) _onRefused?.call();
+    final allowed = sessionSendsErrors(_session?.value);
+    if (_started && !allowed) {
+      _started = false;
+      _onRefused?.call();
+    }
     if (allowed == _remembered) return;
     _remembered = allowed;
     _writes = _writes.then((_) => _write(allowed));

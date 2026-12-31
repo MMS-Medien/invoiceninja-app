@@ -65,7 +65,7 @@ An uncaught error in a browser goes to the same Sentry project as the native app
 
 **When.** The same rule as every platform, asked for every error at the moment it happens (`docs/diagnostics.md` § When an error report is sent): signed in to the hosted service, or to a self-hosted server whose account has `report_errors` on. Never before sign-in, on the demo, in debug, or in a build without `IN_SENTRY_DSN`. Nothing is kept for later: an error that may not be sent is gone.
 
-**What.** The exception's type and text, through the same `redact` as the native reports and with every URL's query and fragment cut; the stack; the version; the browser and system, by name and version; the renderer (`skwasm` or `canvaskit`); and the last 20 screens as route patterns (`RouteBreadcrumbs`), the current one as the event's `transaction`. No user, no page address, no session replay and no tracing.
+**What.** The exception's type and text, through the same `errorReportText` as the native reports and with every URL's query and fragment cut; the stack; the version; the browser and system, by name and version; the renderer (`skwasm` or `canvaskit`); and the last 20 screens as route patterns (`RouteBreadcrumbs`), the current one as the event's `transaction`. No user, no page address, no session replay and no tracing.
 
 **No IP address.** Sentry fills in the sender's address by itself for `javascript`, `cocoa` and `objc` events, so the event says `platform: other`, and `sdk.settings.infer_ip: never` for the servers that read it. The empty `user.geo` stops a newer server from working out a city instead (Relay's `client_ip.rs`).
 
